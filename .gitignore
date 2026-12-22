@@ -1,0 +1,6 @@
+node_modules/
+dist/
+cover/
+public/assets/
+src/generated/
+.DS_Store

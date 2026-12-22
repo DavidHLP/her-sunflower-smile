@@ -1,0 +1,32 @@
+{
+  "name": "her-sunflower-smile",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-content.mjs",
+    "dev": "npm run sync && vite",
+    "build": "npm run sync && tsc --noEmit && vite build && node scripts/generate-feeds.mjs",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run build && node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "cheerio": "^1.2.0",
+    "highlight.js": "^11.13.0",
+    "marked": "^15.0.12",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
