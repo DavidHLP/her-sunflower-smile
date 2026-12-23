@@ -10,6 +10,9 @@ const distDir = resolve(appRoot, "dist")
 const contentPath = resolve(appRoot, "src/generated/content.ts")
 
 assert(existsSync(resolve(distDir, "index.html")), "dist/index.html 缺失")
+for (const page of ["articles", "projects", "about", "golden-angle", "sunflower"]) {
+  assert(existsSync(resolve(distDir, page, "index.html")), `dist/${page}/index.html 缺失`)
+}
 assert(existsSync(resolve(distDir, "feed.xml")), "dist/feed.xml 缺失")
 assert(existsSync(resolve(distDir, "sitemap.xml")), "dist/sitemap.xml 缺失")
 assert(existsSync(resolve(distDir, "assets/dusk-serif.woff2")), "字体资产 dusk-serif.woff2 缺失")

@@ -320,7 +320,7 @@ for (const file of mdFiles) {
   const updatedStr = data.updated ? new Date(data.updated).toISOString().slice(0, 10) : undefined
   posts.push({
     slug,
-    url: `${slug}.html`,
+    url: `${slug}/`,
     title: data.title,
     titleEn: data.titleEn || data.title,
     description: data.description,

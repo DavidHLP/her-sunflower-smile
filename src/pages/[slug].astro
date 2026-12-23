@@ -153,7 +153,7 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
               <span data-lang="en">{post.deckEn}</span>
             </p>
             <div class="byline row small" data-od-id="byline">
-              <a href={withBase("about.html")} data-od-id="author-link" lang="en">{site.author}</a>
+              <a href={withBase("about/")} data-od-id="author-link" lang="en">{site.author}</a>
               <span aria-hidden="true">·</span>
               <time datetime={post.date}>{displayDate}</time>
               <span aria-hidden="true">·</span>
@@ -344,10 +344,10 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
           <footer class="folio-colophon">
             <p>
               <span data-lang="zh">
-                原画《Sunflower Girl》由 <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a> 绘制，SaNcHiK86 制作壁纸。<a href={withBase("about.html#desktop")}>桌面壁纸的故事</a>。
+                原画《Sunflower Girl》由 <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a> 绘制，SaNcHiK86 制作壁纸。<a href={withBase("about/#desktop")}>桌面壁纸的故事</a>。
               </span>
               <span data-lang="en">
-                <em>Sunflower Girl</em> illustrated by <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a>, adapted for desktop by SaNcHiK86. <a href={withBase("about.html#desktop")}>The wallpaper on my desktop</a>.
+                <em>Sunflower Girl</em> illustrated by <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a>, adapted for desktop by SaNcHiK86. <a href={withBase("about/#desktop")}>The wallpaper on my desktop</a>.
               </span>
             </p>
             <details class="folio-details">
@@ -367,8 +367,8 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
                   <span><i style="background-color:#818AA5" aria-hidden="true"></i>#818AA5</span>
                 </div>
                 <p>
-                  <span data-lang="zh">如果你想看另一篇更偏向代码测试与工具实验的记录：<a href={withBase("sunflower.html")}>清理 Codex 技能目录的两天 →</a></span>
-                  <span data-lang="en">For a more code-focused notebook entry: <a href={withBase("sunflower.html")}>Two days cleaning up my Codex skills →</a></span>
+                  <span data-lang="zh">如果你想看另一篇更偏向代码测试与工具实验的记录：<a href={withBase("sunflower/")}>清理 Codex 技能目录的两天 →</a></span>
+                  <span data-lang="en">For a more code-focused notebook entry: <a href={withBase("sunflower/")}>Two days cleaning up my Codex skills →</a></span>
                 </p>
               </div>
             </details>
@@ -432,7 +432,7 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
               <span data-lang="en">{post.deckEn}</span>
             </p>
             <div id="about" class="byline row small" data-od-id="byline">
-              <a href={withBase("about.html")} data-od-id="author-link" lang="en">{site.author}</a>
+              <a href={withBase("about/")} data-od-id="author-link" lang="en">{site.author}</a>
               <span aria-hidden="true">·</span>
               <time datetime={post.updated || post.date}>
                 {post.updated && (

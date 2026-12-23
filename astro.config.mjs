@@ -9,7 +9,7 @@ export default defineConfig({
   base,
   output: "static",
   build: {
-    format: "file",
+    format: "directory",
     assets: "bundle"
   },
   server: {

@@ -40,7 +40,7 @@ ${posts.map(p => ` <entry>
 </feed>
 `
 
-const pages = ["/", "/articles.html", "/projects.html", "/about.html", ...posts.map(p => `/${p.url}`)]
+const pages = ["/", "/articles/", "/projects/", "/about/", ...posts.map(p => `/${p.url}`)]
 const sitemapXml = `<?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map(u => ` <url><loc>${esc(site.url)}${esc(u)}</loc></url>`).join("\n")}

@@ -13,7 +13,7 @@ const isStrip = variant === "strip"
 ---
 {site.wallpaper ? (
   isStrip ? (
-    <a class="field-window field-strip" data-od-id="sunflower-girl" href={withBase("about.html#desktop")} data-cover-parallax>
+    <a class="field-window field-strip" data-od-id="sunflower-girl" href={withBase("about/#desktop")} data-cover-parallax>
       <img
         src={wallpaperSrc}
         width="2560"
@@ -56,7 +56,7 @@ const isStrip = variant === "strip"
 ) : isStrip ? (
   <a
     class="field-window botanical field-strip"
-    href={withBase("golden-angle.html#field")}
+    href={withBase("golden-angle/#field")}
     data-od-id="sunflower-study"
     aria-label="前往《向日葵、美少女与晚霞》"
     data-label-zh="前往《向日葵、美少女与晚霞》"
@@ -69,7 +69,7 @@ const isStrip = variant === "strip"
   <figure class={isHome ? "plate" : "wallpaper"} data-od-id="hero">
     <a
       class="field-window botanical"
-      href={withBase("golden-angle.html#field")}
+      href={withBase("golden-angle/#field")}
       data-od-id="sunflower-study"
       aria-label="前往《向日葵、美少女与晚霞》"
       data-label-zh="前往《向日葵、美少女与晚霞》"
@@ -85,7 +85,7 @@ const isStrip = variant === "strip"
           <span data-lang="en">Dusk settles on the petals. A smile hides behind her fingertips.</span>
         </span>
       )}
-      <a href={withBase("golden-angle.html")}>
+      <a href={withBase("golden-angle/")}>
         <span data-lang="zh">向日葵、美少女与晚霞</span>
         <span data-lang="en">The girl with a sunflower at sunset</span>
       </a>
