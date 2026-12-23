@@ -113,17 +113,15 @@ svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-wi
 .row{display:flex;align-items:center;gap:var(--space-3)}
 .small,figcaption{font:400 var(--text-xs)/1.6 var(--font-body);letter-spacing:.01em;color:light-dark(var(--muted),color-mix(in srgb,var(--border) 60%,var(--muted)))}
 .mast .frame{min-height:80px;border-bottom:1px solid light-dark(var(--border),var(--fg-2));gap:var(--space-12)}
-.logo{font:var(--text-xl)/1.2 var(--font-display);letter-spacing:var(--tracking-display);min-height:44px;margin-inline-end:auto}
+.logo{font:italic var(--text-xl)/1.2 var(--font-display);letter-spacing:var(--tracking-display);min-height:44px;margin-inline-end:auto;text-autospace:no-autospace}
 .logo:hover{text-decoration:none}
 .logo i{display:none}
-html:lang(zh) .logo{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;letter-spacing:.055em;font-weight:500}
-html:lang(en) .logo{font-style:italic}
 @media(max-width:500px){
- html:lang(en) .logo span{display:none}
- html:lang(en) .logo i{display:block;font-size:clamp(16px,4.5vw,20px);text-wrap:balance}
+ .logo span{display:none}
+ .logo i{display:block;font-size:clamp(16px,4.5vw,20px);text-wrap:balance}
 }
 @media(max-width:380px){
- html:lang(en) .logo i{max-width:4.6em}
+ .logo i{max-width:4.6em}
 }
 nav.row{gap:var(--space-8);font-size:var(--text-sm)}
 nav a,.foot a,.bio a{display:inline-flex;align-items:center;min-height:44px}

@@ -107,10 +107,9 @@ const statusItems = [
   >
     <header class="mast" data-od-id="masthead">
       <div class="frame row">
-        <a class="logo row" href={withBase("/")} data-od-id="wordmark">
-          <span data-lang="zh">{site.nameZh}</span>
-          <span data-lang="en">{site.name}</span>
-          <i lang="en">{site.shortName}</i>
+        <a class="logo row" href={withBase("/")} data-od-id="wordmark" lang="en">
+          <span>{site.name}</span>
+          <i>{site.shortName}</i>
         </a>
         <nav
           class="row"
