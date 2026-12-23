@@ -25,8 +25,15 @@ assert(posts.length >= 2, `期望至少 2 篇文章，实际 ${posts.length}`)
 
 const golden = posts.find(p => p.slug === "golden-angle")
 assert(golden, "缺少 golden-angle 文章")
-assert(golden.blocks.some(b => b.type === "experiment"), "golden-angle 缺少交互式黄金角实验块")
-assert(golden.blocks.some(b => b.type === "flower"), "golden-angle 缺少程序绘制向日葵块")
+assert.deepEqual(
+  golden.sections.map(s => s.id),
+  ["start", "dress", "fingertips", "blooms", "field", "epilogue"],
+  `golden-angle 章节结构异常: ${golden.sections.map(s => s.id).join(", ")}`
+)
+assert(
+  golden.blocks.some(b => b.type === "html" && b.tag === "blockquote" && b.sectionId === "fingertips"),
+  "golden-angle 缺少指尖引句块"
+)
 
 const sunflower = posts.find(p => p.slug === "sunflower")
 assert(sunflower, "缺少 sunflower 文章")

@@ -1,0 +1,52 @@
+---
+import { posts, site } from "../generated/content"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Cover from "../components/Cover.astro"
+import PostEntry from "../components/PostEntry.astro"
+
+const groups: Array<{ year: string; items: typeof posts }> = []
+for (const post of posts) {
+  const year = post.date.slice(0, 4)
+  const last = groups[groups.length - 1]
+  if (last && last.year === year) last.items.push(post)
+  else groups.push({ year, items: [post] })
+}
+
+const searchPayload = {
+  mode: "posts" as const,
+  posts: posts.map(p => ({
+    slug: p.slug,
+    url: p.url,
+    title: p.title,
+    titleEn: p.titleEn,
+    description: p.description,
+    descriptionEn: p.descriptionEn
+  }))
+}
+---
+<BaseLayout
+  titleZh={`文章 · ${site.nameZh}`}
+  titleEn={`Writing · ${site.name}`}
+  descZh={site.description}
+  descEn="David’s notes on programming, developer tools, and open source."
+  activeNav="articles"
+  searchPayload={searchPayload}
+>
+  <main class="frame inner archive" data-od-id="archive">
+    <div class="column">
+      <Cover variant="strip" />
+      <h1 data-od-id="archive-title">
+        <span data-lang="zh">文章</span>
+        <span data-lang="en">Writing</span>
+      </h1>
+      {groups.map(group => (
+        <div>
+          <h2 class="year" data-od-id={`year-${group.year}`}>{group.year}</h2>
+          {group.items.map(post => (
+            <PostEntry post={post} />
+          ))}
+        </div>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

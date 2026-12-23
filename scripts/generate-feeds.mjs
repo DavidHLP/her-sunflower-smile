@@ -8,7 +8,7 @@ const distDir = resolve(appRoot, "dist")
 const contentPath = resolve(appRoot, "src/generated/content.ts")
 
 if (!existsSync(distDir)) {
-  throw new Error("请先运行 vite build 生成 dist/")
+  throw new Error("请先运行 astro build 生成 dist/")
 }
 
 const raw = readFileSync(contentPath, "utf8")

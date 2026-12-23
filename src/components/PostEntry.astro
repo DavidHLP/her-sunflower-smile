@@ -1,0 +1,46 @@
+---
+import { site, type PostData } from "../generated/content"
+import { withBase } from "../lib/url"
+
+interface Props {
+  post: PostData
+  home?: boolean
+}
+
+const { post, home = false } = Astro.props
+const displayDate = (home ? post.date : post.date.slice(5)).replaceAll("-", ".")
+---
+<a
+  class="entry"
+  href={withBase(post.url)}
+  data-od-id={`post-${post.slug}`}
+  data-topics={!home ? post.topics.join(" ") : undefined}
+>
+  <div>
+    <h3 data-od-id={`heading-${post.slug}`}>
+      <span data-lang="zh">{post.title}</span>
+      <span data-lang="en">{post.titleEn}</span>
+    </h3>
+    {home && (
+      <p>
+        <span data-lang="zh">{post.description}</span>
+        <span data-lang="en">{post.descriptionEn}</span>
+      </p>
+    )}
+  </div>
+  <time datetime={post.date}>{displayDate}</time>
+  {!home && post.topics.length > 0 && (
+    <span class="entry-topics">
+      {post.topics.map((key, idx) => {
+        const pair = site.topics[key] || [key, key]
+        return (
+          <>
+            {idx > 0 && " · "}
+            <span data-lang="zh">{pair[0]}</span>
+            <span data-lang="en">{pair[1]}</span>
+          </>
+        )
+      })}
+    </span>
+  )}
+</a>

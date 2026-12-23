@@ -193,20 +193,13 @@ function normalizeArticle(markdown, toc = {}, slug) {
 
   for (const el of zhNodes) {
     if (el.tagName === "figure") {
-      const cls = $(el).attr("class") || ""
-      if (cls.includes("experiment")) {
-        blocks.push({ type: "experiment", sectionId: activeSectionId })
-      } else if (cls.includes("flower")) {
-        blocks.push({ type: "flower", sectionId: activeSectionId })
-      } else {
-        blocks.push({
-          type: "html",
-          tag: "figure",
-          sectionId: activeSectionId,
-          htmlZh: $.html(el),
-          htmlEn: $.html(el)
-        })
-      }
+      blocks.push({
+        type: "html",
+        tag: "figure",
+        sectionId: activeSectionId,
+        htmlZh: $.html(el),
+        htmlEn: $.html(el)
+      })
       continue
     }
 
@@ -364,8 +357,6 @@ writeFileSync(
     `  | { type: "code"; index: number; sectionId: string; lang: string; labelZh: string; labelEn: string; htmlZh: string; htmlEn: string; rawZh: string; rawEn: string }\n` +
     `  | { type: "table"; index: number; sectionId: string; htmlZh: string; htmlEn: string }\n` +
     `  | { type: "hr"; sectionId: string }\n` +
-    `  | { type: "experiment"; sectionId: string }\n` +
-    `  | { type: "flower"; sectionId: string }\n` +
     `  | { type: "html"; tag: string; className?: string; id?: string; sectionId: string; htmlZh: string; htmlEn: string }\n` +
     `export interface PostData {\n` +
     `  slug: string; url: string; title: string; titleEn: string; description: string; descriptionEn: string;\n` +

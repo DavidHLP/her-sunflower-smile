@@ -1,0 +1,246 @@
+---
+import "../styles/tokens.css"
+import "../styles/site.css"
+import { site } from "../generated/content"
+import SearchDialog from "../components/SearchDialog.astro"
+import { withBase } from "../lib/url"
+
+interface SearchPostItem {
+  slug: string
+  url: string
+  title: string
+  titleEn: string
+  description: string
+  descriptionEn: string
+}
+
+interface SearchSectionItem {
+  id: string
+  title: string
+  titleEn: string
+  textZh: string
+  textEn: string
+}
+
+type SearchPayload =
+  | { mode: "posts"; posts: SearchPostItem[] }
+  | {
+      mode: "article"
+      slug: string
+      titleZh: string
+      titleEn: string
+      dekZh: string
+      dekEn: string
+      sections: SearchSectionItem[]
+    }
+
+interface Props {
+  titleZh: string
+  titleEn: string
+  descZh: string
+  descEn: string
+  activeNav?: "articles" | "projects" | "about"
+  searchPayload: SearchPayload
+}
+
+const { titleZh, titleEn, descZh, descEn, activeNav, searchPayload } = Astro.props
+const isArticle = searchPayload.mode === "article"
+const searchLabelZh = isArticle ? "搜索本文" : "搜索文章"
+const searchLabelEn = isArticle ? "Search this article" : "Search posts"
+
+const statusItems = [
+  {
+    key: "openai",
+    label: "OpenAI",
+    href: "https://status.openai.com/",
+    tipZh: "正在查询 OpenAI 状态…",
+    tipEn: "Checking OpenAI status…"
+  },
+  {
+    key: "claude",
+    label: "Claude",
+    href: "https://status.claude.com/",
+    tipZh: "正在查询 Claude 状态…",
+    tipEn: "Checking Claude status…"
+  },
+  {
+    key: "aistudio",
+    label: "AI Studio",
+    href: "https://aistudio.google.com/status",
+    tipZh: "正在查询 Google AI Studio 状态…",
+    tipEn: "Checking Google AI Studio status…"
+  },
+  {
+    key: "tibo",
+    label: "Tibo",
+    href: "https://tiboreset.com/",
+    tipZh: "正在查询 Codex 重置预测（Data: codex-reset.com）…",
+    tipEn: "Checking Codex reset forecast (Data: codex-reset.com)…"
+  }
+]
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descZh} />
+    <title>{titleZh}</title>
+    <link rel="alternate" type="application/atom+xml" title={`${site.nameZh} · ${site.name}`} href={withBase("feed.xml")} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('dusknotes.theme') === 'dark') {
+          document.documentElement.setAttribute('data-night', '');
+        }
+        if (localStorage.getItem('dusknotes.lang') === 'en') {
+          document.documentElement.lang = 'en';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body
+    id="top"
+    data-title-zh={titleZh}
+    data-title-en={titleEn}
+    data-desc-zh={descZh}
+    data-desc-en={descEn}
+  >
+    <header class="mast" data-od-id="masthead">
+      <div class="frame row">
+        <a class="logo row" href={withBase("/")} data-od-id="wordmark">
+          <span data-lang="zh">{site.nameZh}</span>
+          <span data-lang="en">{site.name}</span>
+          <i lang="en">{site.shortName}</i>
+        </a>
+        <nav
+          class="row"
+          id="navigation"
+          aria-label="站内导航"
+          data-label-zh="站内导航"
+          data-label-en="Site navigation"
+          data-od-id="navigation"
+        >
+          <a
+            href={withBase("articles.html")}
+            aria-current={activeNav === "articles" || isArticle ? "page" : undefined}
+            data-od-id="nav-articles"
+          >
+            <span data-lang="zh">文章</span>
+            <span data-lang="en">Writing</span>
+          </a>
+          <a
+            href={withBase("projects.html")}
+            aria-current={activeNav === "projects" ? "page" : undefined}
+            data-od-id="nav-projects"
+          >
+            <span data-lang="zh">项目</span>
+            <span data-lang="en">Projects</span>
+          </a>
+          <a
+            href={withBase("about.html")}
+            aria-current={activeNav === "about" ? "page" : undefined}
+            data-od-id="nav-about"
+          >
+            <span data-lang="zh">关于</span>
+            <span data-lang="en">About</span>
+          </a>
+        </nav>
+        <div class="row tools">
+          <div
+            id="language"
+            role="group"
+            aria-label="阅读语言"
+            data-label-zh="阅读语言"
+            data-label-en="Reading language"
+            data-od-id="switch-language"
+          >
+            <button type="button" lang="zh-CN" aria-pressed="true" data-od-id="language-zh">
+              中文
+            </button>
+            <span aria-hidden="true">/</span>
+            <button type="button" lang="en" aria-pressed="false" data-od-id="language-en">
+              English
+            </button>
+          </div>
+          <button
+            type="button"
+            class="icon"
+            id="search"
+            data-od-id="open-search"
+            aria-label={searchLabelZh}
+            title={searchLabelZh}
+            data-label-zh={searchLabelZh}
+            data-label-en={searchLabelEn}
+            data-sync-title
+            aria-haspopup="dialog"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7.5" />
+              <path d="m16 16 5 5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon"
+            id="theme"
+            data-od-id="toggle-theme"
+            aria-label="切换至深色"
+            title="切换至深色"
+          >
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
+            </svg>
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 14A9.4 9.4 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="foot small" data-od-id="footer">
+      <div class="row frame">
+        <span>
+          © {site.year} <span lang="en">{site.name}</span>
+        </span>
+        <div
+          class="foot-status"
+          data-od-id="ai-status"
+          aria-label="AI 服务实时状态"
+          data-label-zh="AI 服务实时状态"
+          data-label-en="Live AI service status"
+        >
+          {statusItems.map(item => (
+            <a
+              class="foot-status-item"
+              data-status-key={item.key}
+              data-tone="loading"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={item.tipZh}
+              aria-label={item.tipZh}
+            >
+              <span class="status-dot" aria-hidden="true" />
+              <span lang="en">{item.label}</span>
+            </a>
+          ))}
+        </div>
+        <a href="#top" data-od-id="back-top">
+          <span data-lang="zh">回到顶部 ↑</span>
+          <span data-lang="en">Back to top ↑</span>
+        </a>
+      </div>
+    </footer>
+
+    <SearchDialog searchPayload={searchPayload} />
+    <div id="notice" role="status" aria-live="polite"></div>
+
+    <script>
+      import "../scripts/site.ts"
+    </script>
+  </body>
+</html>

@@ -1,0 +1,172 @@
+---
+import { posts, site } from "../generated/content"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Cover from "../components/Cover.astro"
+import { withBase } from "../lib/url"
+
+const searchPayload = {
+  mode: "posts" as const,
+  posts: posts.map(p => ({
+    slug: p.slug,
+    url: p.url,
+    title: p.title,
+    titleEn: p.titleEn,
+    description: p.description,
+    descriptionEn: p.descriptionEn
+  }))
+}
+---
+<BaseLayout
+  titleZh={`关于 · ${site.nameZh}`}
+  titleEn={`About · ${site.name}`}
+  descZh={site.description}
+  descEn="David’s notes on programming, developer tools, and open source."
+  activeNav="about"
+  searchPayload={searchPayload}
+>
+  <main class="frame inner" data-od-id="about">
+    <div class="column about-page">
+      <section class="about-hero" id="desktop">
+        <div class="about-hero-media">
+          <Cover variant="about" />
+        </div>
+        <div class="about-hero-copy">
+          <h1 data-od-id="about-title">
+            <span data-lang="zh">我是 David。</span>
+            <span data-lang="en">I’m David.</span>
+          </h1>
+          <p>
+            <span data-lang="zh">我写软件，最近花了不少时间给编程助手出题。比如，把文档里的两条链接互换，测试还能发现错误吗？我把过程和第一次失败的补丁一起记在这里。</span>
+            <span data-lang="en">I write software. Lately I’ve been setting little traps for coding agents. If I swap two links in the docs, will the tests catch it? I keep the first failed patch around and write up what happened.</span>
+          </p>
+          <div class="links">
+            <a href="https://github.com/DavidHLP" data-od-id="github">
+              <span>GitHub</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M5 5h14v14" />
+              </svg>
+            </a>
+            <a href={withBase("feed.xml")} data-od-id="subscribe" type="application/atom+xml">
+              <span data-lang="zh">订阅 RSS</span>
+              <span data-lang="en">RSS feed</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+                <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section about-story">
+        <h2 data-od-id="desktop-title">
+          <span data-lang="zh">桌面上的向日葵</span>
+          <span data-lang="en">The sunflowers on my desktop</span>
+        </h2>
+        <div class="about-story-body">
+          <p>
+            <span data-lang="zh">
+              写代码的时候，编辑器挡住了整片花田。关掉最后一个窗口，才又看见那个戴草帽的少女。她一手捧着向日葵，一手掩着嘴笑。「{site.nameZh}」这个名字就来自这一幕。{site.wallpaper ? "我把这张 Velvet Dusk 壁纸也放在了博客首页。" : ""}
+            </span>
+            <span data-lang="en">
+              When I’m coding, my editor hides the whole field. Close the last window and there she is, holding a sunflower and hiding a smile behind her hand. That’s where the name {site.name} comes from.{site.wallpaper ? " I brought the wallpaper from my Velvet Dusk desktop over to the home page." : ""}
+            </span>
+          </p>
+          <p>
+            <span data-lang="zh">
+              最近我把这幅画里的光色、花盘和藏住的笑意，写成了一篇<a href={withBase("golden-angle.html")} data-od-id="lab-link">视觉随笔</a>。
+            </span>
+            <span data-lang="en">
+              Lately I also wrote a short visual essay on{" "}
+              <a href={withBase("golden-angle.html")} data-od-id="lab-link">the girl, the sunflowers, and the evening light</a>{" "}
+              inside this frame.
+            </span>
+          </p>
+        </div>
+      </section>
+
+      <section class="about-section" id="contributions">
+        <div class="list-head">
+          <h2 data-od-id="contributions-title">
+            <span data-lang="zh">开源贡献</span>
+            <span data-lang="en">Open-source contributions</span>
+          </h2>
+          <small class="about-meta">
+            <span data-lang="zh">2 个项目 · 已合并 31 个 PR</span>
+            <span data-lang="en">2 repositories · 31 merged PRs</span>
+          </small>
+        </div>
+        <div class="contrib-grid" data-od-id="contributions-list">
+          <article class="contrib-card">
+            <div class="contrib-head">
+              <span class="contrib-scope">
+                <span data-lang="zh">代码图谱 · MCP</span>
+                <span data-lang="en">Code intelligence · MCP</span>
+              </span>
+              <small>
+                <span data-lang="zh">已合并 9 个 PR</span>
+                <span data-lang="en">9 PRs merged</span>
+              </small>
+            </div>
+            <h3>
+              <a
+                href="https://github.com/DeusData/codebase-memory-mcp/pulls?q=is%3Apr+author%3ADavidHLP"
+                data-od-id="contrib-cbm"
+              >
+                <span lang="en">DeusData/codebase-memory-mcp</span>
+              </a>
+            </h3>
+            <p>
+              <span data-lang="zh">修复 TypeScript/TSX 词法绑定、Java 嵌套接口解析与记录模式语法、Swift 声明识别及 Linux/macOS CI 问题，并接入 Oh My Pi (omp) 客户端。</span>
+              <span data-lang="en">Fixed TypeScript/TSX lexical bindings, Java nested-interface resolution and record pattern grammar, Swift declaration identity, Linux/macOS CI tests, and added Oh My Pi (omp) client support.</span>
+            </p>
+            <a
+              class="contrib-action"
+              href="https://github.com/DeusData/codebase-memory-mcp/pulls?q=is%3Apr+author%3ADavidHLP"
+            >
+              <span data-lang="zh">查看 PR 记录</span>
+              <span data-lang="en">View PRs</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M5 5h14v14" />
+              </svg>
+            </a>
+          </article>
+          <article class="contrib-card">
+            <div class="contrib-head">
+              <span class="contrib-scope">
+                <span data-lang="zh">Linux 桌面端 · Flutter / Rust</span>
+                <span data-lang="en">Linux desktop · Flutter / Rust</span>
+              </span>
+              <small>
+                <span data-lang="zh">已合并 22 个 PR</span>
+                <span data-lang="en">22 PRs merged</span>
+              </small>
+            </div>
+            <h3>
+              <a
+                href="https://github.com/ch6vip/novel-sound/pulls?q=is%3Apr+author%3ADavidHLP"
+                data-od-id="contrib-novel-sound"
+              >
+                <span lang="en">ch6vip/novel-sound</span>
+              </a>
+            </h3>
+            <p>
+              <span data-lang="zh">搭建并打磨实验性 Linux 桌面端：启动器、Arch 安装包与 CI、系统朗读与 MPRIS 媒体集成、密钥库与代理修复、本地备份/TXT 导出以及退出崩溃治理。</span>
+              <span data-lang="en">Built and hardened the experimental Linux desktop port: launcher, Arch packaging and CI, TTS and MPRIS integration, keyring and proxy fixes, local backup/TXT export, and shutdown crash fixes.</span>
+            </p>
+            <a
+              class="contrib-action"
+              href="https://github.com/ch6vip/novel-sound/pulls?q=is%3Apr+author%3ADavidHLP"
+            >
+              <span data-lang="zh">查看 PR 记录</span>
+              <span data-lang="en">View PRs</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M5 5h14v14" />
+              </svg>
+            </a>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>

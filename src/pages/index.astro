@@ -1,0 +1,78 @@
+---
+import { posts, site } from "../generated/content"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Cover from "../components/Cover.astro"
+import PostEntry from "../components/PostEntry.astro"
+import { withBase } from "../lib/url"
+
+const searchPayload = {
+  mode: "posts" as const,
+  posts: posts.map(p => ({
+    slug: p.slug,
+    url: p.url,
+    title: p.title,
+    titleEn: p.titleEn,
+    description: p.description,
+    descriptionEn: p.descriptionEn
+  }))
+}
+---
+<BaseLayout
+  titleZh={`${site.nameZh} · David 的技术博客`}
+  titleEn={`${site.name} · David’s blog`}
+  descZh={site.description}
+  descEn="David’s notes on programming, developer tools, and open source."
+  searchPayload={searchPayload}
+>
+  <main class="frame landing" data-od-id="home">
+    <Cover variant="home" />
+    <div class="column">
+      <section class="profile" data-od-id="profile">
+        <div>
+          <h1 data-od-id="hello">
+            <span data-lang="zh">你好，我是 <i lang="en">David</i>。</span>
+            <span data-lang="en">Hi, I’m <i>David</i>.</span>
+          </h1>
+          <p>
+            <span data-lang="zh">我写代码，也写些关于开发工具、AI 编程和计算机图形的笔记。</span>
+            <span data-lang="en">I write about developer tools, coding agents, and computer graphics.</span>
+          </p>
+        </div>
+        <div class="links">
+          <a href="https://github.com/DavidHLP" data-od-id="github">
+            <span>GitHub</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 19 19 5M5 5h14v14" />
+            </svg>
+          </a>
+          <a href={withBase("feed.xml")} data-od-id="subscribe" type="application/atom+xml">
+            <span data-lang="zh">订阅 RSS</span>
+            <span data-lang="en">RSS feed</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section data-od-id="latest">
+        <div class="list-head">
+          <h2 data-od-id="recent-title">
+            <span data-lang="zh">最新文章</span>
+            <span data-lang="en">Recent posts</span>
+          </h2>
+          <a class="more" data-od-id="view-archive" href={withBase("articles.html")}>
+            <span data-lang="zh">全部文章</span>
+            <span data-lang="en">All posts</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 12h18m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+        {posts.slice(0, 5).map(post => (
+          <PostEntry post={post} home />
+        ))}
+      </section>
+    </div>
+  </main>
+</BaseLayout>

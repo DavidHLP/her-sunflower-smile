@@ -1,0 +1,250 @@
+/* Her Sunflower Smile — Velvet Dusk Giscus Theme (Dark) */
+main {
+  --color-prettylights-syntax-comment: #9d8f80;
+  --color-prettylights-syntax-constant: #f1c48b;
+  --color-prettylights-syntax-entity: #f1e3cf;
+  --color-prettylights-syntax-storage-modifier-import: #ded2c3;
+  --color-prettylights-syntax-entity-tag: #9bc49a;
+  --color-prettylights-syntax-keyword: #e09c5a;
+  --color-prettylights-syntax-string: #9bc49a;
+  --color-prettylights-syntax-variable: #f1c48b;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #d97a72;
+  --color-prettylights-syntax-invalid-illegal-text: #fbf6ee;
+  --color-prettylights-syntax-invalid-illegal-bg: #8c2d2d;
+  --color-prettylights-syntax-carriage-return-text: #fbf6ee;
+  --color-prettylights-syntax-carriage-return-bg: #8c2d2d;
+  --color-prettylights-syntax-string-regexp: #9bc49a;
+  --color-prettylights-syntax-markup-list: #f1c48b;
+  --color-prettylights-syntax-markup-heading: #f1e3cf;
+  --color-prettylights-syntax-markup-italic: #ded2c3;
+  --color-prettylights-syntax-markup-bold: #fbf6ee;
+  --color-prettylights-syntax-markup-deleted-text: #f3c1bc;
+  --color-prettylights-syntax-markup-deleted-bg: rgba(179, 58, 58, 0.28);
+  --color-prettylights-syntax-markup-inserted-text: #c2e0be;
+  --color-prettylights-syntax-markup-inserted-bg: rgba(79, 138, 79, 0.26);
+  --color-prettylights-syntax-markup-changed-text: #f1d4a8;
+  --color-prettylights-syntax-markup-changed-bg: rgba(201, 130, 47, 0.26);
+  --color-prettylights-syntax-markup-ignored-text: #ded2c3;
+  --color-prettylights-syntax-markup-ignored-bg: rgba(76, 64, 55, 0.45);
+  --color-prettylights-syntax-meta-diff-range: #f1e3cf;
+  --color-prettylights-syntax-brackethighlighter-angle: #9d8f80;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #6f6155;
+  --color-prettylights-syntax-constant-other-reference-link: #f1e3cf;
+
+  --color-btn-text: #ded2c3;
+  --color-btn-bg: #2f2620;
+  --color-btn-border: #4c4037;
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #3b3028;
+  --color-btn-hover-border: #6a5a4d;
+  --color-btn-active-bg: #45392f;
+  --color-btn-active-border: #7d6b5c;
+  --color-btn-selected-bg: #3b3028;
+
+  --color-btn-primary-text: #fbf6ee;
+  --color-btn-primary-bg: #9b5b32;
+  --color-btn-primary-border: #b36b3c;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #b0693b;
+  --color-btn-primary-hover-border: #c9822f;
+  --color-btn-primary-selected-bg: #8a502b;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: rgba(251, 246, 238, 0.52);
+  --color-btn-primary-disabled-bg: rgba(155, 91, 50, 0.38);
+  --color-btn-primary-disabled-border: rgba(155, 91, 50, 0.45);
+
+  --color-action-list-item-default-hover-bg: rgba(241, 227, 207, 0.1);
+  --color-segmented-control-bg: rgba(76, 64, 55, 0.35);
+  --color-segmented-control-button-bg: #28201a;
+  --color-segmented-control-button-selected-border: #6a5a4d;
+
+  --color-fg-default: #ded2c3;
+  --color-fg-muted: #b7a897;
+  --color-fg-subtle: #948677;
+
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #2a221c;
+  --color-canvas-inset: #1a1410;
+  --color-canvas-subtle: #28201a;
+
+  --color-border-default: #4c4037;
+  --color-border-muted: #3a3029;
+  --color-neutral-muted: rgba(222, 210, 195, 0.12);
+
+  --color-accent-fg: #f1e3cf;
+  --color-accent-emphasis: #c9822f;
+  --color-accent-muted: rgba(241, 227, 207, 0.3);
+  --color-accent-subtle: rgba(241, 227, 207, 0.1);
+
+  --color-success-fg: #8bb88a;
+  --color-attention-fg: #df9f4f;
+  --color-attention-muted: rgba(201, 130, 47, 0.45);
+  --color-attention-subtle: rgba(201, 130, 47, 0.14);
+  --color-danger-fg: #e07b72;
+  --color-danger-muted: rgba(224, 123, 114, 0.38);
+  --color-danger-subtle: rgba(179, 58, 58, 0.18);
+
+  --color-primer-shadow-inset: none;
+  --color-scale-gray-7: #3b3028;
+  --color-scale-blue-8: rgba(201, 130, 47, 0.24);
+  --color-social-reaction-bg-hover: var(--color-scale-gray-7);
+  --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-8);
+
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--color-fg-default);
+}
+
+main .pagination-loader-container {
+  background-image: url(https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg);
+}
+
+main .gsc-loading-image {
+  background-image: url(https://github.githubassets.com/images/mona-loading-dimmed.gif);
+}
+
+/* Match Her Sunflower Smile's flat, sharp-edged Velvet Dusk aesthetic */
+main .gsc-main {
+  gap: 1.25rem;
+}
+
+main .gsc-header {
+  padding-bottom: 0.25rem;
+}
+
+main .gsc-reactions-count,
+main .gsc-comments-count {
+  font-weight: 500;
+  color: #b7a897;
+}
+
+main .gsc-comment-box,
+main .gsc-comment-box-tabs,
+main .gsc-comment-box-textarea,
+main .gsc-comment-box-textarea-extras,
+main .gsc-comment-box-preview,
+main .gsc-comment-box-write,
+main .gsc-comment,
+main .gsc-reply,
+main .gsc-comment-box-buttons .btn,
+main .btn-primary,
+main .gsc-pagination-button,
+main .gsc-upvote-button,
+main .gsc-reactions-popover {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+main .gsc-comment-box {
+  background-color: #28201a;
+  border-color: #4c4037;
+}
+
+main .gsc-comment-box-tabs {
+  background-color: #322821;
+  border-bottom-color: #4c4037;
+}
+
+main .gsc-comment-box-tabs button {
+  border-radius: 0 !important;
+  color: #a99a8a;
+}
+
+main .gsc-comment-box-tabs button[aria-selected="true"] {
+  background-color: #28201a;
+  border-color: #4c4037;
+  border-bottom-color: #28201a;
+  color: #fbf6ee;
+  font-weight: 500;
+}
+
+main .gsc-comment-box-textarea {
+  background-color: #1a1410;
+  border-color: #4c4037;
+  color: #eee4d7;
+  line-height: 1.75;
+}
+
+main .gsc-comment-box-textarea::placeholder {
+  color: #8a7b6c;
+}
+
+main .gsc-comment-box-textarea:focus {
+  border-color: #c9822f;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(201, 130, 47, 0.22) !important;
+}
+
+main .gsc-comment-box-textarea-extras {
+  background-color: #221b15;
+  border-top-color: #3a3029;
+  border-bottom-color: #4c4037;
+}
+
+main .gsc-comment-box-buttons .btn,
+main .btn-primary {
+  font-weight: 500;
+  padding: 6px 16px;
+}
+
+main .gsc-comment-box-buttons .btn-primary {
+  background-color: #9b5b32;
+  border-color: #b36b3c;
+  color: #fbf6ee;
+}
+
+main .gsc-comment-box-buttons .btn-primary:hover:not(:disabled) {
+  background-color: #b0693b;
+  border-color: #c9822f;
+}
+
+main .gsc-comment-box-markdown-hint,
+main .gsc-comment-box-markdown-hint a {
+  color: #948677;
+}
+
+main .gsc-comment-box-markdown-hint a:hover {
+  color: #f1e3cf;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+main .gsc-comment {
+  background-color: #28201a;
+  border-color: #4c4037;
+}
+
+main .gsc-comment-header,
+main .gsc-replies {
+  border-color: #3a3029;
+}
+
+main .gsc-replies {
+  background-color: #231c16;
+}
+
+main .gsc-tl-line {
+  background-color: #4c4037;
+}
+
+main .gsc-reactions-button,
+main .gsc-social-reaction-summary-item {
+  border-color: #4c4037;
+  background-color: #28201a;
+}
+
+main .gsc-reactions-button:hover,
+main .gsc-social-reaction-summary-item:hover {
+  background-color: #3b3028;
+  border-color: #6a5a4d;
+}
+
+main .gsc-comment-box-md-toolbar button {
+  color: #9d8f80;
+}
+
+main .gsc-comment-box-md-toolbar button:hover {
+  color: #fbf6ee;
+  background-color: rgba(241, 227, 207, 0.1);
+}

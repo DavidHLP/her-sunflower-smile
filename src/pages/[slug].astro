@@ -1,0 +1,618 @@
+---
+import { posts, site, type PostData } from "../generated/content"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Cover from "../components/Cover.astro"
+import Comments from "../components/Comments.astro"
+import "../styles/golden-essay.css"
+import { withBase } from "../lib/url"
+
+export function getStaticPaths() {
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post }
+  }))
+}
+
+interface Props {
+  post: PostData
+}
+
+const { post } = Astro.props
+const isGolden = post.slug === "golden-angle"
+const showComments = post.comments && Boolean(site.giscus || site.preview)
+
+const postIndex = posts.findIndex(p => p.slug === post.slug)
+const newer = postIndex > 0 ? posts[postIndex - 1] : null
+const older = postIndex >= 0 && postIndex < posts.length - 1 ? posts[postIndex + 1] : null
+const displayDate = (post.updated || post.date).replaceAll("-", ".")
+
+const zhText = [post.title, post.deck, ...post.sections.map(s => s.textZh)].join(" ")
+const enText = [post.titleEn, post.deckEn, ...post.sections.map(s => s.textEn)].join(" ")
+const zhMinutes = Math.ceil(zhText.length / (isGolden ? 320 : 350))
+const enMinutes = Math.ceil(enText.split(/\s+/).filter(Boolean).length / 220)
+
+const searchPayload = {
+  mode: "article" as const,
+  slug: post.slug,
+  titleZh: post.title,
+  titleEn: post.titleEn,
+  dekZh: post.deck,
+  dekEn: post.deckEn,
+  sections: post.sections
+}
+
+function getSectionParagraphs(sectionId: string, lang: "zh" | "en"): string[] {
+  return post.blocks
+    .filter(
+      (b): b is Extract<PostData["blocks"][number], { type: "html" }> =>
+        b.type === "html" && b.tag === "p" && b.sectionId === sectionId
+    )
+    .map(b => (lang === "en" ? b.htmlEn : b.htmlZh))
+}
+
+function getSectionQuote(sectionId: string, lang: "zh" | "en"): string | null {
+  const found = post.blocks.find(
+    (b): b is Extract<PostData["blocks"][number], { type: "html" }> =>
+      b.type === "html" && b.tag === "blockquote" && b.sectionId === sectionId
+  )
+  return found ? (lang === "en" ? found.htmlEn : found.htmlZh) : null
+}
+
+function getSectionHeading(sectionId: string, lang: "zh" | "en"): string {
+  const found = post.sections.find(s => s.id === sectionId)
+  return found ? (lang === "en" ? found.titleEn : found.title) : ""
+}
+
+const stripTags = (html: string) => html.replace(/<\/?p>/g, "").trim()
+const wallpaperSrc = withBase("assets/2-sunflower-field.jpg")
+const renderHtmlTag = (tag: string, className: string | undefined, id: string | undefined, html: string) => {
+  const attrs = [
+    id ? `id="${id}"` : "",
+    className ? `class="${className}"` : ""
+  ]
+    .filter(Boolean)
+    .join(" ")
+  return `<${tag}${attrs ? ` ${attrs}` : ""}>${html}</${tag}>`
+}
+---
+<BaseLayout
+  titleZh={`${post.title} · ${site.nameZh}`}
+  titleEn={`${post.titleEn} · ${site.name}`}
+  descZh={post.deck}
+  descEn={post.deckEn}
+  searchPayload={searchPayload}
+>
+  {isGolden ? (
+    <main class="frame essay-folio" data-od-id="essay-folio">
+      <article data-od-id="article">
+        <header class="folio-header" data-od-id="article-header">
+          <figure class="folio-hero-figure">
+            <div
+              class={`dusk-plate dusk-plate--hero${site.wallpaper ? "" : " is-chromatic"}`}
+              data-dusk-aperture
+            >
+              {site.wallpaper ? (
+                <>
+                  <img
+                    src={wallpaperSrc}
+                    width="2560"
+                    height="1440"
+                    fetchpriority="high"
+                    class="dusk-plate__img"
+                    alt="夏末傍晚的向日葵田里，戴草帽的少女怀抱花束，抬手掩住嘴角微笑。"
+                    data-alt-zh="夏末傍晚的向日葵田里，戴草帽的少女怀抱花束，抬手掩住嘴角微笑。"
+                    data-alt-en="In a late-summer sunflower field, a girl in a straw hat cradles sunflowers and lifts her fingertips to hide a smile."
+                  />
+                  <div class="dusk-plate__glaze" aria-hidden="true"></div>
+                </>
+              ) : (
+                <div class="folio-hero-field">
+                  <canvas
+                    id="hero-field-canvas"
+                    class="phyllotaxis-canvas is-hero"
+                    tabindex="0"
+                    role="img"
+                    aria-label="黄金角向日葵光点实验。轻抚可拨动光点，长按时缓缓收拢为八芒星芒。"
+                    data-label-zh="黄金角向日葵光点实验。轻抚可拨动光点，长按时缓缓收拢为八芒星芒。"
+                    data-label-en="Interactive golden-angle phyllotaxis field. Brush to stir the seeds, or press and hold to align them into eight spokes."
+                    data-phyllotaxis
+                    data-count="610"
+                    data-hero-mode="true"
+                  ></canvas>
+                </div>
+              )}
+              <div class="dusk-plate__aperture" aria-hidden="true"></div>
+              <div class="dusk-plate__feather" aria-hidden="true"></div>
+            </div>
+            <figcaption class="folio-hero-credit">
+              <span class="folio-hero-time" lang="en">17:42 → 18:19</span>
+              {site.wallpaper ? (
+                <span>
+                  <span data-lang="zh">插画{"\u3000"}</span>
+                  <span data-lang="en">Art by </span>
+                  <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">
+                    EB十
+                  </a>
+                </span>
+              ) : (
+                <span>
+                  <span data-lang="zh">原画仅留于本地；此处只留下光线与秩序</span>
+                  <span data-lang="en">Only its light and quiet order remain here</span>
+                </span>
+              )}
+            </figcaption>
+          </figure>
+
+          <div class="folio-intro">
+            <h1 data-od-id="headline">
+              <span data-lang="zh">{post.title}</span>
+              <span data-lang="en">{post.titleEn}</span>
+            </h1>
+            <p class="folio-dek" data-od-id="deck">
+              <span data-lang="zh">{post.deck}</span>
+              <span data-lang="en">{post.deckEn}</span>
+            </p>
+            <div class="byline row small" data-od-id="byline">
+              <a href={withBase("about.html")} data-od-id="author-link" lang="en">{site.author}</a>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.date}>{displayDate}</time>
+              <span aria-hidden="true">·</span>
+              <span>
+                <span data-lang="zh">约 {zhMinutes} 分钟</span>
+                <span data-lang="en">{enMinutes} min read</span>
+              </span>
+              {showComments && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a href="#comments" class="comments-link" data-od-id="jump-comments">
+                    <span data-lang="zh">评论</span>
+                    <span data-lang="en">Comments</span>
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <div class="folio-body">
+          <section class="folio-act" id="start">
+            <div class="folio-measure">
+              <span class="folio-act-mark" lang="en">01 · 17:42</span>
+              <h2>
+                <span data-lang="zh">{getSectionHeading("start", "zh")}</span>
+                <span data-lang="en">{getSectionHeading("start", "en")}</span>
+              </h2>
+              <div data-lang="zh">
+                {getSectionParagraphs("start", "zh").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+              <div data-lang="en">
+                {getSectionParagraphs("start", "en").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+            </div>
+          </section>
+
+          <section class="folio-act" id="dress">
+            <div class="folio-measure">
+              <span class="folio-act-mark" lang="en">02 · 17:51</span>
+              <h2>
+                <span data-lang="zh">{getSectionHeading("dress", "zh")}</span>
+                <span data-lang="en">{getSectionHeading("dress", "en")}</span>
+              </h2>
+              <div data-lang="zh">
+                {getSectionParagraphs("dress", "zh").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+              <div data-lang="en">
+                {getSectionParagraphs("dress", "en").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+            </div>
+          </section>
+
+          <section class="folio-act" id="fingertips">
+            {getSectionQuote("fingertips", "zh") && (
+              <blockquote class="folio-pullquote">
+                <span data-lang="zh" set:html={stripTags(getSectionQuote("fingertips", "zh")!)} />
+                <span data-lang="en" set:html={stripTags(getSectionQuote("fingertips", "en")!)} />
+              </blockquote>
+            )}
+            <div class="folio-stagger">
+              <div class="folio-stagger__copy">
+                <span class="folio-act-mark" lang="en">03 · 17:58</span>
+                <h2>
+                  <span data-lang="zh">{getSectionHeading("fingertips", "zh")}</span>
+                  <span data-lang="en">{getSectionHeading("fingertips", "en")}</span>
+                </h2>
+                <div data-lang="zh">
+                  {getSectionParagraphs("fingertips", "zh").map(html => <p set:html={stripTags(html)} />)}
+                </div>
+                <div data-lang="en">
+                  {getSectionParagraphs("fingertips", "en").map(html => <p set:html={stripTags(html)} />)}
+                </div>
+              </div>
+              <figure class="dusk-figure">
+                <div
+                  class={`dusk-plate dusk-plate--face${site.wallpaper ? "" : " is-chromatic"}`}
+                  data-dusk-aperture
+                >
+                  {site.wallpaper ? (
+                    <>
+                      <img
+                        src={wallpaperSrc}
+                        width="2560"
+                        height="1440"
+                        class="dusk-plate__img"
+                        alt="近景中的双眸、鬓边白发夹、草帽阴影与停在唇边的指尖。"
+                        data-alt-zh="近景中的双眸、鬓边白发夹、草帽阴影与停在唇边的指尖。"
+                        data-alt-en="Close detail of her eyes, white hair clips, hat brim shadow and fingertips resting by her mouth."
+                      />
+                      <div class="dusk-plate__glaze" aria-hidden="true"></div>
+                    </>
+                  ) : (
+                    <div class="dusk-plate__chroma" role="img" aria-label="#CA7A55 · #818AA5 · #F1E3CF">
+                      <div class="dusk-plate__chroma-copy">
+                        <span class="dusk-plate__swatch-line" lang="en">
+                          <i style="background-color:#CA7A55" aria-hidden="true"></i>
+                          #CA7A55 · #818AA5 · #F1E3CF
+                        </span>
+                        <p>
+                          <span data-lang="zh">指尖那一抹珊瑚暖意，是被右侧透光花瓣反照出来的暮光。</span>
+                          <span data-lang="en">The touch of coral at her fingertip is borrowed back from a sunlit petal.</span>
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <div class="dusk-plate__aperture" aria-hidden="true"></div>
+                  <div class="dusk-plate__feather" aria-hidden="true"></div>
+                </div>
+                <figcaption class="dusk-caption">
+                  <span data-lang="zh">笑意还没来得及收起，指尖却先停在了唇边。</span>
+                  <span data-lang="en">Her eyes have already laughed; her hand hasn’t quite caught up.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section class="folio-act" id="blooms">
+            <div class="folio-measure">
+              <span class="folio-act-mark" lang="en">04 · 18:06</span>
+              <h2>
+                <span data-lang="zh">{getSectionHeading("blooms", "zh")}</span>
+                <span data-lang="en">{getSectionHeading("blooms", "en")}</span>
+              </h2>
+              <div data-lang="zh">
+                {getSectionParagraphs("blooms", "zh").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+              <div data-lang="en">
+                {getSectionParagraphs("blooms", "en").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+            </div>
+          </section>
+
+          <section class="folio-act folio-field-act" id="field" data-od-id="field-stage">
+            <div class="folio-measure">
+              <span class="folio-act-mark" lang="en">05 · 18:13</span>
+              <h2>
+                <span data-lang="zh">{getSectionHeading("field", "zh")}</span>
+                <span data-lang="en">{getSectionHeading("field", "en")}</span>
+              </h2>
+              <div data-lang="zh">
+                {getSectionParagraphs("field", "zh").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+              <div data-lang="en">
+                {getSectionParagraphs("field", "en").map(html => <p set:html={stripTags(html)} />)}
+              </div>
+            </div>
+            <div class="folio-field-stage">
+              <canvas
+                id="field-canvas"
+                class="phyllotaxis-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="黄金角向日葵光点实验。轻抚可拨动光点，长按时缓缓收拢为八芒星芒。"
+                data-label-zh="黄金角向日葵光点实验。轻抚可拨动光点，长按时缓缓收拢为八芒星芒。"
+                data-label-en="Interactive golden-angle phyllotaxis field. Brush to stir the seeds, or press and hold to align them into eight spokes."
+                data-phyllotaxis
+                data-count="987"
+                data-hero-mode="false"
+              ></canvas>
+            </div>
+            <p class="folio-field-hint">
+              <span data-lang="zh">轻抚花盘，或长按片刻</span>
+              <span data-lang="en">Brush the light, or press and hold</span>
+            </p>
+          </section>
+
+          <section class="folio-act" id="epilogue">
+            <div class="folio-measure">
+              <span class="folio-act-mark" lang="en">06 · 18:19</span>
+              <h2>
+                <span data-lang="zh">{getSectionHeading("epilogue", "zh")}</span>
+                <span data-lang="en">{getSectionHeading("epilogue", "en")}</span>
+              </h2>
+              <div data-lang="zh">
+                {getSectionParagraphs("epilogue", "zh").map((html, i, arr) => (
+                  <p class={i === arr.length - 1 ? "folio-epilogue-signoff" : undefined} set:html={stripTags(html)} />
+                ))}
+              </div>
+              <div data-lang="en">
+                {getSectionParagraphs("epilogue", "en").map((html, i, arr) => (
+                  <p class={i === arr.length - 1 ? "folio-epilogue-signoff" : undefined} set:html={stripTags(html)} />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <footer class="folio-colophon">
+            <p>
+              <span data-lang="zh">
+                原画《Sunflower Girl》由 <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a> 绘制，SaNcHiK86 制作壁纸。<a href={withBase("about.html#desktop")}>桌面壁纸的故事</a>。
+              </span>
+              <span data-lang="en">
+                <em>Sunflower Girl</em> illustrated by <a href="https://www.pixiv.net/users/2345928" target="_blank" rel="noopener noreferrer">EB十</a>, adapted for desktop by SaNcHiK86. <a href={withBase("about.html#desktop")}>The wallpaper on my desktop</a>.
+              </span>
+            </p>
+            <details class="folio-details">
+              <summary>
+                <span data-lang="zh">制作注记</span>
+                <span data-lang="en">Colophon</span>
+              </summary>
+              <div class="folio-details__body">
+                <p>
+                  <span data-lang="zh">页面光色取自原壁纸四处区域：指尖珊瑚、透光葵瓣、远田蜜金与裙褶冷蓝。互动光场粒子按黄金角 137.508° 排布，轻抚可受风散开，长按时无声插值向 135° 八芒星芒展开。</span>
+                  <span data-lang="en">The page borrows four pigments straight from the painting: fingertip coral, sunlit petal, distant honey and slate-blue cotton. The floating seeds settle at the golden angle (137.508°), scatter softly under your cursor, and interpolate toward 135° eight-spoke symmetry while pressed.</span>
+                </p>
+                <div class="folio-details__swatches" aria-label="取样色值" data-label-zh="取样色值" data-label-en="Sampled colors">
+                  <span><i style="background-color:#CA7A55" aria-hidden="true"></i>#CA7A55</span>
+                  <span><i style="background-color:#FFE127" aria-hidden="true"></i>#FFE127</span>
+                  <span><i style="background-color:#E5BD5D" aria-hidden="true"></i>#E5BD5D</span>
+                  <span><i style="background-color:#818AA5" aria-hidden="true"></i>#818AA5</span>
+                </div>
+                <p>
+                  <span data-lang="zh">如果你想看另一篇更偏向代码测试与工具实验的记录：<a href={withBase("sunflower.html")}>清理 Codex 技能目录的两天 →</a></span>
+                  <span data-lang="en">For a more code-focused notebook entry: <a href={withBase("sunflower.html")}>Two days cleaning up my Codex skills →</a></span>
+                </p>
+              </div>
+            </details>
+          </footer>
+
+          {(older || newer) && (
+            <nav
+              class="pager folio-pager"
+              aria-label="文章导航"
+              data-label-zh="文章导航"
+              data-label-en="More posts"
+              data-od-id="pager"
+            >
+              {older && (
+                <a href={withBase(older.url)} class="previous" data-od-id="older-post">
+                  <span class="small">
+                    <span data-lang="zh">← 上一篇</span>
+                    <span data-lang="en">← Previous</span>
+                  </span>
+                  <b>
+                    <span data-lang="zh">{older.title}</span>
+                    <span data-lang="en">{older.titleEn}</span>
+                  </b>
+                </a>
+              )}
+              {newer && (
+                <a href={withBase(newer.url)} class="next" data-od-id="newer-post">
+                  <span class="small">
+                    <span data-lang="zh">下一篇 →</span>
+                    <span data-lang="en">Next →</span>
+                  </span>
+                  <b>
+                    <span data-lang="zh">{newer.title}</span>
+                    <span data-lang="en">{newer.titleEn}</span>
+                  </b>
+                </a>
+              )}
+            </nav>
+          )}
+
+          {showComments && (
+            <div class="folio-comments">
+              <Comments slug={post.slug} />
+            </div>
+          )}
+        </div>
+      </article>
+    </main>
+  ) : (
+    <main>
+      <article data-od-id="article">
+        <header class="frame cover" data-od-id="article-header">
+          <Cover variant="strip" />
+          <div class="intro">
+            <h1 data-od-id="headline">
+              <span data-lang="zh">{post.title}</span>
+              <span data-lang="en">{post.titleEn}</span>
+            </h1>
+            <p class="dek" data-od-id="deck">
+              <span data-lang="zh">{post.deck}</span>
+              <span data-lang="en">{post.deckEn}</span>
+            </p>
+            <div id="about" class="byline row small" data-od-id="byline">
+              <a href={withBase("about.html")} data-od-id="author-link" lang="en">{site.author}</a>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.updated || post.date}>
+                {post.updated && (
+                  <>
+                    <span data-lang="zh">更新于 </span>
+                    <span data-lang="en">Updated </span>
+                  </>
+                )}
+                {displayDate}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span id="duration">
+                <span data-lang="zh">约 {zhMinutes} 分钟</span>
+                <span data-lang="en">{enMinutes} min read</span>
+              </span>
+              {showComments && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a href="#comments" class="comments-link" data-od-id="jump-comments">
+                    <span data-lang="zh">评论</span>
+                    <span data-lang="en">Comments</span>
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
+        <div class="frame read">
+          <aside
+            class="contents"
+            aria-label="文章目录"
+            data-label-zh="文章目录"
+            data-label-en="Table of contents"
+            data-od-id="contents"
+          >
+            <h3 data-od-id="toc-title">
+              <span data-lang="zh">本文目录</span>
+              <span data-lang="en">Contents</span>
+            </h3>
+            <div id="sections">
+              {post.sections.map((s, idx) => (
+                <a
+                  href={`#${s.id}`}
+                  data-od-id={`toc-${s.id}`}
+                  aria-current={idx === 0 ? "location" : undefined}
+                >
+                  <span data-lang="zh">{s.title}</span>
+                  <span data-lang="en">{s.titleEn}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+          <div class="prose" data-od-id="body">
+            {post.blocks.map(block => {
+              if (block.type === "heading") {
+                return (
+                  <h2 id={block.id} data-od-id={`chapter-${block.id}`}>
+                    <button
+                      type="button"
+                      class="permalink"
+                      data-od-id={`copy-${block.id}`}
+                      data-section-id={block.id}
+                      title="复制章节链接"
+                      data-title-zh="复制章节链接"
+                      data-title-en="Copy section link"
+                    >
+                      <span data-lang="zh" set:html={block.htmlZh} />
+                      <span data-lang="en" set:html={block.htmlEn} />
+                    </button>
+                  </h2>
+                )
+              }
+              if (block.type === "code") {
+                return (
+                  <div class="codebox" data-od-id={`code-${block.index}`} data-wrap="on">
+                    <div class="row codebar small">
+                      <span class="technical">
+                        <span data-lang="zh">{block.labelZh}</span>
+                        <span data-lang="en">{block.labelEn}</span>
+                      </span>
+                      <button
+                        type="button"
+                        class="wrap-option"
+                        aria-pressed="true"
+                        aria-controls={`sample-${block.index}`}
+                        data-od-id={`wrap-code-${block.index}`}
+                      >
+                        <span data-lang="zh">自动换行</span>
+                        <span data-lang="en">Wrap</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-controls={`sample-${block.index}`}
+                        class="row minor"
+                        data-od-id={`copy-code-${block.index}`}
+                        data-copy-code
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect height="13" width="13" x="8" y="8" />
+                          <path d="M15 5V3H3v12h2" />
+                        </svg>
+                        <span aria-live="polite">
+                          <span data-lang="zh">复制代码</span>
+                          <span data-lang="en">Copy code</span>
+                        </span>
+                      </button>
+                    </div>
+                    <pre
+                      tabindex="0"
+                      aria-label={`代码 ${block.index}`}
+                      data-label-zh={`代码 ${block.index}`}
+                      data-label-en={`Code ${block.index}`}
+                    ><code id={`sample-${block.index}`} class={`language-${block.lang}`} data-lang="zh" set:html={block.htmlZh} /><code class={`language-${block.lang}`} data-lang="en" set:html={block.htmlEn} /></pre>
+                  </div>
+                )
+              }
+              if (block.type === "table") {
+                return (
+                  <div
+                    class="table-frame"
+                    role="region"
+                    tabindex="0"
+                    aria-label={`表格 ${block.index}`}
+                    data-label-zh={`表格 ${block.index}`}
+                    data-label-en={`Table ${block.index}`}
+                    data-od-id={`table-${block.index}`}
+                  >
+                    <div data-lang="zh" set:html={block.htmlZh} />
+                    <div data-lang="en" set:html={block.htmlEn} />
+                  </div>
+                )
+              }
+              if (block.type === "hr") {
+                return <hr />
+              }
+              return (
+                <>
+                  <Fragment set:html={renderHtmlTag(block.tag, block.className ? `${block.className}` : undefined, block.id, block.htmlZh).replace(`<${block.tag}`, `<${block.tag} data-lang="zh"`)} />
+                  <Fragment set:html={renderHtmlTag(block.tag, block.className ? `${block.className}` : undefined, undefined, block.htmlEn).replace(`<${block.tag}`, `<${block.tag} data-lang="en"`)} />
+                </>
+              )
+            })}
+            {(older || newer) && (
+              <nav
+                class="pager"
+                aria-label="文章导航"
+                data-label-zh="文章导航"
+                data-label-en="More posts"
+                data-od-id="pager"
+              >
+                {older && (
+                  <a href={withBase(older.url)} class="previous" data-od-id="older-post">
+                    <span class="small">
+                      <span data-lang="zh">← 上一篇</span>
+                      <span data-lang="en">← Previous</span>
+                    </span>
+                    <b>
+                      <span data-lang="zh">{older.title}</span>
+                      <span data-lang="en">{older.titleEn}</span>
+                    </b>
+                  </a>
+                )}
+                {newer && (
+                  <a href={withBase(newer.url)} class="next" data-od-id="newer-post">
+                    <span class="small">
+                      <span data-lang="zh">下一篇 →</span>
+                      <span data-lang="en">Next →</span>
+                    </span>
+                    <b>
+                      <span data-lang="zh">{newer.title}</span>
+                      <span data-lang="en">{newer.titleEn}</span>
+                    </b>
+                  </a>
+                )}
+              </nav>
+            )}
+          </div>
+          {showComments && <Comments slug={post.slug} />}
+        </div>
+      </article>
+    </main>
+  )}
+</BaseLayout>

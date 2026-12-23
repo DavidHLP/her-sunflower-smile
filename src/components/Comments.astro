@@ -1,0 +1,48 @@
+---
+import { site } from "../generated/content"
+
+interface Props {
+  slug: string
+}
+
+const { slug } = Astro.props
+const giscus = site.giscus
+const showSection = Boolean(giscus || site.preview)
+---
+{showSection && (
+  <section
+    id="comments"
+    data-od-id="comments"
+    aria-labelledby="comments-title"
+    data-slug={slug}
+    data-dev={import.meta.env.DEV ? "true" : "false"}
+    data-giscus={giscus ? JSON.stringify(giscus) : undefined}
+  >
+    <div class="row">
+      <h2 id="comments-title" data-od-id="comments-title">
+        <span data-lang="zh">评论</span>
+        <span data-lang="en">Comments</span>
+      </h2>
+      {giscus && (
+        <a
+          class="small"
+          href={`https://github.com/${giscus.repo}/discussions`}
+          data-od-id="github-discussions"
+        >
+          GitHub Discussions ↗
+        </a>
+      )}
+    </div>
+    {giscus ? (
+      <>
+        <p id="comments-status" role="status">正在加载评论…</p>
+        <div class="giscus" id="discussion"></div>
+      </>
+    ) : (
+      <p>
+        <span data-lang="zh">当前预览未连接 GitHub Discussions。</span>
+        <span data-lang="en">This preview isn’t connected to GitHub Discussions.</span>
+      </p>
+    )}
+  </section>
+)}

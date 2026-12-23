@@ -1,0 +1,46 @@
+---
+interface Props {
+  searchPayload: unknown
+}
+
+const { searchPayload } = Astro.props
+const isArticle =
+  typeof searchPayload === "object" &&
+  searchPayload !== null &&
+  "mode" in searchPayload &&
+  (searchPayload as { mode?: string }).mode === "article"
+const serialized = JSON.stringify(searchPayload).replace(/</g, "\\u003c")
+---
+<dialog aria-labelledby="search-title" data-od-id="search-dialog">
+  <div class="dialog-head row">
+    <h2 id="search-title" data-od-id="search-title">
+      <span data-lang="zh">{isArticle ? "搜索本文" : "搜索文章"}</span>
+      <span data-lang="en">{isArticle ? "Search this article" : "Search posts"}</span>
+    </h2>
+    <button
+      type="button"
+      class="icon"
+      id="close"
+      aria-label="关闭搜索"
+      data-label-zh="关闭搜索"
+      data-label-en="Close search"
+      data-od-id="close-search"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5" />
+      </svg>
+    </button>
+  </div>
+  <input
+    type="search"
+    placeholder="输入关键词"
+    data-placeholder-zh="输入关键词"
+    data-placeholder-en="Enter a keyword"
+    aria-label="关键词"
+    data-label-zh="关键词"
+    data-label-en="Search term"
+    data-od-id="search-query"
+  />
+  <div id="results" aria-live="polite" data-od-id="search-results"></div>
+</dialog>
+<script type="application/json" id="search-data" is:inline set:html={serialized} />

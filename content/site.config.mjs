@@ -1,6 +1,13 @@
 import { existsSync } from "node:fs"
 
-const giscus = process.env.GISCUS_CONFIG ? JSON.parse(process.env.GISCUS_CONFIG) : null
+const defaultGiscus = {
+  repo: "DavidHLP/her-sunflower-smile",
+  repoId: "R_kgDOWdbuhg",
+  category: "Announcements",
+  categoryId: "DIC_kwDOWdbuhs4DOG9h"
+}
+
+const giscus = process.env.GISCUS_CONFIG ? JSON.parse(process.env.GISCUS_CONFIG) : defaultGiscus
 if (giscus && (!/^[\w-]+\/[\w.-]+$/.test(giscus.repo) ||
     !["repoId", "category", "categoryId"].every(key => typeof giscus[key] === "string" && giscus[key].trim()))) {
   throw Error("GISCUS_CONFIG 需要公开仓库名、仓库 ID、分类名和分类 ID")

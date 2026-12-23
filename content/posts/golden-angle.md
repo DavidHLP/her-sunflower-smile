@@ -1,181 +1,106 @@
 ---
-title: "用代码种出一朵向日葵"
+title: "向日葵、美少女与晚霞"
 date: "2026-12-21"
 topics: [javascript, canvas]
-description: "用 JavaScript 和黄金角排布 1,200 粒种子，拖动滑块，看看螺旋怎样变成辐条。"
-titleEn: "Growing a sunflower with code"
-descriptionEn: "Plot 1,200 seeds with JavaScript, then tweak the angle to turn spirals into spokes."
+description: "一幅画里的十七点四十二分：光先停在花瓣上，夜先藏在裙褶里，而笑意躲在她指尖后面。"
+titleEn: "The girl with a sunflower at sunset"
+descriptionEn: "17:42 inside a single frame: dusk settles on the petals first, blue hour folds into her dress, and half a smile stays behind her fingertips."
+deck: "一幅画里的十七点四十二分：光先停在花瓣上，夜先藏在裙褶里，而笑意躲在她指尖后面。"
+deckEn: "17:42 inside a single frame: dusk settles on the petals first, blue hour folds into her dress, and half a smile stays behind her fingertips."
 experiment: true
 feedId: "urn:uuid:b8aed135-c94e-5eb1-aa23-d9307534d1a3"
 ---
 
-## 花盘里的秩序 {#start}
+## 风起之前 {#start}
 
-向日葵是我桌面上一直没换掉的那束光。打开编辑器，花瓣就藏在窗口后面。等我合上最后一个窗口，才又看见那一整片金黄。最近再看它的时候，我的目光停在了最暗的地方。
+每天关掉最后一个编辑器窗口，整个桌面都会忽然安静下来。
 
-沿着花盘边缘的一粒籽往里看，你很容易找到一条往左弯的弧线。把视线往旁边挪一点，又会看见一条往右弯的。这两条线甚至能穿过同一粒籽。如果让我用代码画出它们，我大概会先写两个循环，一个顺时针，一个逆时针。
+屏幕重新还给那片夏末的花田。风仿佛刚从右侧地平线吹过去，把几缕深色发丝拨到肩边；戴着草帽的少女转过头，眼睛已经亮亮地望向这里，右手却还停在嘴边，像我刚好错过了一句好笑的话。
 
-可这样写，很快就会碰到一个麻烦。两组曲线在哪里交叉？交叉点上的籽归哪个循环画？我在草稿里给自己留了一个更小的问题。
+这篇随笔不想再讲一遍公式怎么写。我想顺着时间往后多走三十七分钟——从 `17:42` 到 `18:19`，看光怎样一点点收束，看她身上那抹冷色怎样托住满田金黄，看两朵向晚的花如何在风里避开彼此的阴影。
 
-> 假设手里只有一粒种子，上一粒刚放下，这一粒该放在哪儿？
+## 冷色先于夜幕 {#dress}
 
-于是我把第一粒放在画布中心。以后每放一粒，就从上一次的方向再转过一个固定的角度，离中心也稍微远一点。只要知道种子的编号，就能算出它的方向和距离。纸上那两组纠缠的曲线，暂时都可以忘掉。
+这幅画里其实没有太阳。
 
-## 半径的秘密 {#radius}
+右上方的天空亮到接近褪色，左侧远山却已经悄悄退成微凉的灰绿。可真正让整片沸腾的黄色显得沉静不刺眼的，是她身上那条浅蓝灰的连衣裙——白蕾丝边和细系带下面，布料的阴影悄悄沉进了蓝调时刻。
 
-最顺手的写法是让半径等于编号乘以间距。第一粒走一步，第二粒走两步。试着在纸上画几个同心圆，就会发现，外圈的周长越来越大，同样宽的一圈地能容下更多种子。每次只多放一粒，越靠边就越空。
+黄昏很少是从头顶骤然压下来的。它往往先折进最不起眼的褶皱里，让一片过于热烈的明亮有地方可以依靠。这座博客后来也学着这样配色：宣纸一样温润的浅底，深胡桃色的夜幕，留住足够多的安静，让想看的那一束光自然浮出来。
 
-不妨换一种算法，给每粒籽分一块同样大小的地。画到第 100 粒时，整个圆占 100 份。画到第 400 粒时，我需要四倍的面积。圆的面积跟半径的平方成正比，所以这一次，半径只要翻一倍。
+## 指尖的半秒停顿 {#fingertips}
 
-写进程序里，距离就成了 `r = c × √n`。编号 `n` 从零开始，常数 `c` 决定整朵花铺得有多开。换一个角度看，每次多走的那一小步都在缩短，恰好补偿了外圈越来越长的周长。
+> [!quote] 「捧葵含笑」四个字里，最舍不得删掉的，是那个还没来得及松开的「含」字。
 
-> [!quote] 我只写了每一粒种子落下的位置。退后一步，才看见它们之间的螺旋。
+草帽的编织缝隙漏下几小点碎金，恰好落在她的刘海和眼睛里；耳边几枚白色几何发夹闪着微凉的光。她的指尖轻轻停在唇角，像刚把一句顽皮的话咽回去，又像在等对面的人先笑出声。
 
-## 把公式写进画布 {#code}
+顺着她伸出的指尖往右看，指甲尖沾着一点珊瑚般的晚霞暖红，再往外是逆光发亮的花瓣和远处失焦成蜂蜜色的花海。如果把画面遮住大半，只留那半寸手指和眼角的弯度，你依然知道天快黑了——因为夕阳就停在最温柔的距离上。
 
-距离有了，还差一个方向。把一整圈按黄金比例分成一长一短两段，短弧对应的圆心角约为 137.508°。下面用弧度直接计算这个角，省去把小数抄回程序时丢掉的那几位精度。
+## 两朵向晚的花 {#blooms}
 
-在浏览器里打开一张空白页，把这段代码粘到开发者工具的控制台里运行。它会添加一张 480 像素见方的画布。试着先把循环上限改成 50，再改回 1200，看看最里面的点有没有挪动。
+她的左手环抱住几根长长的花茎。一朵沉甸甸地抵着草帽低头，另一朵微微侧着脸，像是陪她一起往这边看。
 
-```js
-(() => {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 480
-  document.body.append(canvas)
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = 'oklch(21% 0.007 34)'
-  ctx.fillRect(0, 0, 480, 480)
-  ctx.translate(240, 240)
+画里的花从来不是端正的圆盘。花心里的种子从内向外生长，每一粒都只是为了避开上一粒留下的阴影，微微错开了一点点角度——就像站在晚风里的人，也总要轻轻偏过半寸脸，才能在刺眼的逆光里看清对方的笑。
 
-  // 黄金角，单位为弧度
-  const angle = Math.PI * (3 - Math.sqrt(5))
-  ctx.fillStyle = 'oklch(82% 0.114 74)'
-  for (let n = 0; n < 1200; n++) {
-    const r = 6 * Math.sqrt(n)
-    const x = r * Math.cos(n * angle)
-    const y = r * Math.sin(n * angle)
-    ctx.beginPath()
-    ctx.arc(x, y, 4, 0, Math.PI * 2)
-    ctx.fill()
-  }
-})()
-```
+那套隐秘的角度叫黄金角，但你不必记住它的数字。只要退后半步，原本互不相干的光点，就会自己织出左旋与右旋的弧线。
 
-这里有两个容易忽略的细节。画布的原点默认在左上角，先把它移到正中央，负坐标才有地方落脚。还有，画布的纵轴朝下，正角度会顺时针转。把 `y` 的符号反过来，你就能得到另一朵左右旋向互换的花。
+## 把风放进花盘里 {#field}
 
-还有一行我很喜欢，`beginPath()`。每一粒籽都有自己的路径，画完便结束。那些从中心一路延伸到边缘的线，画布其实一条也没收到。
+下面没有滑动条，也没有按钮。这一小片光籽只借用了原画里的四种颜色：指尖的珊瑚、花瓣的金黄、远田的蜜色，还有她裙褶里藏着的一点冷蓝。
 
-## 转动黄金角 {#experiment}
+你的手就是风，也是时间。轻轻拂过它们，或者按住片刻。
 
-下面这张图固定了 1,200 粒种子的位置半径，只把每一步的转角交给你。先点一下 135°，再慢慢往右拖。留意花盘的外沿，那里总是最先显出变化。
+## 把这半个笑还给她 {#epilogue}
 
-<figure class="experiment" data-od-id="interactive-figure">
-<div class="lab-box">
-<div class="panel row">
-<label data-en="Angle per seed" for="angle">每粒转角</label><output for="angle" id="degrees">137.508°</output>
-<div class="presets">
-<button class="minor" data-en="Try 135°" data-od-id="angle-135" id="spokes">试试 135°</button>
-<button class="minor" data-en="Reset to golden angle" data-od-id="angle-reset" id="reset">恢复黄金角</button>
-</div>
-<input data-od-id="angle-input" id="angle" max="140" min="135" step="0.001" type="range" value="137.508"/>
-</div>
-<canvas aria-label="随转角变化的种子分布" height="896" id="seeds" role="img" width="896"></canvas>
-</div>
-<figcaption class="small" data-en="All 1,200 seeds use the same turn angle.">1,200 粒种子，每一步都转过相同的角度。</figcaption>
-</figure>
+时间停在 `18:19`。
 
-1. 停在 `135°`。转八次刚好走完三圈，于是第九粒又回到第一粒的方向。反复走下去，画面里只剩八根辐条。
-1. 试试 `137.500°`。它等于一圈的 55/144，走到第 144 步就会重复方向。小小的间隙在外圈逐渐连成线。
-1. 点「恢复黄金角」。理想的黄金角占整圈的比例是无理数，转有限次不会精确回到原方向。眼前的曲线，来自那些差一点就相遇的点。
+花籽其实不必一粒粒数清，代码也从来画不过手绘里那根微微弯曲的花茎、帽檐下细碎的漏光，和风吹过棉布时的那一点凉。能留在这里的，只是那一刻光线的温度，和安静下来之后重新浮出的秩序。
 
-为什么滑块挪动那么一点，花就变了样？每一步只差 0.008°，走上一千步，就差了整整 8°。离中心越远，同一个角度所扫过的弧也越长。靠近中心的点还在原地附近，最外面的一圈早已走出去好几粒籽的距离。
-
-## 给花留一点偏差 {#finish}
-
-画到这里，已经有了一枚很漂亮的圆盘。可把它放回深胡桃色的背景上，怎么看都像一枚干净的金属齿轮。要让它接近桌面上的向日葵，我还想给它一点不整齐的地方。
-
-下图里，每片花瓣的尖端都偏向略有不同的方向。花心的一粒粒小圆点也被压成了椭圆，边缘落了一点亮色。为了让刷新前后的花仍然是同一朵，我给这些细小的偏差用了固定的随机种子。这样，调整一条花瓣的弧线时，就看得出究竟是哪一笔产生了效果。
-
-<figure class="flower" data-od-id="flower-illustration"><canvas aria-label="程序绘制的向日葵" data-en-aria-label="A sunflower drawn in JavaScript" height="1600" id="bloom" role="img" width="1600"></canvas></figure>
-
-这张图只是在模拟花盘的排列。真实的花还要面对阳光、风和身旁的叶子。我尤其喜欢它们长得有点歪的样子。写完这篇文章，我把编辑器收起来，对着桌面上的那朵花，又从外沿往里数了一遍。
-
-继续动手试试　[The Coding Train 的叶序编程练习 ↗](https://thecodingtrain.com/challenges/30-phyllotaxis)
+至于指尖后面藏住的那句笑话——就让她再藏一会儿吧。
 
 <!-- English -->
 
-## A pattern in the seed head {#start}
+## Before the wind turns {#start}
 
-The sunflowers on my desktop have been there for ages. As soon as I open my editor, they disappear. Close the last window and I get a whole field of gold back. Lately I’ve been drawn to the darkest part of the picture.
+Every evening, when I close the last editor window, the whole desk falls suddenly quiet.
 
-Pick a seed at the edge of the disk and follow the curve inward. It bends to the left. Look again and you can trace another curve bending to the right through that very same seed. My first instinct was to write two loops, one for each direction.
+The screen gives itself back to a late-summer field. Wind seems to have just crossed from the right horizon, lifting a few dark strands of hair beside her shoulder. A girl in a straw hat turns toward us, eyes already bright, her right hand lingering at her lips as if I’ve just missed a good joke.
 
-That left me with a headache. Where do the spirals cross? Which loop gets to draw the seed at the intersection? I scribbled a simpler question in my notebook.
+This isn’t another formula walkthrough. I want to drift thirty-seven minutes forward—from `17:42` to `18:19`—and watch how the light gathers, how a single cool hue steadies a whole field of gold, and how two sunflowers lean clear of each other’s shadow in the breeze.
 
-> I’ve just placed a seed. Where does the next one go?
+## Blue hour arrives inside her dress {#dress}
 
-I put the first seed in the center. For each new seed, I turn through a fixed angle and move a little farther out. The seed’s index gives me both its distance and its direction. I can forget about those two sets of curves for now.
+There is no sun drawn anywhere in this picture.
 
-## Why the radius grows slowly {#radius}
+Above the right field, the sky bleaches almost white; across the left ridge, it cools into a faint sage mist. Yet what truly keeps that sea of yellow from feeling loud is the slate-blue cotton dress at the center of the frame. Beneath the white lace and ribbons, blue hour has already folded into the shadows of the cloth.
 
-The obvious thing to try is a radius proportional to the index. One step for the first seed, two for the second. Draw a few concentric rings of equal width on paper. The farther out you go, the more seeds a ring can hold. Put just one in each ring and the edge gets awfully sparse.
+Dusk rarely drops straight down from the sky. It gathers first inside the quietest folds, giving an overly bright scene somewhere soft to rest. This blog borrows the same instinct: warm parchment by day, deep walnut by night, and plenty of breathing room so the one strip of light you came for can surface on its own.
 
-What if each seed gets the same amount of space? A hundred seeds take up a hundred units of area. Four hundred seeds need four times that. The area of a circle scales with the square of its radius, so I only have to double the radius.
+## Half a second behind her fingertips {#fingertips}
 
-In code, that gives me `r = c × √n`. The index `n` starts at zero, and `c` controls the overall spacing. Each step outward gets a little shorter, making up for the extra circumference.
+> [!quote] Of all the words in this blog’s Chinese name, the one I refuse to rush is the smile still being held back.
 
-> [!quote] I told the computer where to put each seed. I had to step back to see the spirals.
+Tiny flecks of sunlight slip through the weave of her straw hat onto her bangs and eyes, while pale geometric hair clips catch a cooler glint along her temple. Her fingertips rest lightly against the corner of her mouth, caught between swallowing a playful remark and waiting for someone else to laugh first.
 
-## Drawing on a canvas {#code}
+Follow the line right from that finger: a touch of coral warmth on the nail, a translucent yellow petal, and a distant wash of honey gold. Cover most of the painting and leave just that half-inch of hand and the curve of her eyes, and you still know evening is here—because the sunset is resting right at the gentlest distance.
 
-That takes care of distance. Now for direction. Split a circle into two arcs in the golden ratio. The shorter one spans about 137.508°. I’ll calculate it directly in radians to avoid rounding it off.
+## Two blooms leaning toward dusk {#blooms}
 
-Open a blank browser tab and paste this snippet into the developer console. It adds a 480 by 480 canvas. Try changing the loop bound to 50, then back to 1,200. Watch the dots closest to the center.
+Her other arm gathers a handful of tall stems. One sunflower nods heavily against the brim of her hat; the second turns slightly sideways, keeping her company as she looks over.
 
-```js
-(() => {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 480
-  document.body.append(canvas)
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = 'oklch(21% 0.007 34)'
-  ctx.fillRect(0, 0, 480, 480)
-  ctx.translate(240, 240)
+The flowers inside a real painting are never rigid compass circles. Inside a seed head, every new seed turns just slightly away from the last one’s shadow—much like someone standing in evening wind who tilts her face half an inch so you can read her smile against the glare.
 
-  // Golden angle in radians
-  const angle = Math.PI * (3 - Math.sqrt(5))
-  ctx.fillStyle = 'oklch(82% 0.114 74)'
-  for (let n = 0; n < 1200; n++) {
-    const r = 6 * Math.sqrt(n)
-    const x = r * Math.cos(n * angle)
-    const y = r * Math.sin(n * angle)
-    ctx.beginPath()
-    ctx.arc(x, y, 4, 0, Math.PI * 2)
-    ctx.fill()
-  }
-})()
-```
+That quiet turn has a name—the golden angle—though you don’t need its digits. Step back half a pace and scattered points of light weave left and right into soft opposing arcs all by themselves.
 
-Two details are easy to miss. Canvas puts the origin in the top left, so I move it to the center to make room for negative coordinates. And since the y-axis points down, positive angles run clockwise. Negate `y` to reverse the spirals.
+## Where light learns to gather {#field}
 
-My favorite line is `beginPath()`. Each seed gets its own path. The canvas never sees a single line connecting the center to the rim.
+There are no sliders here and no buttons. This small patch of floating light borrows just four pigments from the painting: fingertip coral, sunlit petal, distant honey, and a whisper of cool blue from her dress.
 
-## Playing with the angle {#experiment}
+Your hand is the wind, and the clock. Brush gently across them, or press and hold for a moment.
 
-All 1,200 seeds keep their distance from the center. You control the angle between successive seeds. Try 135°, then slowly drag the slider to the right. Keep an eye on the rim. That’s where the changes show up first.
+## Leaving the joke unfinished {#epilogue}
 
-1. At `135°`, eight steps take you around exactly three times. Seed nine lines up with seed one. Keep going and you get eight spokes.
-1. Try `137.500°`. That’s 55/144 of a turn, so the direction repeats after 144 steps. The little gaps start to line up near the rim.
-1. Choose “Reset to golden angle.” The exact golden angle is an irrational fraction of a turn. You never land on precisely the same ray. The curves you see come from all those near misses.
+The clock settles at `18:19`.
 
-How can such a tiny nudge change the picture so much? A difference of 0.008° per seed adds up to 8° after a thousand steps. At a larger radius the same angle sweeps out a longer arc. The inner seeds barely move while the outer ones shift several seed widths.
+The seeds don’t really need to be counted one by one. Code can’t out-paint the crooked curve of a real stem, the golden dust beneath a straw hat, or the cool air caught inside cotton pleats. What it can keep is the warmth of that moment’s light, and the quiet order that surfaces once everything slows down.
 
-## A little imperfection {#finish}
-
-I had a lovely disk. Against a dark walnut background, though, it looked like a freshly machined gear. I wanted some of the unevenness of the flower on my desktop.
-
-In the drawing below, each petal points in a slightly different direction. I flattened the seeds into ellipses and put a glint on one edge. A fixed random seed gives me the same flower on every refresh. When I tweak the curve of a petal, I can see exactly what changed.
-
-This only models the arrangement of the seeds. Real sunflowers have to contend with wind, sunlight, and the leaves next door. I like the ones that grow a little crooked. When I finished writing, I closed my editor and counted inward from the edge one more time.
-
-Try it yourself　[The Coding Train’s phyllotaxis challenge ↗](https://thecodingtrain.com/challenges/30-phyllotaxis)
+As for the joke still hiding behind her fingertips—she can keep it to herself a little longer.

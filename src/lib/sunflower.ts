@@ -23,28 +23,27 @@ function ellipse(
   c.fill()
 }
 
-function stroke(
-  c: CanvasRenderingContext2D,
-  points: Array<[number, number]>,
-  color: string,
-  weight: number
-) {
+function traceSmooth(c: CanvasRenderingContext2D, pts: Array<[number, number]>) {
+  if (pts.length < 2) return
   c.beginPath()
-  points.forEach(([x, y]) => c.lineTo(x, y))
-  c.lineWidth = weight
-  c.strokeStyle = color
-  c.stroke()
+  c.moveTo(pts[0][0], pts[0][1])
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) * 0.5
+    const my = (pts[i][1] + pts[i + 1][1]) * 0.5
+    c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my)
+  }
+  const last = pts[pts.length - 1]
+  c.lineTo(last[0], last[1])
 }
 
-function ink(light: number, chroma: number, hue: number, alpha = 1): string {
-  return `oklch(${light} ${chroma} ${hue} / ${alpha})`
-}
-
+/**
+ * Minimal pressed-flower / bookplate mark combining the wallpaper's sunset
+ * palette (#ca7a55, #ffe127, #e5bd5d) with golden-angle phyllotaxis geometry.
+ */
 export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   const c = canvas.getContext("2d")
   if (!c) return
-  const paper = !dark
-  const pen = (a: number) => ink(paper ? 0.36 : 0.84, 0.084, 76, a)
+
   let state = 27017
   const random = () => {
     state = (state * 16807) % 2147483647
@@ -52,244 +51,166 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   }
   const vary = () => random() - 0.5
 
-  c.setTransform(2, 0, 0, 2, 800, 732)
-  c.clearRect(-400, -366, 800, 800)
+  c.setTransform(2, 0, 0, 2, 800, 800)
+  c.clearRect(-400, -400, 800, 800)
 
-  // Drafting marks behind the botanical plate.
-  for (const r of [199, 310, 341]) {
-    c.setLineDash(r === 310 ? [3, 6] : [])
-    c.beginPath()
-    c.arc(0, 0, r, 0, TAU)
-    c.strokeStyle = pen(0.34)
-    c.lineWidth = 0.75
-    c.stroke()
+  // 1. Soft off-center dusk halo dissolving smoothly into the page.
+  const halo = c.createRadialGradient(54, -40, 28, 0, 0, 360)
+  if (dark) {
+    halo.addColorStop(0, "rgba(255, 225, 39, 0.16)")
+    halo.addColorStop(0.42, "rgba(229, 189, 93, 0.09)")
+    halo.addColorStop(0.74, "rgba(202, 122, 85, 0.06)")
+    halo.addColorStop(1, "rgba(32, 25, 20, 0)")
+  } else {
+    halo.addColorStop(0, "rgba(255, 225, 39, 0.22)")
+    halo.addColorStop(0.44, "rgba(229, 189, 93, 0.13)")
+    halo.addColorStop(0.76, "rgba(202, 122, 85, 0.08)")
+    halo.addColorStop(1, "rgba(251, 246, 238, 0)")
   }
-  c.setLineDash([])
-  for (let i = 0; i < 180; i++) {
-    const t = (TAU * i) / 180
-    const r = 341 + (i % 15 === 0 ? 12 : i % 5 === 0 ? 7 : 3)
-    stroke(
-      c,
-      [
-        [341 * cos(t), 341 * sin(t)],
-        [r * cos(t), r * sin(t)]
-      ],
-      pen(i % 5 ? 0.36 : 0.64),
-      0.9
-    )
-  }
-  for (const x of [-314, 314]) {
-    for (const y of [-280, 280]) {
-      stroke(
-        c,
-        [
-          [x - 7, y],
-          [x + 7, y]
-        ],
-        pen(0.65),
-        1.2
-      )
-      stroke(
-        c,
-        [
-          [x, y - 7],
-          [x, y + 7]
-        ],
-        pen(0.65),
-        1.2
-      )
+  ellipse(c, 0, 0, 360, 360, 0, halo)
+
+  // 2. Quiet outer ring and split horizon line echoing the sampling row (y = 474).
+  const ringGrad = c.createLinearGradient(-312, 0, 312, 0)
+  ringGrad.addColorStop(0, dark ? "rgba(202, 122, 85, 0.42)" : "rgba(155, 91, 50, 0.34)")
+  ringGrad.addColorStop(0.5, dark ? "rgba(255, 225, 39, 0.34)" : "rgba(201, 130, 47, 0.30)")
+  ringGrad.addColorStop(1, dark ? "rgba(229, 189, 93, 0.38)" : "rgba(155, 91, 50, 0.28)")
+
+  c.lineWidth = 0.95
+  c.strokeStyle = ringGrad
+  c.beginPath()
+  c.arc(0, 0, 308, 0, TAU)
+  c.stroke()
+
+  c.lineWidth = 0.65
+  c.strokeStyle = dark ? "rgba(241, 227, 207, 0.2)" : "rgba(155, 91, 50, 0.2)"
+  c.beginPath()
+  c.arc(0, 0, 294, 0, TAU)
+  c.stroke()
+
+  // Split horizon line echoing the sampling row (y = 474).
+  c.lineWidth = 0.95
+  c.strokeStyle = dark ? "rgba(202, 122, 85, 0.55)" : "rgba(155, 91, 50, 0.45)"
+  c.beginPath()
+  c.moveTo(-360, 0)
+  c.lineTo(-294, 0)
+  c.stroke()
+  c.strokeStyle = dark ? "rgba(229, 189, 93, 0.55)" : "rgba(155, 91, 50, 0.42)"
+  c.beginPath()
+  c.moveTo(294, 0)
+  c.lineTo(360, 0)
+  c.stroke()
+
+  // 3. Soft two-tier translucent Fibonacci petals (21 back + 21 front) blooming like pressed watercolor.
+  const petalCount = 21
+  const drawPetalRing = (offsetAngle: number, isBack: boolean) => {
+    for (let i = 0; i < petalCount; i++) {
+      const angle = (TAU * i) / petalCount + offsetAngle + vary() * 0.016
+      const len = (isBack ? 148 : 158) + vary() * 11
+      const halfW = (isBack ? 34 : 30) + vary() * 3.5
+      const bend = vary() * 7
+
+      c.save()
+      c.rotate(angle)
+      c.translate(114, 0)
+
+      const pGrad = c.createLinearGradient(0, 0, len, 0)
+      if (dark) {
+        if (isBack) {
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0.58, "rgba(229, 189, 93, 0.16)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.08)")
+        } else {
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0.52, "rgba(229, 189, 93, 0.28)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.20)")
+        }
+      } else {
+        if (isBack) {
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.24)")
+          pGrad.addColorStop(0.58, "rgba(229, 189, 93, 0.20)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.12)")
+        } else {
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.24)")
+          pGrad.addColorStop(0.52, "rgba(229, 189, 93, 0.34)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.24)")
+        }
+      }
+
+      c.beginPath()
+      c.moveTo(0, 0)
+      c.bezierCurveTo(len * 0.32, -halfW + bend * 0.3, len * 0.78, -halfW * 0.68 + bend, len, bend * 0.35)
+      c.bezierCurveTo(len * 0.78, halfW * 0.68 + bend, len * 0.32, halfW + bend * 0.3, 0, 0)
+      c.closePath()
+
+      c.fillStyle = pGrad
+      c.fill()
+      c.lineWidth = isBack ? 0.55 : 0.75
+      c.strokeStyle = dark
+        ? isBack
+          ? "rgba(202, 122, 85, 0.24)"
+          : "rgba(241, 227, 207, 0.34)"
+        : isBack
+          ? "rgba(155, 91, 50, 0.20)"
+          : "rgba(155, 91, 50, 0.30)"
+      c.stroke()
+      c.restore()
     }
   }
-  c.setLineDash([5, 7])
-  stroke(c, [[-382, 0], [382, 0]], pen(0.44), 0.85)
-  stroke(c, [[0, -360], [0, 388]], pen(0.44), 0.85)
-  c.setLineDash([])
-  for (let j = 0; j < 1200; j++) {
-    const t = random() * TAU
-    const r = 227 + random() * 151
-    ellipse(c, r * cos(t), r * sin(t), 0.35 + random(), 0.6, t, pen(0.12 + random() * 0.5))
-  }
+  drawPetalRing(TAU / (petalCount * 2), true)
+  drawPetalRing(0, false)
 
-  // Stem and two veined leaves.
-  for (let j = 0; j <= 92; j++) {
-    const f = j / 92
-    c.beginPath()
-    c.moveTo(-26 + f * 35, 84)
-    c.bezierCurveTo(-5 + f * 28, 212, 68 + f * 36, 296, 44 + f * 32, 447)
-    c.strokeStyle = ink(0.32 + 0.26 * (1 - f) + vary() * 0.09, 0.068, 103)
-    c.lineWidth = 1.1
-    c.stroke()
+  // 4. Warm dusk ground for the seed disc (crisp velvety edge).
+  const discGrad = c.createRadialGradient(-20, -20, 8, 0, 0, 122)
+  if (dark) {
+    discGrad.addColorStop(0, "#241b15")
+    discGrad.addColorStop(0.92, "#19120e")
+    discGrad.addColorStop(1, "rgba(25, 18, 14, 0)")
+  } else {
+    discGrad.addColorStop(0, "#38281e")
+    discGrad.addColorStop(0.92, "#241b15")
+    discGrad.addColorStop(1, "rgba(36, 27, 21, 0)")
   }
+  ellipse(c, 0, 0, 122, 122, 0, discGrad)
 
-  const leaf = (x: number, y: number, side: number, size: number, tilt: number) => {
-    c.save()
-    c.translate(x, y)
-    c.scale(side * size, size)
-    c.rotate(tilt)
-    const mid = (t: number) => -122 * Math.sin(t * 2.38) + 55 * t * t
-    for (const s of [-1, 1]) {
-      for (let i = 0; i < 560; i++) {
-        const t = i / 560
-        const u = 270 * t
-        const v = mid(t)
-        const w = Math.sin(Math.PI * t) ** 1.15 * (72 + 18 * s + vary() * 5 + 3 * Math.sin(t * 106))
-        c.beginPath()
-        c.moveTo(u, v)
-        c.quadraticCurveTo(u + 6, v + s * w * 0.64, u + 30 * Math.sin(t * Math.PI), v + s * w)
-        c.strokeStyle = ink(0.37 + 0.11 * t - 0.052 * s + vary() * 0.09, 0.063, 108 + vary() * 14)
-        c.lineWidth = 1.8
+  // 5. Delicate parastichy spiral arcs (mod 21 and mod 34) revealing the hidden order.
+  const seedCount = 377
+  const scale = 5.82
+
+  const drawParastichies = (step: number, strokeStyle: string, width: number) => {
+    c.strokeStyle = strokeStyle
+    c.lineWidth = width
+    for (let k = 0; k < step; k++) {
+      const pts: Array<[number, number]> = []
+      for (let n = k; n < seedCount; n += step) {
+        pts.push(point(n, GOLDEN_ANGLE, scale))
+      }
+      if (pts.length >= 2) {
+        traceSmooth(c, pts)
         c.stroke()
       }
-      for (let j = 1; j < 17; j++) {
-        const t = j / 18
-        const u = 270 * t
-        const v = mid(t)
-        const k = t + 0.13 * (1 - t)
-        c.beginPath()
-        c.moveTo(u, v)
-        c.quadraticCurveTo(
-          u + 40,
-          mid(k),
-          270 * k + 28 * Math.sin(k * Math.PI),
-          mid(k) + s * Math.sin(k * Math.PI) ** 1.15 * (70 + 18 * s)
-        )
-        c.strokeStyle = ink(0.74, 0.08, 96, 0.6)
-        c.lineWidth = 1.25
-        c.stroke()
-      }
-    }
-    stroke(
-      c,
-      Array.from({ length: 101 }, (_, i) => [i * 2.7, mid(i / 100)]),
-      ink(0.73, 0.07, 99),
-      2
-    )
-    c.restore()
-  }
-
-  leaf(60, 388, -1, 1.19, -0.13)
-  leaf(60, 335, 1, 0.96, -0.38)
-
-  const petal = (angle: number, layer: number) => {
-    const length = (layer ? 155 : 186) + vary() * 52
-    const width = (layer ? 27 : 25) + vary() * 11
-    const bend = vary() * 54
-    const curl = vary() * 22
-    const fold = random() * 6
-    const light = (layer ? 0.035 : -0.053) + vary() * 0.1 - 0.032 * Math.sin(angle)
-
-    c.save()
-    c.rotate(angle)
-    c.translate(128 + vary() * 11, 0)
-
-    const xy = (t: number, f: number): [number, number] => {
-      const wave = Math.sin(Math.PI * t)
-      const shape = Math.pow(Math.max(0, wave), 0.73) * (0.76 + 0.38 * t) + 0.14 * Math.sin(t * Math.PI * 2.9) * wave
-      const spine = bend * t * t + curl * wave + 2.5 * t * Math.sin(t * 9 + fold)
-      return [
-        t * length + f * curl * wave * 0.6,
-        spine + f * width * shape * (1 + 0.09 * Math.sin(10 * t + fold + f * 2) + 0.025 * Math.sin(36 * t + fold))
-      ]
-    }
-    const path = (f: number) => Array.from({ length: 49 }, (_, i) => xy(i / 48, f))
-    const edges = path(1).concat(path(-1).reverse())
-    const grad = c.createLinearGradient(0, 0, length, 0)
-    const stops: Array<[number, number, number, number]> = [
-      [0, 0.36, 0.09, 48],
-      [0.19, 0.59, 0.146, 55],
-      [0.5, 0.762, 0.153, 73],
-      [0.79, 0.825, 0.148, 82],
-      [1, 0.894, 0.105, 88]
-    ]
-    for (const [k, l, ch, h] of stops) {
-      grad.addColorStop(k, ink(l + light, ch, h))
-    }
-    c.beginPath()
-    edges.forEach(([x, y]) => c.lineTo(x, y))
-    c.closePath()
-    c.fillStyle = grad
-    c.fill()
-    c.strokeStyle = ink(0.32, 0.07, 51, 0.85)
-    c.lineWidth = 1.5
-    c.stroke()
-    c.save()
-    c.clip()
-    for (let i = 0; i < 108; i++) {
-      const f = i / 54 - 1
-      const shade = 0.18 * Math.sin(f * 10 + fold) + 0.12 * Math.sin(f * 18 + fold) + 0.22 * vary() + 0.16 * f
-      stroke(c, path(f), shade > 0 ? ink(0.97, 0.092, 97, shade) : ink(0.34, 0.101, 43, -shade), 0.85)
-    }
-    for (let j = 0; j < 54; j++) {
-      const f = vary() * 2
-      const from = random() * 0.75
-      const to = from + random() * 0.35
-      const points = Array.from({ length: 11 }, (_, i) => xy(from + ((to - from) * i) / 10, f + vary() * 0.016))
-      stroke(c, points, random() > 0.55 ? ink(0.97, 0.08, 94, 0.46) : ink(0.41, 0.1, 48, 0.48), random() * 0.9 + 0.2)
-    }
-    for (let j = 0; j < 390; j++) {
-      const t = random()
-      const f = vary() * 2
-      const [x, y] = xy(t, f)
-      ellipse(
-        c,
-        x,
-        y,
-        0.3 + random() * 1.25,
-        0.35,
-        0,
-        random() > 0.5 ? ink(0.99, 0.046, 88, 0.45) : ink(0.36, 0.084, 47, 0.52)
-      )
-    }
-    c.restore()
-    stroke(c, path(-1), ink(0.965, 0.09, 87, 0.66), 0.86)
-    c.restore()
-  }
-
-  for (let layer = 0; layer < 2; layer++) {
-    const count = layer ? 29 : 37
-    for (let i = 0; i < count; i++) {
-      petal((TAU * (((i * 11) % count) + vary() * 0.32)) / count, layer)
     }
   }
 
-  const heart = c.createRadialGradient(0, 0, 0, 0, 0, 169)
-  heart.addColorStop(0, ink(0.24, 0.025, 52))
-  heart.addColorStop(0.7, ink(0.27, 0.047, 52))
-  heart.addColorStop(0.89, ink(0.41, 0.075, 61))
-  heart.addColorStop(1, ink(0.54, 0.108, 61, 0))
-  ellipse(c, 0, 0, 169, 169, 0, heart)
+  drawParastichies(21, dark ? "rgba(202, 122, 85, 0.44)" : "rgba(202, 122, 85, 0.46)", 0.85)
+  drawParastichies(34, dark ? "rgba(241, 227, 207, 0.30)" : "rgba(229, 189, 93, 0.40)", 0.65)
 
-  for (let j = 0; j < 2600; j++) {
-    const a = random() * TAU
-    const r = 142 + random() * 17 + vary() * 8
-    ellipse(c, r * cos(a), r * sin(a), random() * 4 + 1, random() * 2 + 0.65, a + vary(), ink(0.37 + random() * 0.43, 0.124, 62 + random() * 20))
+  // 6. 377 golden-angle seeds painted with the exact wallpaper sunset gradient.
+  const seedGrad = c.createLinearGradient(-116, 0, 116, 0)
+  seedGrad.addColorStop(0, "#ca7a55")
+  seedGrad.addColorStop(0.5, "#ffe127")
+  seedGrad.addColorStop(1, "#e5bd5d")
+
+  for (let n = 0; n < seedCount; n++) {
+    const [x, y] = point(n, GOLDEN_ANGLE, scale)
+    const t = sqrt(n / seedCount)
+    const r = 1.65 + 1.45 * t
+    ellipse(c, x, y, r, r, 0, seedGrad)
   }
 
-  for (let i = 1199; i >= 0; i--) {
-    const [x, y] = point(i, GOLDEN_ANGLE, 4.16)
-    const r = sqrt(i / 1200)
-    const a = i * GOLDEN_ANGLE + 0.58
-    const shine = 0.39 + 0.25 * r + 0.1 * Math.cos(13 * r) + vary() * 0.14
-    ellipse(c, x, y, 4.2, 3.64, a, ink(0.198, 0.025, 44))
-    ellipse(c, x - 0.38, y - 0.56, 3.66, 2.89, a, ink(shine, 0.094, 69))
-    ellipse(c, x + 0.48, y + 0.56, 3.03, 2.51, a, ink(0.26 + 0.1 * r, 0.055, 51))
-    ellipse(c, x - 0.84, y - 1.63, 1.1, 0.68, a, ink(shine + 0.2, 0.091, 82))
-  }
-
-  for (let j = 0; j < 2500; j++) {
-    const t = random() * TAU
-    const r = 147 + vary() * 27
-    ellipse(c, r * cos(t), r * sin(t), random() * 1.7, 0.92, t, ink(0.49 + random() * 0.4, 0.128, 76))
-  }
-}
-
-export function drawSeedPlot(canvas: HTMLCanvasElement, angleRad: number, dark: boolean): void {
-  const c = canvas.getContext("2d")
-  if (!c) return
-  c.setTransform(2, 0, 0, 2, 448, 448)
-  c.clearRect(-224, -224, 448, 448)
-  for (let n = 0; n < 1200; n++) {
-    const [x, y] = point(n, angleRad, 6)
-    ellipse(c, x, y, 4, 4, 0, ink(dark ? 0.68 + (0.19 * n) / 1200 : 0.36 + (0.11 * n) / 1200, 0.12, 76))
-  }
+  // Quiet hairline framing the seed disc.
+  c.strokeStyle = dark ? "rgba(241, 227, 207, 0.22)" : "rgba(155, 91, 50, 0.22)"
+  c.lineWidth = 0.7
+  c.beginPath()
+  c.arc(0, 0, 120, 0, TAU)
+  c.stroke()
 }

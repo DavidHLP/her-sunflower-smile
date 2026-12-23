@@ -3,4 +3,5 @@ dist/
 cover/
 public/assets/
 src/generated/
+.astro/
 .DS_Store
