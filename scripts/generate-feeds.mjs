@@ -23,7 +23,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const updated = posts.map(p => p.updated || p.date).sort().at(-1) || new Date().toISOString().slice(0, 10)
 const feedXml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
- <title>${esc(site.nameZh)} · ${esc(site.name)}</title>
+ <title>${esc(site.name)}</title>
  <id>urn:uuid:34053060-b82e-4a57-b023-9c64a89dcb1a</id>
  <author><name>${esc(site.author)}</name></author>
  <link href="${esc(site.url)}/"/>

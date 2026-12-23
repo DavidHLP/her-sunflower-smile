@@ -46,7 +46,7 @@ assert(sunflower.blocks.some(b => b.type === "code"), "sunflower 缺少代码块
 
 const feed = load(readFileSync(resolve(distDir, "feed.xml"), "utf8"), { xml: true })
 const sitemap = load(readFileSync(resolve(distDir, "sitemap.xml"), "utf8"), { xml: true })
-assert.equal(feed("feed > title").text(), `${site.nameZh} · ${site.name}`)
+assert.equal(feed("feed > title").text(), site.name)
 assert.equal(feed("entry > link").length, posts.length)
 assert.equal(sitemap("loc").length, 4 + posts.length)
 

@@ -86,7 +86,7 @@ const statusItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={descZh} />
     <title>{titleZh}</title>
-    <link rel="alternate" type="application/atom+xml" title={`${site.nameZh} · ${site.name}`} href={withBase("feed.xml")} />
+    <link rel="alternate" type="application/atom+xml" title={site.name} href={withBase("feed.xml")} />
     <script is:inline>
       try {
         if (localStorage.getItem('dusknotes.theme') === 'dark') {
