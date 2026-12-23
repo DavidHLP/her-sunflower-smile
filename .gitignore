@@ -1,6 +1,7 @@
 node_modules/
 dist/
-cover/
+cover/*
+!cover/2-sunflower-field.jpg
 public/assets/
 src/generated/
 .astro/
