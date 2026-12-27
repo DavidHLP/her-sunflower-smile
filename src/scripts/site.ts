@@ -347,22 +347,21 @@ function initCodeBlocks(): void {
 function initTocAndPermalinks(): void {
   const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#sections a[href^='#']"))
   if (tocLinks.length > 0) {
-    const sections = tocLinks
-      .map(link => document.getElementById(link.getAttribute("href")!.slice(1)))
-      .filter((el): el is HTMLElement => el !== null)
+    const sections = tocLinks.flatMap(link => {
+      const section = document.getElementById(link.getAttribute("href")!.slice(1))
+      return section ? [{ link, section }] : []
+    })
+    let activeLink = tocLinks.find(link => link.getAttribute("aria-current") === "location")
 
     const updateCurrent = () => {
-      let currentId = sections[0]?.id || ""
-      for (const sec of sections) {
-        if (sec.getBoundingClientRect().top <= 120) currentId = sec.id
+      let current = sections[0]?.link
+      for (const { link, section } of sections) {
+        if (section.getBoundingClientRect().top <= 120) current = link
       }
-      for (const link of tocLinks) {
-        if (link.getAttribute("href") === `#${currentId}`) {
-          link.setAttribute("aria-current", "location")
-        } else {
-          link.removeAttribute("aria-current")
-        }
-      }
+      if (current === activeLink) return
+      activeLink?.removeAttribute("aria-current")
+      current?.setAttribute("aria-current", "location")
+      activeLink = current
     }
     updateCurrent()
     window.addEventListener("scroll", updateCurrent, { passive: true })
