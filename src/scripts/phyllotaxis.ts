@@ -30,7 +30,8 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false
+  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+  let reducedMotion = motion?.matches ?? false
 
   let state = 27017
   const rand = () => {
@@ -180,6 +181,8 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
       } else {
         p.x = tx
         p.y = ty
+        p.vx = 0
+        p.vy = 0
       }
 
       ctx.globalAlpha = reducedMotion ? 1 : 0.15 + ease * 0.85
@@ -220,6 +223,18 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
       rafId = window.requestAnimationFrame(loop)
     }
   }
+
+  motion?.addEventListener?.("change", () => {
+    reducedMotion = motion.matches
+    if (reducedMotion) {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      rafId = 0
+      entrance = 1
+      render(0)
+    } else {
+      startLoop()
+    }
+  })
 
   const onPointerMove = (e: PointerEvent) => {
     const rect = canvas.getBoundingClientRect()
