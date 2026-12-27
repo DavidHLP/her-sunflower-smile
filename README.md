@@ -12,7 +12,7 @@ David 的个人技术博客，基于 **React + Vite + TypeScript** 构建。写�
 | `content/posts/*.md` | 博客文章（支持 `<!-- English -->` 双语对照与校验） |
 | `scripts/sync-content.mjs` | 构建前解析 Markdown、语法高亮并生成 `src/generated/content.ts` |
 | `scripts/generate-feeds.mjs` | 构建后生成 `dist/feed.xml` 与 `dist/sitemap.xml` |
-| `scripts/verify.mjs` | 产物、文章结构、字体、RSS 与站点地图校验 |
+| `scripts/verify.mjs` | 页面、文章锚点与渲染内容、Atom 订阅链接和站点地图校验 |
 | `src/` | React 页面、组件、主题上下文与黄金角 Canvas 绘制 |
 | `cover/` | 仅用于本地预览的桌面壁纸（已在 `.gitignore` 中排除） |
 
@@ -25,7 +25,7 @@ npm ci
 # 启动开发服务器
 npm run dev
 
-# 类型检查 + 生产构建 + 生成 feed.xml / sitemap.xml
+# 生产构建（含 Astro 类型生成）+ 类型检查 + 生成 feed.xml / sitemap.xml
 npm run build
 
 # 预览构建产物

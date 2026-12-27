@@ -1,23 +1,13 @@
-import { readFileSync, writeFileSync, existsSync } from "node:fs"
-import { resolve, dirname } from "node:path"
-import { fileURLToPath } from "node:url"
+import { writeFileSync, existsSync } from "node:fs"
+import { resolve } from "node:path"
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const appRoot = resolve(__dirname, "..")
-const distDir = resolve(appRoot, "dist")
-const contentPath = resolve(appRoot, "src/generated/content.ts")
+const distDir = resolve(import.meta.dirname, "../dist")
 
 if (!existsSync(distDir)) {
   throw new Error("请先运行 astro build 生成 dist/")
 }
 
-const raw = readFileSync(contentPath, "utf8")
-const siteMatch = raw.match(/export const site: SiteData = (\{[\s\S]*?\n\});/)
-const postsMatch = raw.match(/export const posts: PostData\[\] = (\[[\s\S]*?\n\]);/)
-if (!siteMatch || !postsMatch) throw new Error("无法解析 src/generated/content.ts")
-
-const site = JSON.parse(siteMatch[1])
-const posts = JSON.parse(postsMatch[1])
+const { site, posts } = await import("../src/generated/content.ts")
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 const updated = posts.map(p => p.updated || p.date).sort().at(-1) || new Date().toISOString().slice(0, 10)
