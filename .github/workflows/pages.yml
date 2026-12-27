@@ -11,16 +11,23 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     env:
       SITE_URL: https://davidhlp.github.io/her-sunflower-smile
       SITE_BASE: /her-sunflower-smile
     steps:
       - uses: actions/checkout@v6
+      - id: node
+        run: echo "version=$(node --version)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
+        if: ${{ !startsWith(steps.node.outputs.version, 'v24.') }}
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm/_cacache
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci --prefer-offline
       - run: npm run verify
       - uses: actions/upload-pages-artifact@v4
