@@ -102,6 +102,7 @@ function parseStatuspage(label: string, data: StatuspageSummary, healthyZh: stri
 }
 
 function parseGoogle(items: GoogleIncident[]): StatusEntry {
+  if (!Array.isArray(items)) throw new TypeError("Expected Google incidents array")
   const related = items.filter(item => {
     const hay = [
       item.service_name,
@@ -191,43 +192,54 @@ export function initFooterStatus(): void {
 
   let abortController: AbortController | null = null
 
-  const loadAll = async () => {
+  const loadAll = () => {
     abortController?.abort()
     const controller = new AbortController()
     abortController = controller
 
-    const [openaiRes, claudeRes, googleRes, tiboRes] = await Promise.allSettled([
-      fetchJson<StatuspageSummary>("https://status.openai.com/api/v2/summary.json", controller.signal),
-      fetchJson<StatuspageSummary>("https://status.claude.com/api/v2/summary.json", controller.signal),
-      fetchJson<GoogleIncident[]>("https://status.cloud.google.com/incidents.json", controller.signal),
-      fetchJson<TiboForecast>("https://codex-reset.com/api/forecast", controller.signal)
-    ])
+    const loadItem = async <T>(
+      key: string,
+      url: string,
+      parse: (data: T) => StatusEntry,
+      tipZh: string,
+      tipEn: string
+    ) => {
+      let entry: StatusEntry
+      try {
+        entry = parse(await fetchJson<T>(url, controller.signal))
+      } catch {
+        entry = { tone: "muted", valueZh: "—", valueEn: "—", tipZh, tipEn }
+      }
+      if (!controller.signal.aborted) applyItem(key, entry)
+    }
 
-    if (controller.signal.aborted) return
-
-    applyItem(
+    loadItem<StatuspageSummary>(
       "openai",
-      openaiRes.status === "fulfilled"
-        ? parseStatuspage("OpenAI", openaiRes.value, "Codex、ChatGPT 与 API 均正常", "Codex, ChatGPT, and API operational")
-        : { tone: "muted", valueZh: "—", valueEn: "—", tipZh: "OpenAI：暂时无法获取 status.openai.com", tipEn: "OpenAI: Unable to reach status.openai.com" }
+      "https://status.openai.com/api/v2/summary.json",
+      data => parseStatuspage("OpenAI", data, "Codex、ChatGPT 与 API 均正常", "Codex, ChatGPT, and API operational"),
+      "OpenAI：暂时无法获取 status.openai.com",
+      "OpenAI: Unable to reach status.openai.com"
     )
-    applyItem(
+    loadItem<StatuspageSummary>(
       "claude",
-      claudeRes.status === "fulfilled"
-        ? parseStatuspage("Claude", claudeRes.value, "Claude Code、API 与 claude.ai 均正常", "Claude Code, API, and claude.ai operational")
-        : { tone: "muted", valueZh: "—", valueEn: "—", tipZh: "Claude：暂时无法获取 status.claude.com", tipEn: "Claude: Unable to reach status.claude.com" }
+      "https://status.claude.com/api/v2/summary.json",
+      data => parseStatuspage("Claude", data, "Claude Code、API 与 claude.ai 均正常", "Claude Code, API, and claude.ai operational"),
+      "Claude：暂时无法获取 status.claude.com",
+      "Claude: Unable to reach status.claude.com"
     )
-    applyItem(
+    loadItem(
       "aistudio",
-      googleRes.status === "fulfilled" && Array.isArray(googleRes.value)
-        ? parseGoogle(googleRes.value)
-        : { tone: "muted", valueZh: "—", valueEn: "—", tipZh: "Google AI Studio：暂时无法获取 Google Cloud 状态源", tipEn: "Google AI Studio: Unable to reach Google Cloud status feed" }
+      "https://status.cloud.google.com/incidents.json",
+      parseGoogle,
+      "Google AI Studio：暂时无法获取 Google Cloud 状态源",
+      "Google AI Studio: Unable to reach Google Cloud status feed"
     )
-    applyItem(
+    loadItem(
       "tibo",
-      tiboRes.status === "fulfilled"
-        ? parseTibo(tiboRes.value)
-        : { tone: "muted", valueZh: "—", valueEn: "—", tipZh: "Tibo Reset：暂时无法获取 codex-reset.com", tipEn: "Tibo Reset: Unable to reach codex-reset.com" }
+      "https://codex-reset.com/api/forecast",
+      parseTibo,
+      "Tibo Reset：暂时无法获取 codex-reset.com",
+      "Tibo Reset: Unable to reach codex-reset.com"
     )
   }
 
