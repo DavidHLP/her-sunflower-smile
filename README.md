@@ -35,6 +35,12 @@ npm run preview
 npm run verify
 ```
 
+### 拦截过回归的检查（good tests）
+
+- `npm run verify` 包含 `tsc --noEmit`。它曾在同一次构建中发现未定义的变量和未使用的参数。
+- 改动搜索时，打开搜索框并输入文字，按一次 Escape 后应能直接点击主题按钮。此项需在浏览器中检查。
+- 改动标题或引句时，用字体的字符映射表核对新增汉字。字体文件存在也可能缺字，例如「耐」。此项需单独检查。
+
 ## 插画与字体说明
 
 - **封面插画**：本地 `cover/2-sunflower-field.jpg`（EB十《Sunflower Girl》）公开转载许可尚未确认，**已通过 `.gitignore` 排除，不会提交到 Git 仓库**。在无本地壁纸的环境下（如 CI 或公开部署），站点会自动回退到 JavaScript 程序绘制的向日葵。
