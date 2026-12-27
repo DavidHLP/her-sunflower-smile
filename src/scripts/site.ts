@@ -95,22 +95,20 @@ function applyLocalizedAttributes(lang: Lang): void {
   })
 
   const themeBtn = document.getElementById("theme")
-  if (themeBtn) {
-    const dark = getTheme() === "dark"
-    const label = dark
-      ? en
-        ? "Switch to light mode"
-        : "切换至浅色"
-      : en
-        ? "Switch to dark mode"
-        : "切换至深色"
-    themeBtn.setAttribute("aria-label", label)
-    themeBtn.title = label
-  }
+  if (themeBtn) updateThemeLabel(themeBtn, getTheme())
 
   document.querySelectorAll<HTMLButtonElement>("#language button[lang]").forEach(btn => {
     btn.setAttribute("aria-pressed", String(btn.getAttribute("lang") === lang))
   })
+}
+
+function updateThemeLabel(button: HTMLElement, theme: Theme): void {
+  const en = isEnglish()
+  const label = theme === "dark"
+    ? en ? "Switch to light mode" : "切换至浅色"
+    : en ? "Switch to dark mode" : "切换至深色"
+  button.setAttribute("aria-label", label)
+  button.title = label
 }
 
 function initLanguageAndTheme(): void {
@@ -143,7 +141,7 @@ function initLanguageAndTheme(): void {
       try {
         localStorage.setItem("dusknotes.theme", next)
       } catch {}
-      applyLocalizedAttributes(getLang())
+      updateThemeLabel(themeBtn, next)
       window.dispatchEvent(new CustomEvent("dusknotes:theme", { detail: next }))
     })
   }
