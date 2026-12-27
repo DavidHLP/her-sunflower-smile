@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { load } from "cheerio"
@@ -50,12 +50,36 @@ assert.equal(feed("feed > title").text(), site.name)
 assert.equal(feed("entry > link").length, posts.length)
 assert.equal(sitemap("loc").length, 4 + posts.length)
 
-if (site.wallpaper) {
-  assert(existsSync(resolve(distDir, "assets/2-sunflower-field.jpg")), "本地预览壁纸未复制到 dist/assets")
-}
-
 const indexHtml = readFileSync(resolve(distDir, "index.html"), "utf8")
 assert(indexHtml.includes("dusknotes.theme"), "index.html 缺少首屏主题初始化脚本")
+
+const home = load(indexHtml)
+const essay = load(readFileSync(resolve(distDir, "golden-angle/index.html"), "utf8"))
+if (site.wallpaper) {
+  const base = (process.env.SITE_BASE || "/").replace(/\/?$/, "/")
+  const original = "assets/2-sunflower-field.jpg"
+  const source = home('.plate source[type="image/webp"]')
+  assert.equal(home(".plate img").attr("src"), base + original)
+  assert(source.attr("sizes"), "首页封面缺少响应式尺寸")
+  const srcset = source.attr("srcset") || ""
+  const bytes = Object.fromEntries(srcset.split(",").map(candidate => {
+    const [url, width] = candidate.trim().split(/\s+/)
+    assert(url.startsWith(base) && url.endsWith(".webp"), `封面路径异常: ${url}`)
+    return [width, statSync(resolve(distDir, url.slice(base.length))).size]
+  }))
+  const originalBytes = statSync(resolve(distDir, original)).size
+  console.log(`封面字节数: JPEG ${originalBytes} B, WebP ${JSON.stringify(bytes)} B`)
+  assert(bytes["2560w"], "缺少原分辨率 WebP")
+  assert(bytes["800w"] > 0 && bytes["800w"] * 10 <= originalBytes, "800w WebP 封面应不超过原图的十分之一")
+  const plates = essay(".dusk-plate source")
+  assert.equal(plates.length, 2)
+  assert(plates.first().attr("sizes"))
+  assert.equal(plates.first().attr("sizes"), plates.last().attr("sizes"))
+  assert(plates.toArray().every(el => essay(el).attr("srcset") === srcset))
+} else {
+  assert.equal(home("#cover-bloom").length, 1)
+  assert.equal(essay(".dusk-plate.is-chromatic").length, 2)
+}
 
 console.log(
   `验证通过：${posts.length} 篇文章、${sitemap("loc").length} 个站点地图条目、RSS、字体、交互实验与双语章节结构完整`

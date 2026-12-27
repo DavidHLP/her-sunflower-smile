@@ -2,6 +2,7 @@
 import { posts, site, type PostData } from "../generated/content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Cover from "../components/Cover.astro"
+import Wallpaper from "../components/Wallpaper.astro"
 import Comments from "../components/Comments.astro"
 import "../styles/golden-essay.css"
 import { withBase } from "../lib/url"
@@ -64,7 +65,8 @@ function getSectionHeading(sectionId: string, lang: "zh" | "en"): string {
 }
 
 const stripTags = (html: string) => html.replace(/<\/?p>/g, "").trim()
-const wallpaperSrc = withBase("assets/2-sunflower-field.jpg")
+// Share one candidate sized for the 4:5 portrait's 1.9× zoom in the 6/11 grid column.
+const wallpaperSizes = "min(2160px, 230vw)"
 const renderHtmlTag = (tag: string, className: string | undefined, id: string | undefined, html: string) => {
   const attrs = [
     id ? `id="${id}"` : "",
@@ -93,10 +95,8 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
             >
               {site.wallpaper ? (
                 <>
-                  <img
-                    src={wallpaperSrc}
-                    width="2560"
-                    height="1440"
+                  <Wallpaper
+                    sizes={wallpaperSizes}
                     fetchpriority="high"
                     class="dusk-plate__img"
                     alt="夏末傍晚的向日葵田里，戴草帽的少女怀抱花束，抬手掩住嘴角微笑。"
@@ -235,10 +235,8 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
                 >
                   {site.wallpaper ? (
                     <>
-                      <img
-                        src={wallpaperSrc}
-                        width="2560"
-                        height="1440"
+                      <Wallpaper
+                        sizes={wallpaperSizes}
                         class="dusk-plate__img"
                         alt="近景中的双眸、鬓边白发夹、草帽阴影与停在唇边的指尖。"
                         data-alt-zh="近景中的双眸、鬓边白发夹、草帽阴影与停在唇边的指尖。"
