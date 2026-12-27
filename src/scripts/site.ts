@@ -175,15 +175,25 @@ function initSearchDialog(): void {
     return
   }
 
+  let renderedPosts: { en: boolean; posts: SearchPostItem[] } | undefined
+
   const renderResults = () => {
     const en = isEnglish()
     const term = input.value.trim().toLowerCase()
-    results.replaceChildren()
 
     if (payload.mode === "posts") {
       const matched = payload.posts.filter(p =>
         [p.title, p.description, p.titleEn, p.descriptionEn].join(" ").toLowerCase().includes(term)
       )
+      const previous = renderedPosts
+      if (
+        previous?.en === en &&
+        previous.posts.length === matched.length &&
+        matched.every((post, i) => post === previous.posts[i])
+      ) return
+
+      renderedPosts = { en, posts: matched }
+      results.replaceChildren()
       if (matched.length === 0) {
         results.textContent = en
           ? "No posts found. Try a different keyword."
@@ -204,6 +214,7 @@ function initSearchDialog(): void {
       return
     }
 
+    results.replaceChildren()
     const matched = payload.sections
       .map((s, i) => {
         const title = en ? s.titleEn : s.title
@@ -269,6 +280,11 @@ function initSearchDialog(): void {
   })
 
   closeBtn.addEventListener("click", () => dialog.close())
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return
+    renderedPosts = undefined
+    results.replaceChildren()
+  })
   dialog.addEventListener("cancel", e => {
     e.preventDefault()
     dialog.close()
