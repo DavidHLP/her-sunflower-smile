@@ -93,7 +93,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 */
-@font-face{font-family:DuskSerif;src:url('dusk-serif.woff2') format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:DuskSerif;src:url('dusk-serif.woff2') format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+3000-303F,U+4E00-9FFF,U+FF01-FF60}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--fg);color-scheme:light;scroll-behavior:smooth;scroll-padding-top:var(--space-8)}
 html[data-night]{background:var(--fg);color:var(--bg);color-scheme:dark}
