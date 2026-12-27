@@ -235,8 +235,29 @@ export function initFooterStatus(): void {
     for (const [k, entry] of Object.entries(cache)) applyItem(k, entry)
   })
 
-  loadAll()
-  window.setInterval(() => {
-    if (document.visibilityState === "visible") loadAll()
-  }, REFRESH_MS)
+  let observer: IntersectionObserver | undefined
+  let started = false
+  const start = () => {
+    if (started) return
+    started = true
+    observer?.disconnect()
+    loadAll()
+    window.setInterval(() => {
+      if (document.visibilityState === "visible") loadAll()
+    }, REFRESH_MS)
+  }
+
+  if (typeof window.IntersectionObserver !== "function") {
+    start()
+    return
+  }
+
+  observer = new window.IntersectionObserver(
+    entries => {
+      if (entries.some(entry => entry.isIntersecting)) start()
+    },
+    { rootMargin: "480px 0px" }
+  )
+  observer.observe(root)
+  root.addEventListener("focusin", start, { once: true })
 }
