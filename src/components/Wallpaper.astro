@@ -1,0 +1,24 @@
+---
+import { getImage } from "astro:assets"
+import type { HTMLAttributes } from "astro/types"
+import { withBase } from "../lib/url"
+
+type Props = HTMLAttributes<"img"> & { sizes: string }
+
+const { sizes, ...attributes } = Astro.props
+// A glob can be empty on builds that use the canvas fallback.
+const [src] = Object.values(import.meta.glob<ImageMetadata>("../../cover/2-sunflower-field.jpg", {
+  eager: true,
+  import: "default"
+}))
+const webp = await getImage({
+  src,
+  widths: [480, 800, 1080, 1600, 2160, 2560],
+  format: "webp",
+  quality: 85
+})
+---
+<picture>
+  <source type="image/webp" srcset={webp.srcSet.attribute} sizes={sizes} />
+  <img src={withBase("assets/2-sunflower-field.jpg")} width={src.width} height={src.height} {...attributes} />
+</picture>

@@ -1,23 +1,21 @@
 ---
 import { site } from "../generated/content"
 import { withBase } from "../lib/url"
+import Wallpaper from "./Wallpaper.astro"
 
 interface Props {
   variant: "home" | "about" | "strip"
 }
 
 const { variant } = Astro.props
-const wallpaperSrc = withBase("assets/2-sunflower-field.jpg")
 const isHome = variant === "home"
 const isStrip = variant === "strip"
 ---
 {site.wallpaper ? (
   isStrip ? (
     <a class="field-window field-strip" data-od-id="sunflower-girl" href={withBase("about/#desktop")} data-cover-parallax>
-      <img
-        src={wallpaperSrc}
-        width="2560"
-        height="1440"
+      <Wallpaper
+        sizes="min(852px, 100vw - 32px)"
         alt="少女手捧向日葵，掩嘴微笑。插画 EB十。查看原图与介绍"
         data-alt-zh="少女手捧向日葵，掩嘴微笑。插画 EB十。查看原图与介绍"
         data-alt-en="A girl holding a sunflower and hiding a smile, by EB十. View the full illustration and its story."
@@ -26,10 +24,8 @@ const isStrip = variant === "strip"
   ) : (
     <figure class={isHome ? "plate" : "wallpaper"} data-od-id="hero">
       <div class="field-window" data-od-id="sunset-field" data-cover-parallax>
-        <img
-          src={wallpaperSrc}
-          width="2560"
-          height="1440"
+        <Wallpaper
+          sizes={isHome ? "min(1080px, 100vw - 32px)" : "min(460px, 55vw)"}
           fetchpriority="high"
           alt="夕阳下，戴草帽的少女手捧向日葵，掩嘴微笑。"
           data-alt-zh="夕阳下，戴草帽的少女手捧向日葵，掩嘴微笑。"
