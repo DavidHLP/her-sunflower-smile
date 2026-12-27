@@ -66,7 +66,7 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
   let scale = 1
   let dpr = 1
   let initialized = false
-  let visible = true
+  let visible = false
   let rafId = 0
   let holding = false
   let angleBlend = 0
@@ -246,10 +246,12 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
 
   const io = new IntersectionObserver(
     entries => {
-      visible = entries.some(entry => entry.isIntersecting)
+      const entry = entries[entries.length - 1]
+      visible = entry.isIntersecting && entry.intersectionRatio > 0
       if (visible) startLoop()
     },
-    { rootMargin: "120px 0px" }
+    // A positive threshold also notifies us when edge contact becomes visible area.
+    { threshold: Number.EPSILON }
   )
   io.observe(canvas)
 
@@ -276,7 +278,6 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
 
   resize()
   if (reducedMotion) render(0)
-  else startLoop()
 }
 
 export function initDuskPlateAperture(el: HTMLElement): void {
