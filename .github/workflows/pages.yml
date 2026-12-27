@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       SITE_URL: https://davidhlp.github.io/her-sunflower-smile
       SITE_BASE: /her-sunflower-smile
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
+          package-manager-cache: false
+      - run: npm ci --prefer-offline
       - run: npm run verify
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

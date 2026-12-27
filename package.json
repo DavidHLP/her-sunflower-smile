@@ -8,7 +8,7 @@
   "scripts": {
     "sync": "node scripts/sync-content.mjs",
     "dev": "npm run sync && astro dev",
-    "build": "npm run sync && astro sync && tsc --noEmit && astro build && node scripts/generate-feeds.mjs",
+    "build": "npm run sync && astro build && tsc --noEmit && node scripts/generate-feeds.mjs",
     "preview": "astro preview --port 4173",
     "typecheck": "astro sync && tsc --noEmit",
     "verify": "npm run build && node scripts/verify.mjs"

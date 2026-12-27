@@ -12,7 +12,7 @@ David 的个人技术博客，基于 **React + Vite + TypeScript** 构建。写�
 | `content/posts/*.md` | 博客文章（支持 `<!-- English -->` 双语对照与校验） |
 | `scripts/sync-content.mjs` | 构建前解析 Markdown、语法高亮并生成 `src/generated/content.ts` |
 | `scripts/generate-feeds.mjs` | 构建后生成 `dist/feed.xml` 与 `dist/sitemap.xml` |
-| `scripts/verify.mjs` | 产物、文章结构、字体、RSS 与站点地图校验 |
+| `scripts/verify.mjs` | 页面、文章锚点与渲染内容、Atom 订阅链接和站点地图校验 |
 | `src/` | React 页面、组件、主题上下文与黄金角 Canvas 绘制 |
 | `cover/` | 仅用于本地预览的桌面壁纸（已在 `.gitignore` 中排除） |
 
@@ -25,7 +25,7 @@ npm ci
 # 启动开发服务器
 npm run dev
 
-# 类型检查 + 生产构建 + 生成 feed.xml / sitemap.xml
+# 生产构建（含 Astro 类型生成）+ 类型检查 + 生成 feed.xml / sitemap.xml
 npm run build
 
 # 预览构建产物
@@ -34,6 +34,12 @@ npm run preview
 # 构建并运行校验脚本
 npm run verify
 ```
+
+### 拦截过回归的检查（good tests）
+
+- `npm run verify` 包含 `tsc --noEmit`。它曾在同一次构建中发现未定义的变量和未使用的参数。
+- 改动搜索时，打开搜索框并输入文字，按一次 Escape 后应能直接点击主题按钮。此项需在浏览器中检查。
+- 改动标题或引句时，用字体的字符映射表核对新增汉字。字体文件存在也可能缺字，例如「耐」。此项需单独检查。
 
 ## 插画与字体说明
 
