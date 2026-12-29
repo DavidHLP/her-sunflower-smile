@@ -1,0 +1,87 @@
+---
+interface Props {
+  variant?: "hero" | "band"
+}
+
+const { variant = "hero" } = Astro.props
+
+const cols = 74
+const rows = variant === "hero" ? 13 : 9
+const step = 14
+const padX = 10
+const padY = 10
+const width = (cols - 1) * step + padX * 2
+const height = (rows - 1) * step + padY * 2
+
+interface Stitch {
+  x: number
+  y: number
+  tone: "deep" | "forest" | "sage" | "lime" | "gold" | "gold-bright"
+  opacity: number
+}
+
+const stitches: Stitch[] = []
+
+for (let col = 0; col < cols; col++) {
+  const t = col / (cols - 1)
+  const wave1 = Math.sin(t * Math.PI * 2.4 - 0.5) * 2.6
+  const wave2 = Math.cos(t * Math.PI * 5.2 + 0.8) * 1.15
+  const crestRow = rows * 0.42 + wave1 + wave2
+  const lowerBound = rows - 1 - (Math.sin(t * Math.PI * 1.8 + 1.1) * 0.9 + 0.9)
+
+  for (let row = 0; row < rows; row++) {
+    const distFromCrest = row - crestRow
+    if (distFromCrest < -1.1 || row > lowerBound) continue
+    const edgeFade = Math.min(1, col / 4, (cols - 1 - col) / 4)
+    if (edgeFade < 0.35 && (row + col) % 2 === 0) continue
+
+    let tone: Stitch["tone"] = "deep"
+    let opacity = 0.85
+
+    if (distFromCrest < 0.15) {
+      tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
+      opacity = 0.96
+    } else if (distFromCrest < 1.35) {
+      tone = col % 4 === 0 ? "gold" : "lime"
+      opacity = 0.9
+    } else if (distFromCrest < 3.0) {
+      tone = "sage"
+      opacity = 0.86
+    } else if (distFromCrest < 5.0) {
+      tone = "forest"
+      opacity = 0.78
+    } else {
+      tone = "deep"
+      opacity = 0.62
+    }
+
+    if (tone === "deep" && (col * 7 + row * 13) % 5 === 0) continue
+
+    stitches.push({
+      x: padX + col * step,
+      y: padY + row * step,
+      tone,
+      opacity: Number((opacity * (0.65 + 0.35 * edgeFade)).toFixed(2))
+    })
+  }
+}
+
+const r = 3.1
+---
+<div class={`stitch-wave stitch-wave--${variant}`} aria-hidden="true">
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    width={width}
+    height={height}
+    preserveAspectRatio="xMidYMid meet"
+    role="presentation"
+  >
+    {stitches.map(s => (
+      <path
+        class={`stitch-mark stitch-mark--${s.tone}`}
+        d={`M${s.x - r} ${s.y - r}L${s.x + r} ${s.y + r}M${s.x + r} ${s.y - r}L${s.x - r} ${s.y + r}`}
+        opacity={s.opacity}
+      />
+    ))}
+  </svg>
+</div>

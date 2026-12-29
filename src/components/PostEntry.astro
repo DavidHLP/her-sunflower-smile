@@ -11,7 +11,7 @@ const { post, home = false } = Astro.props
 const displayDate = (home ? post.date : post.date.slice(5)).replaceAll("-", ".")
 ---
 <a
-  class="entry"
+  class={home ? "entry entry--card" : "entry"}
   href={withBase(post.url)}
   data-od-id={`post-${post.slug}`}
   data-topics={!home ? post.topics.join(" ") : undefined}

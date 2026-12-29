@@ -8,7 +8,7 @@
 .essay-folio p code {
   background: none;
   padding: 0;
-  color: light-dark(var(--fg), var(--surface-warm));
+  color: var(--accent);
   font-size: 0.94em;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -16,7 +16,7 @@
 
 /* ----- Header: framed artwork above, title & byline cleanly below (matches Home & PostPage) ----- */
 .folio-header {
-  border-bottom: 1px solid light-dark(var(--border), var(--fg-2));
+  border-bottom: 1px dashed var(--rail);
   padding-block-end: var(--space-8);
 }
 
@@ -31,14 +31,14 @@
   gap: var(--space-4);
   margin-block-start: var(--space-3);
   font-size: var(--text-xs);
-  color: light-dark(var(--muted), color-mix(in srgb, var(--border) 62%, var(--muted)));
+  color: var(--muted);
 }
 
 .folio-hero-time {
   font: 400 12px/1 var(--font-mono);
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
   text-autospace: no-autospace;
 }
 
@@ -50,12 +50,12 @@
 
 .folio-intro h1 {
   margin: 0;
-  color: light-dark(var(--fg), var(--bg));
+  color: var(--fg);
 }
 
 .folio-dek {
   margin: var(--space-4) auto 0;
-  color: light-dark(var(--fg-2), var(--border));
+  color: var(--fg-2);
 }
 
 .folio-intro .byline {
@@ -70,6 +70,8 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
 }
 
 .dusk-plate__img {
@@ -81,7 +83,7 @@
 }
 
 [data-night] .dusk-plate__img {
-  filter: hue-rotate(-13deg) saturate(1.22) brightness(0.89) contrast(1.06);
+  filter: saturate(1.06) brightness(0.94) contrast(1.04);
 }
 
 .dusk-plate__glaze {
@@ -130,7 +132,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  color: light-dark(var(--bg), var(--fg));
+  color: var(--bg);
   background:
     linear-gradient(90deg, currentColor, transparent 6%, transparent 94%, currentColor),
     linear-gradient(currentColor, transparent 8%, transparent 90%, currentColor);
@@ -154,7 +156,7 @@
     radial-gradient(ellipse 75% 85% at 80% 22%, rgba(255, 232, 132, 0.24), transparent 62%),
     radial-gradient(ellipse 75% 85% at 80% 22%, rgba(255, 225, 39, 0.14), transparent 62%)
   ),
-  light-dark(var(--bg), var(--fg));
+  var(--bg);
 }
 
 .folio-hero-field {
@@ -225,7 +227,7 @@
   margin-top: var(--space-3);
   text-align: start;
   font-size: var(--text-xs);
-  color: light-dark(var(--muted), color-mix(in srgb, var(--border) 68%, var(--muted)));
+  color: var(--muted);
 }
 
 /* ----- Essay Acts (aligned cleanly to the site's editorial cadence) ----- */
@@ -252,18 +254,18 @@
   font: 400 12px/1 var(--font-mono);
   letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
   text-autospace: no-autospace;
 }
 
 .folio-act h2 {
   margin: 0 0 var(--space-5);
-  color: light-dark(var(--fg), var(--bg));
+  color: var(--fg);
 }
 
 .folio-act p {
   margin: 0 0 var(--space-5);
-  color: light-dark(var(--fg-2), color-mix(in srgb, var(--border) 88%, var(--bg)));
+  color: var(--fg-2);
 }
 
 .folio-act p:last-child {
@@ -275,10 +277,10 @@
   max-width: 680px;
   margin: 0 auto clamp(40px, 6vh, 68px);
   padding-block: var(--space-6);
-  border-top: 1px solid light-dark(var(--border), var(--fg-2));
-  border-bottom: 1px solid light-dark(var(--border), var(--fg-2));
+  border-top: 1px dashed var(--rail);
+  border-bottom: 1px dashed var(--rail);
   text-align: center;
-  color: light-dark(var(--fg), var(--bg));
+  color: var(--fg);
 }
 
 .folio-stagger {
@@ -309,7 +311,20 @@
   width: min(560px, 100%);
   aspect-ratio: 1 / 1;
   margin-inline: auto;
+  border: 1px dashed var(--rail);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
 }
+.folio-field-stage::before,
+.folio-field-stage::after {
+  content: "×";
+  position: absolute;
+  font: 500 12px/1 var(--font-mono);
+  color: var(--reg-mark);
+  pointer-events: none;
+}
+.folio-field-stage::before { left: 10px; top: 8px; }
+.folio-field-stage::after { right: 10px; bottom: 8px; }
 
 .phyllotaxis-canvas {
   display: block;
@@ -328,19 +343,19 @@
 }
 
 .phyllotaxis-canvas:focus-visible {
-  outline: 1px dashed light-dark(var(--accent), var(--surface-warm));
+  outline: 1px dashed var(--accent);
   outline-offset: 8px;
 }
 
 .folio-field-hint {
   margin-top: var(--space-2);
   font-size: var(--text-xs);
-  color: light-dark(var(--muted), color-mix(in srgb, var(--border) 62%, var(--muted)));
+  color: var(--muted);
 }
 
 /* Act 6 signoff */
 .folio-epilogue-signoff {
-  color: light-dark(var(--fg), var(--bg));
+  color: var(--fg);
 }
 
 /* Quiet Colophon & Details */
@@ -348,19 +363,19 @@
   max-width: 680px;
   margin: var(--space-12) auto 0;
   padding-top: var(--space-6);
-  border-top: 1px solid light-dark(var(--border), var(--fg-2));
+  border-top: 1px dashed var(--rail);
   font-size: var(--text-sm);
-  color: light-dark(var(--muted), color-mix(in srgb, var(--border) 72%, var(--muted)));
+  color: var(--muted);
 }
 
 .folio-colophon a {
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .folio-colophon a:hover {
-  color: light-dark(var(--accent-active), var(--surface));
+  color: var(--accent-hover);
 }
 
 .folio-details {
@@ -374,7 +389,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  color: light-dark(var(--fg-2), var(--border));
+  color: var(--fg-2);
   text-underline-offset: 4px;
 }
 
@@ -385,7 +400,7 @@
 .folio-details summary::before {
   content: "+";
   font-family: var(--font-mono);
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
 }
 
 .folio-details[open] summary::before {

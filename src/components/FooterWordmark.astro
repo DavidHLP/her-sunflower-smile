@@ -1,0 +1,73 @@
+---
+const GLYPHS: Record<string, string[]> = {
+  S: ["01110", "10001", "10000", "01110", "00001", "10001", "01110"],
+  U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+  N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+  L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+  E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+  R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+  I: ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+  " ": ["00", "00", "00", "00", "00", "00", "00"]
+}
+
+const text = "SUNFLOWER SMILE"
+const step = 12
+const padX = 10
+const padY = 10
+const r = 3.1
+
+interface Mark {
+  x: number
+  y: number
+  gold: boolean
+  dim: boolean
+}
+
+const marks: Mark[] = []
+let cursorCol = 0
+
+for (let ci = 0; ci < text.length; ci++) {
+  const ch = text[ci]
+  const rows = GLYPHS[ch] || GLYPHS[" "]
+  const cols = rows[0].length
+  for (let row = 0; row < rows.length; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (rows[row][col] === "1") {
+        const isGold = row === 0 || (row === 1 && (cursorCol + col) % 2 === 0)
+        const isDim = row >= 5
+        marks.push({
+          x: padX + (cursorCol + col) * step,
+          y: padY + row * step,
+          gold: isGold,
+          dim: isDim
+        })
+      }
+    }
+  }
+  cursorCol += cols + 1
+}
+
+const totalCols = cursorCol - 1
+const width = (totalCols - 1) * step + padX * 2
+const height = 6 * step + padY * 2
+---
+<div class="foot-wordmark" aria-hidden="true">
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    width={width}
+    height={height}
+    preserveAspectRatio="xMidYMid meet"
+    role="presentation"
+  >
+    {marks.map(m => (
+      <path
+        class={m.gold ? "wm-stitch wm-stitch--gold" : m.dim ? "wm-stitch wm-stitch--dim" : "wm-stitch"}
+        d={`M${m.x - r} ${m.y - r}L${m.x + r} ${m.y + r}M${m.x + r} ${m.y - r}L${m.x - r} ${m.y + r}`}
+      />
+    ))}
+  </svg>
+</div>

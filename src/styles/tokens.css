@@ -1,28 +1,57 @@
-/* design-systems/elegant/tokens.css
- * Structured token bindings for Elegant.
- * Matches dusknotes/src/_includes/base.njk exactly.
- */
+/* Her Sunflower Smile — Tilemoor Botanical Cross-Stitch Editorial × Dusk Sunflower Gold */
 
 :root {
-  --bg: #fbf6ee;
+  /* Light mode (Warm Cream Linen + Deep Forest Ink + Rich Sunflower Gold) */
+  --bg: #f7f2e7;
+  --bg-deep: #efe8d8;
+  --bg-lift: #fffdf8;
   --surface: #fffdf8;
-  --surface-warm: #f1e3cf;
-  --fg: #201914;
-  --fg-2: #4c4037;
-  --muted: #7a6d63;
-  --meta: #9b5b32;
-  --border: #ded2c3;
-  --border-soft: #eee4d7;
-  --accent: #9b5b32;
-  --accent-on: #ffffff;
-  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
-  --accent-active: color-mix(in oklab, var(--accent), black 14%);
-  --success: #4f8a4f;
-  --warn: #c9822f;
-  --danger: #b33a3a;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: Inter, system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --surface-warm: #efe4cc;
+  --fg: #132e23;
+  --fg-2: #355043;
+  --muted: #5c7568;
+  --tone-2: #5c7568;
+  --meta: #b87a14;
+  --border: #d5ccb9;
+  --border-soft: #e6dfd0;
+  --rail: rgba(19, 46, 35, 0.16);
+  --reg-mark: #c48817;
+
+  /* Paper card surface */
+  --card-bg: #fffdf8;
+  --card-bg-hover: #fffaf0;
+  --card-border: #d7cebc;
+  --card-ink: #132e23;
+  --card-ink-2: #385346;
+  --card-muted: #5c7568;
+  --card-accent: #b87a14;
+
+  /* Primary accent: Dusk Sunflower Gold */
+  --accent: #c48817;
+  --accent-bright: #e8b949;
+  --accent-on: #132e23;
+  --accent-hover: #a6700d;
+  --accent-active: #8b5c08;
+  --accent-soft: rgba(232, 185, 73, 0.18);
+
+  /* Cross-stitch botanical palette */
+  --stitch-deep: #1e4d37;
+  --stitch-forest: #2c6e49;
+  --stitch-sage: #4fa368;
+  --stitch-lime: #88c96f;
+  --stitch-gold: #c98c1a;
+  --stitch-gold-bright: #e8b949;
+
+  /* Semantic */
+  --success: #2c6e49;
+  --warn: #c48817;
+  --danger: #b5453a;
+
+  /* Typography */
+  --font-display: "Instrument Serif", "Newsreader", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: Inter, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 17px;
@@ -31,9 +60,11 @@
   --text-2xl: 42px;
   --text-3xl: 64px;
   --text-4xl: 88px;
-  --leading-body: 1.62;
-  --leading-tight: 1;
+
+  --leading-body: 1.68;
+  --leading-tight: 1.06;
   --tracking-display: -0.025em;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -42,31 +73,92 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
-  --section-y-desktop: 112px;
-  --section-y-tablet: 80px;
-  --section-y-phone: 56px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+
+  --section-y-desktop: 96px;
+  --section-y-tablet: 72px;
+  --section-y-phone: 48px;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 9999px;
+
   --elev-flat: none;
   --elev-ring: 0 0 0 1px var(--border);
-  --elev-raised: 0 20px 52px rgba(32, 25, 20, 0.12);
-  --focus-ring: 0 0 0 4px rgba(155, 91, 50, 0.24);
+  --elev-raised: 0 18px 44px rgba(10, 26, 19, 0.16);
+  --focus-ring: 0 0 0 3px rgba(232, 185, 73, 0.42);
+
   --motion-fast: 150ms;
   --motion-base: 240ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --container-max: 1180px;
+
+  --container-max: 1120px;
   --container-gutter-desktop: 36px;
   --container-gutter-tablet: 24px;
   --container-gutter-phone: 16px;
+
+  /* Code surface */
+  --code-bg: #fffdf8;
+  --code-bar: #f3ecdc;
+  --code-fg: #132e23;
+  --code-inline-bg: #ede5d4;
 }
 
-/* Landing arrival animation from dusknotes/src/_includes/base.njk */
+/* Dark mode: Signature Tilemoor Deep Botanical Forest Green × Warm Cream Paper × Dusk Sunflower Gold */
+html[data-night] {
+  --bg: #132e23;
+  --bg-deep: #10261d;
+  --bg-lift: #18382b;
+  --surface: #18382b;
+  --surface-warm: #f4cf6a;
+  --fg: #f5f0e3;
+  --fg-2: #c9d5cd;
+  --muted: #8aa596;
+  --tone-2: #7d9b8b;
+  --meta: #e8b949;
+  --border: rgba(245, 240, 227, 0.16);
+  --border-soft: rgba(245, 240, 227, 0.09);
+  --rail: rgba(245, 240, 227, 0.15);
+  --reg-mark: #e8b949;
+
+  /* High-contrast warm cream paper cards on deep forest canvas */
+  --card-bg: #f8f3e8;
+  --card-bg-hover: #fbf7ee;
+  --card-border: #ddd4c0;
+  --card-ink: #132e23;
+  --card-ink-2: #3b5548;
+  --card-muted: #5b7467;
+  --card-accent: #b87a14;
+
+  /* Dusk Sunflower Gold */
+  --accent: #e8b949;
+  --accent-bright: #f4cf6a;
+  --accent-on: #132e23;
+  --accent-hover: #f4cf6a;
+  --accent-active: #d99b26;
+  --accent-soft: rgba(232, 185, 73, 0.16);
+
+  /* Cross-stitch botanical palette on deep forest */
+  --stitch-deep: #1f513a;
+  --stitch-forest: #2e734d;
+  --stitch-sage: #4fa368;
+  --stitch-lime: #96d67a;
+  --stitch-gold: #e8b949;
+  --stitch-gold-bright: #f4cf6a;
+
+  /* Code surface */
+  --code-bg: #0f241b;
+  --code-bar: #163327;
+  --code-fg: #f0eadc;
+  --code-inline-bg: rgba(245, 240, 227, 0.1);
+}
+
+/* Landing arrival animation */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes field-light {
     from {
-      opacity: 0.65;
+      opacity: 0.72;
     }
   }
   @keyframes arrive {
@@ -85,7 +177,7 @@
     animation: arrive 420ms var(--ease-standard) 70ms backwards;
   }
   .landing .column > section + section {
-    animation-delay: 150ms;
+    animation-delay: 140ms;
   }
   .landing .column > section:focus-within {
     opacity: 1 !important;
@@ -93,14 +185,13 @@
   }
 }
 
-/* React-managed button/label parity when site.css targets #language, #topics, .codebar */
 .contents a[aria-current="location"] {
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 .contents a:hover {
-  color: light-dark(var(--fg), var(--surface));
+  color: var(--fg);
 }
 .field-window.botanical canvas {
   aspect-ratio: 3.05;

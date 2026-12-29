@@ -13,17 +13,17 @@ interface SeedParticle {
 }
 
 const DARK_PALETTE = [
-  "rgba(202, 122, 85, 0.92)",
-  "rgba(255, 225, 39, 0.92)",
-  "rgba(229, 189, 93, 0.88)",
-  "rgba(129, 138, 165, 0.82)"
+  "rgba(79, 163, 104, 0.90)",
+  "rgba(244, 207, 106, 0.95)",
+  "rgba(232, 185, 73, 0.90)",
+  "rgba(245, 240, 227, 0.82)"
 ]
 
 const LIGHT_PALETTE = [
-  "rgba(176, 94, 57, 0.86)",
-  "rgba(214, 161, 24, 0.86)",
-  "rgba(182, 134, 48, 0.80)",
-  "rgba(96, 110, 146, 0.78)"
+  "rgba(44, 110, 73, 0.88)",
+  "rgba(196, 136, 23, 0.92)",
+  "rgba(217, 155, 38, 0.86)",
+  "rgba(19, 46, 35, 0.76)"
 ]
 
 export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, heroMode = false): void {
@@ -111,19 +111,19 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
     const glowR = Math.min(width, height) * 0.48
     const glow = ctx.createRadialGradient(cx + glowR * 0.14, cy - glowR * 0.1, glowR * 0.05, cx, cy, glowR)
     if (isDark) {
-      glow.addColorStop(0, "rgba(255, 225, 39, 0.12)")
-      glow.addColorStop(0.5, "rgba(202, 122, 85, 0.06)")
-      glow.addColorStop(1, "rgba(32, 25, 20, 0)")
+      glow.addColorStop(0, "rgba(244, 207, 106, 0.14)")
+      glow.addColorStop(0.5, "rgba(79, 163, 104, 0.07)")
+      glow.addColorStop(1, "rgba(19, 46, 35, 0)")
     } else {
-      glow.addColorStop(0, "rgba(255, 225, 39, 0.16)")
-      glow.addColorStop(0.52, "rgba(202, 122, 85, 0.07)")
-      glow.addColorStop(1, "rgba(251, 246, 238, 0)")
+      glow.addColorStop(0, "rgba(232, 185, 73, 0.18)")
+      glow.addColorStop(0.52, "rgba(79, 163, 104, 0.07)")
+      glow.addColorStop(1, "rgba(247, 242, 231, 0)")
     }
     ctx.fillStyle = glow
     ctx.fillRect(0, 0, width, height)
 
     const ringR = Math.min(width, height) * 0.46
-    ctx.strokeStyle = isDark ? "rgba(241, 227, 207, 0.14)" : "rgba(155, 91, 50, 0.16)"
+    ctx.strokeStyle = isDark ? "rgba(232, 185, 73, 0.24)" : "rgba(19, 46, 35, 0.18)"
     ctx.lineWidth = 0.75
     ctx.beginPath()
     ctx.moveTo(Math.max(0, cx - ringR - 42), cy)
@@ -185,7 +185,7 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
         p.vy = 0
       }
 
-      ctx.globalAlpha = reducedMotion ? 1 : 0.15 + ease * 0.85
+      ctx.globalAlpha = reducedMotion ? 1 : 0.45 + ease * 0.55
       ctx.fillStyle = palette[p.colorIdx]
       ctx.beginPath()
       ctx.arc(p.x, p.y, p.r * (1 + angleBlend * 0.08), 0, TAU)
@@ -206,7 +206,7 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
     canvas.height = Math.round(height * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     resetPositions()
-    if (reducedMotion) render(0)
+    render(performance.now() * 0.001)
   }
 
   const loop = (now: number) => {
