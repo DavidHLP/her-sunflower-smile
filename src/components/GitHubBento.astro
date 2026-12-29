@@ -46,8 +46,8 @@ const trailTones = ["pink", "bright", "gold"]
 // 2. Bottom-Center: Tilemoor Image 2 "Reports" chunky 12-month × bar chart with ghost weave backdrop
 const months = githubSnapshot.monthlyContributions
 const maxMonthly = Math.max(...months.map(m => m.count))
-const chartCols = months.length
-const chartRows = 9
+const chartCols = months.length * 2
+const chartRows = 10
 const chartStep = 18
 const chartR = 5.2
 const chartW = (chartCols - 1) * chartStep + 20
@@ -65,10 +65,10 @@ months.forEach((item, colIdx) => {
   const filled = Math.max(1, Math.round((item.count / maxMonthly) * chartRows))
   for (let rowFromBottom = 0; rowFromBottom < chartRows; rowFromBottom++) {
     const row = chartRows - 1 - rowFromBottom
-    const x = 10 + colIdx * chartStep
+    const x = 10 + colIdx * 2 * chartStep
     const y = 10 + row * chartStep
     if (rowFromBottom >= filled) {
-      chartBuckets.ghost += xPath(x, y, chartR)
+      chartBuckets.ghost += xPath(x, y, chartR) + xPath(x + chartStep, y, chartR)
       continue
     }
     const ratio = (rowFromBottom + 1) / chartRows
@@ -83,37 +83,9 @@ months.forEach((item, colIdx) => {
             ? "gold"
             : "mid"
     chartBuckets[tone] += xPath(x, y, chartR)
+    chartBuckets[tone] += xPath(x + chartStep, y, chartR)
   }
 })
-
-// 3. Bottom-Right: High-density 137.5° golden-angle phyllotaxis rosette over faint woven × fabric
-const rosSize = 236
-const rosCenter = rosSize / 2
-let rosGhost = ""
-for (let c = 0; c < 13; c++) {
-  for (let row = 0; row < 13; row++) {
-    rosGhost += xPath(14 + c * 17.3, 14 + row * 17.3, 4.4)
-  }
-}
-const goldenAngle = Math.PI * (3 - Math.sqrt(5))
-const rosSeeds: Array<{ cx: number; cy: number; r: number; tone: Tone; opacity: number }> = []
-const seedCount = 144
-for (let i = 1; i <= seedCount; i++) {
-  const t = i / seedCount
-  const rad = Math.sqrt(t) * 96
-  const theta = i * goldenAngle
-  const cx = rosCenter + Math.cos(theta) * rad
-  const cy = rosCenter + Math.sin(theta) * rad
-  const dotR = 1.85 + Math.pow(t, 0.7) * 2.15
-  const tone: Tone = t < 0.24 ? "pink" : t < 0.52 ? "bright" : t < 0.84 ? "gold" : "cream"
-  rosSeeds.push({
-    cx: Number(cx.toFixed(1)),
-    cy: Number(cy.toFixed(1)),
-    r: Number(dotR.toFixed(2)),
-    tone,
-    opacity: Number((t > 0.88 ? 0.86 : 0.94).toFixed(2))
-  })
-}
 
 // 4. Pull-Quote: Tilemoor Image 3-style chunky 3×18 ratio × grid
 const qCols = 18
@@ -169,23 +141,13 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
   </div>
 </section>
 
-<!-- 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas -->
+<!-- 2. Shell-less 2×2 Swiss Grid on Open Canvas -->
 <section class="gh-bento swiss-bento" aria-labelledby="github-bento-title">
   <div class="bento-header">
-    <div>
-      <span class="eyebrow" aria-hidden="true">
-        <span class="eyebrow-dot">×</span>
-        <span lang="en">GITHUB · @{githubSnapshot.username}</span>
-      </span>
-      <h2 id="github-bento-title" class="split-heading">
-        <span data-lang="zh">
-          在公开代码里打磨工具。<span class="tone-2">从系统主题到编码规则。</span>
-        </span>
-        <span data-lang="en">
-          Code in the open.<span class="tone-2">Themes, guardrails &amp; upstream fixes.</span>
-        </span>
-      </h2>
-    </div>
+    <h2 id="github-bento-title" class="eyebrow bento-label">
+      <span class="eyebrow-dot" aria-hidden="true">×</span>
+      <span lang="en">GITHUB · @{githubSnapshot.username}</span>
+    </h2>
     <a class="editorial-link" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 
@@ -284,7 +246,7 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
         </div>
       </div>
 
-      <!-- Bottom-Center: Tilemoor "Reports" chunky 12-month × chart with ghost fabric -->
+      <!-- Bottom-Right: Tilemoor "Reports" chunky 12-month × chart with ghost fabric -->
       <div class="swiss-cell">
         <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
         <div class="swiss-activity-head" lang="en">
@@ -304,22 +266,6 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
         </div>
       </div>
 
-      <!-- Bottom-Right: Mathematical 137.5° golden-angle phyllotaxis rosette over faint woven × grid -->
-      <div class="swiss-cell swiss-cell--bloom">
-        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
-        <div class="swiss-svg swiss-svg--bloom" aria-hidden="true">
-          <svg viewBox={`0 0 ${rosSize} ${rosSize}`} preserveAspectRatio="xMidYMid meet">
-            <path class="weave-mark weave-mark--ghost" d={rosGhost} />
-            {rosSeeds.map(s => (
-              <circle class={`rosette-seed rosette-seed--${s.tone}`} cx={s.cx} cy={s.cy} r={s.r} opacity={s.opacity} />
-            ))}
-          </svg>
-        </div>
-        <div class="swiss-foot">
-          <h3><span data-lang="zh">向日葵</span><span data-lang="en">Sunflower</span></h3>
-          <p lang="en">137.5°</p>
-        </div>
-      </div>
     </div>
   </div>
 </section>

@@ -303,11 +303,6 @@ nav a:hover,.icon:hover,.minor:hover{color:var(--fg)}
 .weave-mark--pink{stroke:var(--weave-pink)}
 .weave-mark--cream{stroke:var(--weave-cream)}
 
-.rosette-seed{stroke:none}
-.rosette-seed--pink{fill:var(--weave-pink)}
-.rosette-seed--bright{fill:var(--weave-bright)}
-.rosette-seed--gold{fill:var(--weave-gold)}
-.rosette-seed--cream{fill:var(--weave-cream)}
 
 /* Monumental Cross-Stitch Footer Wordmark */
 .foot{border-top:1px dashed var(--rail);margin-top:0}
@@ -885,29 +880,24 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 .stack-icon svg{width:16px;height:16px;color:var(--accent)}
 .stack-cell:nth-child(even) .stack-icon svg{color:var(--accent-pink)}
 
-/* 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas */
+/* 2. Shell-less 2×2 Swiss Grid on Open Canvas */
 .swiss-bento{
   padding-block:var(--space-12) var(--space-12);
 }
 .bento-header{
   display:flex;
-  align-items:flex-end;
+  align-items:center;
   justify-content:space-between;
-  gap:var(--space-6);
-  margin-bottom:var(--space-8);
-  flex-wrap:wrap;
+  gap:var(--space-4);
+  margin-bottom:12px;
+  flex-wrap:nowrap;
 }
-.split-heading{
-  font-size:clamp(30px, 3.8vw, 48px);
-  line-height:1.18;
-  color:var(--fg);
+.bento-header .bento-label{
+  margin:0;
+  min-width:0;
+  white-space:nowrap;
 }
-.split-heading .tone-2{
-  display:block;
-  color:var(--tone-2);
-  margin-top:4px;
-}
-
+.bento-header a{flex:none;white-space:nowrap}
 .swiss-grid{
   position:relative;
   border-top:1px dashed var(--rail);
@@ -925,10 +915,10 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 
 .swiss-row{display:grid}
 .swiss-row--top{
-  grid-template-columns:minmax(0, 1.38fr) minmax(0, 1fr);
+  grid-template-columns:repeat(2, minmax(0, 1fr));
   border-bottom:1px dashed var(--rail);
 }
-.swiss-row--bottom{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.swiss-row--bottom{grid-template-columns:repeat(2, minmax(0, 1fr))}
 
 .swiss-cell{
   position:relative;
@@ -1051,8 +1041,8 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   align-items:center;
   justify-content:flex-start;
   flex-wrap:wrap;
-  gap:8px 18px;
-  font:400 11.5px/1.5 var(--font-mono);
+  gap:8px 12px;
+  font:400 12px/1.5 var(--font-body);
   color:var(--fg-2);
 }
 .pr-links a{white-space:nowrap}
@@ -1133,7 +1123,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   transform:translateY(-.5px);
 }
 
-/* Bottom-Center & Bottom-Right */
+/* Bottom-Right: GitHub activity */
 .swiss-activity-head{
   display:flex;
   align-items:baseline;
@@ -1157,10 +1147,6 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   fill:none;
 }
 .swiss-svg--chart{margin-block:auto}
-.swiss-svg--bloom{
-  max-width:228px;
-  margin:auto;
-}
 
 /* 3. Signature Full-Bleed "Scattered -> Woven" × Breathing-Space Interlude */
 .tapestry-interlude{
@@ -1224,12 +1210,12 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 .closing-cta-inner{
   position:relative;
   z-index:1;
-  max-width:600px;
+  max-width:800px;
   margin:-148px auto 0;
   padding-inline:var(--space-4);
 }
 .closing-cta-inner h2{
-  font-size:clamp(28px, 3.6vw, 44px);
+  font-size:clamp(26px, 3.3vw, 44px);
   line-height:1.26;
   color:var(--fg);
   margin-bottom:var(--space-5);
@@ -1267,4 +1253,8 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   .pr-links{gap:6px 14px}
   .closing-cta-inner{margin-top:var(--space-4)}
   .editorial-quote{font-size:24px}
+}
+
+@media(min-width:761px){
+  .closing-cta-inner h2{white-space:nowrap}
 }
