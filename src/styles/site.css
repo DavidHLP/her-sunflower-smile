@@ -2192,3 +2192,95 @@ html[data-night] .page-archive .tapestry-interlude{
     grid-template-columns:1fr;
   }
 }
+
+/* Illustrated editorial headers: Projects & Articles */
+.inner .subpage-hero.subpage-hero--illustrated{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
+  align-items:center;
+  gap:clamp(28px,4vw,48px);
+  padding-block:var(--space-2) var(--space-8);
+}
+.subpage-hero-copy{min-width:0}
+.inner .subpage-hero--illustrated h1{
+  font-size:clamp(2.15rem,3.25vw,2.95rem);
+  line-height:1.16;
+  margin:0;
+}
+.inner .subpage-hero--illustrated h1 .tone-2{
+  margin-top:8px;
+  text-wrap:balance;
+}
+.subpage-hero--illustrated .subpage-lead{
+  max-width:none;
+  font-size:15px;
+  text-wrap:pretty;
+}
+.subpage-hero--illustrated .subpage-actions{gap:12px 20px}
+.subpage-hero-media{min-width:0;position:relative}
+.subpage-hero-media .wallpaper{margin:0}
+.subpage-hero-media .field-window{
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  outline:1px solid var(--border-soft);
+  outline-offset:4px;
+}
+.subpage-hero-media .field-window::before{content:none}
+.subpage-hero-media :is(img,canvas){
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  object-position:55% 20%;
+}
+.subpage-hero-media figcaption{
+  margin-block-start:14px;
+  text-align:end;
+  color:var(--muted);
+  font-size:var(--text-xs);
+}
+@media(max-width:900px){
+  .inner .subpage-hero.subpage-hero--illustrated{
+    grid-template-columns:minmax(0,1fr);
+    gap:28px;
+    padding-block:0 var(--space-6);
+  }
+  .inner .subpage-hero--illustrated h1{
+    font-size:clamp(2rem,7.6vw,3.2rem);
+  }
+  .subpage-hero-media :is(img,canvas){aspect-ratio:16/10}
+}
+
+/* Standard article: keep the illustration prominent without disturbing the prose */
+.cover .field-strip{
+  max-width:760px;
+}
+.cover .field-strip :is(img,canvas){
+  height:auto;
+  aspect-ratio:16/9;
+  object-position:50% 15%;
+}
+
+/* Keep each two-tone heading to its intended two lines beside or above the illustration. */
+.inner .subpage-hero--illustrated h1 .tone-2{
+  font-size:.72em;
+  line-height:1.3;
+}
+@media(max-width:900px){
+  .inner .subpage-hero--illustrated h1{font-size:clamp(1.9rem,8.4vw,3.2rem)}
+  .inner .subpage-hero--illustrated h1 .tone-2{font-size:.78em}
+}
+@media(max-width:360px){
+  .inner .subpage-hero--illustrated h1 .tone-2{font-size:.68em}
+}
+@media(min-width:901px){
+  .inner.page-archive .subpage-hero.subpage-hero--illustrated{
+    grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+    gap:32px;
+  }
+  .inner.page-archive .subpage-hero--illustrated h1 .tone-2{
+    font-size:.66em;
+  }
+}

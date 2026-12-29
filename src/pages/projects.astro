@@ -2,6 +2,7 @@
 import { posts, site } from "../generated/content"
 import { githubSnapshot } from "../data/github"
 import BaseLayout from "../layouts/BaseLayout.astro"
+import Cover from "../components/Cover.astro"
 import CrossStitchWave from "../components/CrossStitchWave.astro"
 import { withBase } from "../lib/url"
 
@@ -48,31 +49,36 @@ const upstreamDetails: Record<string, { scopeZh: string; scopeEn: string; fallba
 >
   <main class="frame rail-box inner page-projects" data-od-id="projects">
     <div class="column">
-      <header class="subpage-hero">
+      <header class="subpage-hero subpage-hero--illustrated">
+        <div class="subpage-hero-copy">
         <span class="eyebrow" aria-hidden="true">
-          <span class="eyebrow-dot">×</span>
-          <span data-lang="zh">个人作品与开源 · {githubSnapshot.publicRepos} 个公开仓库</span>
-          <span data-lang="en">PROJECTS &amp; OPEN SOURCE · {githubSnapshot.publicRepos} PUBLIC REPOS</span>
-        </span>
-        <h1 data-od-id="projects-title">
-          <span data-lang="zh">项目。<span class="tone-2">写给自己，也留给开源。</span></span>
-          <span data-lang="en">Projects.<span class="tone-2">Built for daily craft &amp; open source.</span></span>
-        </h1>
-        <p class="subpage-lead">
-          <span data-lang="zh">围绕 Hyprland 桌面主题、编程助手交付护栏，以及长期维护的上游开源补丁。</span>
-          <span data-lang="en">Hyprland desktop craft, guardrails for coding agents, and steady upstream open-source patches.</span>
-        </p>
-        <div class="subpage-actions">
-          <a class="cta-split cta-split--tilemoor" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">
-            <span class="cta-label">GitHub</span>
-            <span class="cta-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg>
+              <span class="eyebrow-dot">×</span>
+              <span data-lang="zh">个人作品与开源 · {githubSnapshot.publicRepos} 个公开仓库</span>
+              <span data-lang="en">PROJECTS &amp; OPEN SOURCE · {githubSnapshot.publicRepos} PUBLIC REPOS</span>
             </span>
-          </a>
-          <a class="editorial-link hero-rss-link" href={withBase("articles/")}>
-            <span data-lang="zh">阅读文章 →</span>
-            <span data-lang="en">Read writing →</span>
-          </a>
+            <h1 data-od-id="projects-title">
+              <span data-lang="zh">项目。<span class="tone-2">写给自己，也留给开源。</span></span>
+              <span data-lang="en">Projects.<span class="tone-2">Built for daily craft &amp; open source.</span></span>
+            </h1>
+            <p class="subpage-lead">
+              <span data-lang="zh">围绕 Hyprland 桌面主题、编程助手交付护栏，以及长期维护的上游开源补丁。</span>
+              <span data-lang="en">Hyprland desktop craft, guardrails for coding agents, and steady upstream open-source patches.</span>
+            </p>
+            <div class="subpage-actions">
+              <a class="cta-split cta-split--tilemoor" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">
+                <span class="cta-label">GitHub</span>
+                <span class="cta-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                </span>
+              </a>
+              <a class="editorial-link hero-rss-link" href={withBase("articles/")}>
+                <span data-lang="zh">阅读文章 →</span>
+                <span data-lang="en">Read writing →</span>
+              </a>
+            </div>
+        </div>
+        <div class="subpage-hero-media">
+          <Cover variant="about" />
         </div>
       </header>
 
