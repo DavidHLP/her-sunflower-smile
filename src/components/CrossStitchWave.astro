@@ -1,12 +1,12 @@
 ---
 interface Props {
-  variant?: "hero" | "band"
+  variant?: "hero" | "band" | "arch"
 }
 
 const { variant = "hero" } = Astro.props
 
 const cols = 74
-const rows = variant === "hero" ? 13 : 9
+const rows = variant === "arch" ? 15 : variant === "hero" ? 13 : 9
 const step = 14
 const padX = 10
 const padY = 10
@@ -22,47 +22,90 @@ interface Stitch {
 
 const stitches: Stitch[] = []
 
-for (let col = 0; col < cols; col++) {
-  const t = col / (cols - 1)
-  const wave1 = Math.sin(t * Math.PI * 2.4 - 0.5) * 2.6
-  const wave2 = Math.cos(t * Math.PI * 5.2 + 0.8) * 1.15
-  const crestRow = rows * 0.42 + wave1 + wave2
-  const lowerBound = rows - 1 - (Math.sin(t * Math.PI * 1.8 + 1.1) * 0.9 + 0.9)
+if (variant === "arch") {
+  for (let col = 0; col < cols; col++) {
+    const t = col / (cols - 1)
+    const centered = (t - 0.5) * 2 // -1..1
+    // Arch rises in center, curves down at sides, opening a quiet clearing for the closing CTA
+    const archOuter = 1.6 + Math.pow(Math.abs(centered), 1.9) * 3.2 + Math.sin(t * Math.PI * 5) * 0.45
+    const archInner = 4.5 + (1 - Math.pow(Math.abs(centered), 1.7)) * 7.8
 
-  for (let row = 0; row < rows; row++) {
-    const distFromCrest = row - crestRow
-    if (distFromCrest < -1.1 || row > lowerBound) continue
-    const edgeFade = Math.min(1, col / 4, (cols - 1 - col) / 4)
-    if (edgeFade < 0.35 && (row + col) % 2 === 0) continue
+    for (let row = 0; row < rows; row++) {
+      const distFromOuter = row - archOuter
+      if (distFromOuter < -0.6) continue
+      // Carve open the center canopy below the arch curve
+      if (Math.abs(centered) < 0.68 && row > archOuter + 3.8 + Math.pow(Math.abs(centered) / 0.68, 2.2) * 8.5) continue
 
-    let tone: Stitch["tone"] = "deep"
-    let opacity = 0.85
+      let tone: Stitch["tone"] = "deep"
+      let opacity = 0.85
+      if (distFromOuter < 0.4) {
+        tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
+        opacity = 0.96
+      } else if (distFromOuter < 1.8) {
+        tone = col % 4 === 0 ? "gold" : "lime"
+        opacity = 0.9
+      } else if (distFromOuter < 3.4) {
+        tone = "sage"
+        opacity = 0.82
+      } else if (row < archInner) {
+        tone = "forest"
+        opacity = 0.68
+      } else {
+        tone = "deep"
+        opacity = 0.42
+      }
 
-    if (distFromCrest < 0.15) {
-      tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
-      opacity = 0.96
-    } else if (distFromCrest < 1.35) {
-      tone = col % 4 === 0 ? "gold" : "lime"
-      opacity = 0.9
-    } else if (distFromCrest < 3.0) {
-      tone = "sage"
-      opacity = 0.86
-    } else if (distFromCrest < 5.0) {
-      tone = "forest"
-      opacity = 0.78
-    } else {
-      tone = "deep"
-      opacity = 0.62
+      stitches.push({
+        x: padX + col * step,
+        y: padY + row * step,
+        tone,
+        opacity: Number(opacity.toFixed(2))
+      })
     }
+  }
+} else {
+  for (let col = 0; col < cols; col++) {
+    const t = col / (cols - 1)
+    const wave1 = Math.sin(t * Math.PI * 2.4 - 0.5) * 2.6
+    const wave2 = Math.cos(t * Math.PI * 5.2 + 0.8) * 1.15
+    const crestRow = rows * 0.42 + wave1 + wave2
+    const lowerBound = rows - 1 - (Math.sin(t * Math.PI * 1.8 + 1.1) * 0.9 + 0.9)
 
-    if (tone === "deep" && (col * 7 + row * 13) % 5 === 0) continue
+    for (let row = 0; row < rows; row++) {
+      const distFromCrest = row - crestRow
+      if (distFromCrest < -1.1 || row > lowerBound) continue
+      const edgeFade = Math.min(1, col / 4, (cols - 1 - col) / 4)
+      if (edgeFade < 0.35 && (row + col) % 2 === 0) continue
 
-    stitches.push({
-      x: padX + col * step,
-      y: padY + row * step,
-      tone,
-      opacity: Number((opacity * (0.65 + 0.35 * edgeFade)).toFixed(2))
-    })
+      let tone: Stitch["tone"] = "deep"
+      let opacity = 0.85
+
+      if (distFromCrest < 0.15) {
+        tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
+        opacity = 0.96
+      } else if (distFromCrest < 1.35) {
+        tone = col % 4 === 0 ? "gold" : "lime"
+        opacity = 0.9
+      } else if (distFromCrest < 3.0) {
+        tone = "sage"
+        opacity = 0.86
+      } else if (distFromCrest < 5.0) {
+        tone = "forest"
+        opacity = 0.78
+      } else {
+        tone = "deep"
+        opacity = 0.62
+      }
+
+      if (tone === "deep" && (col * 7 + row * 13) % 5 === 0) continue
+
+      stitches.push({
+        x: padX + col * step,
+        y: padY + row * step,
+        tone,
+        opacity: Number((opacity * (0.65 + 0.35 * edgeFade)).toFixed(2))
+      })
+    }
   }
 }
 

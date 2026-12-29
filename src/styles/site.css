@@ -862,3 +862,482 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
  .logo{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* ===== Tilemoor Middle Sections (Tech Strip, GitHub Bento, Pull-Quote, Arched Closing CTA) ===== */
+
+/* 1. Dashed 2x4 Tech & Open-Source Stack Strip (Screenshot 1) */
+.stack-band{
+  margin-block:var(--space-8) var(--space-12);
+}
+.stack-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--space-4);
+  margin-bottom:var(--space-4);
+  flex-wrap:wrap;
+}
+.stack-lead{
+  font-size:var(--text-sm);
+  color:var(--fg-2);
+}
+.stack-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  border-top:1px dashed var(--rail);
+  border-left:1px dashed var(--rail);
+  position:relative;
+}
+.stack-grid::before,.stack-grid::after{
+  content:"×";
+  position:absolute;
+  font:500 12px/1 var(--font-mono);
+  color:var(--reg-mark);
+  pointer-events:none;
+}
+.stack-grid::before{left:-5px;top:-7px}
+.stack-grid::after{right:-5px;bottom:-7px}
+.stack-cell{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:68px;
+  padding:var(--space-3) var(--space-4);
+  border-right:1px dashed var(--rail);
+  border-bottom:1px dashed var(--rail);
+  color:var(--fg-2);
+  font-size:var(--text-sm);
+  font-weight:500;
+  transition:background-color var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard);
+}
+.stack-cell:hover{
+  background:var(--accent-soft);
+  color:var(--fg);
+}
+.stack-icon svg{width:17px;height:17px;color:var(--accent)}
+
+/* 2. GitHub Open-Source Bento Showcase (Screenshot 2) */
+.gh-bento{
+  padding-block:var(--space-12);
+  border-top:1px dashed var(--rail);
+}
+.bento-header{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:var(--space-6);
+  margin-bottom:var(--space-8);
+  flex-wrap:wrap;
+}
+.split-heading{
+  font-size:clamp(26px, 3.3vw, 40px);
+  line-height:1.22;
+  color:var(--fg);
+}
+.split-heading .tone-2{
+  display:block;
+  color:var(--tone-2);
+  margin-top:2px;
+}
+
+.bento-row{
+  display:grid;
+  gap:var(--space-5);
+}
+.bento-row--top{
+  grid-template-columns:minmax(0, 1.38fr) minmax(0, 1fr);
+  margin-bottom:var(--space-5);
+}
+.bento-row--bottom{
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+}
+
+.bento-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--card-border);
+  overflow:hidden;
+}
+.bento-card--surface{
+  background:var(--card-bg);
+  color:var(--card-ink);
+  padding:var(--space-5);
+  gap:var(--space-5);
+}
+.bento-card--stitch{
+  background:var(--bg-deep);
+  border-color:var(--border);
+  padding:var(--space-5);
+  gap:var(--space-5);
+  isolation:isolate;
+}
+.bento-stitch-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:78%;
+  z-index:0;
+  pointer-events:none;
+  opacity:.9;
+}
+.bento-float-panel{
+  position:relative;
+  z-index:1;
+  background:var(--card-bg);
+  color:var(--card-ink);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+  box-shadow:0 14px 36px rgba(10, 8, 6, 0.24);
+  overflow:hidden;
+}
+.bento-panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--space-3);
+  padding:10px 14px;
+  border-bottom:1px dashed var(--card-border);
+  font:500 12px/1.4 var(--font-mono);
+  color:var(--card-muted);
+}
+.bento-panel-title{color:var(--card-ink);font-weight:600}
+.repo-list{list-style:none;margin:0;padding:0}
+.repo-list li+li{margin:0;border-top:1px dashed var(--card-border)}
+.repo-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:var(--space-3);
+  padding:11px 14px;
+  color:var(--card-ink);
+  text-decoration:none!important;
+  transition:background-color var(--motion-fast) var(--ease-standard);
+}
+.repo-row:hover{background:var(--card-bg-hover)}
+.repo-main{min-width:0}
+.repo-main strong{
+  display:block;
+  font:600 13.5px/1.4 var(--font-mono);
+  color:var(--card-ink);
+}
+.repo-row:hover .repo-main strong{color:var(--card-accent)}
+.repo-main p{
+  margin:3px 0 0;
+  font-size:12.5px;
+  line-height:1.55;
+  color:var(--card-ink-2);
+}
+.repo-meta{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:4px;
+  flex:none;
+  font:500 11.5px/1.3 var(--font-mono);
+  color:var(--card-muted);
+}
+.repo-lang{
+  padding:2px 7px;
+  border-radius:3px;
+  background:color-mix(in srgb,var(--card-ink) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--card-ink) 12%,transparent);
+}
+.repo-star{color:var(--card-accent)}
+
+.bento-card-foot{
+  position:relative;
+  z-index:1;
+}
+.bento-card-foot h3{
+  font-family:var(--font-body);
+  font-size:15.5px;
+  font-weight:600;
+  line-height:1.4;
+  color:var(--card-ink);
+  letter-spacing:0;
+}
+.bento-card-foot p{
+  margin-top:4px;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--card-muted);
+}
+.bento-card-foot--on-dark h3{color:var(--fg)}
+.bento-card-foot--on-dark p{color:var(--fg-2);opacity:.85}
+
+/* Right Tall Card: Connected Open-Source Trail (Automations style) */
+.trail-stack{
+  position:relative;
+  display:grid;
+  gap:12px;
+}
+.trail-stack::before{
+  content:"";
+  position:absolute;
+  left:18px;
+  top:20px;
+  bottom:20px;
+  width:1px;
+  border-left:1px dashed var(--card-border);
+  pointer-events:none;
+}
+.trail-step{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:12px;
+  border-radius:var(--radius-xs);
+  border:1px solid var(--card-border);
+  background:color-mix(in srgb,var(--card-bg) 82%,var(--bg));
+  text-decoration:none!important;
+  transition:border-color var(--motion-fast) var(--ease-standard),transform var(--motion-fast) var(--ease-standard);
+}
+.trail-step:hover{
+  border-color:var(--accent-bright);
+  transform:translateY(-1px);
+}
+.trail-index{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:4px;
+  background:var(--accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  color:var(--card-accent);
+  font:600 11px/1 var(--font-mono);
+  flex:none;
+  margin-top:1px;
+}
+.trail-body{min-width:0}
+.trail-badge{
+  display:inline-block;
+  font:500 11px/1.3 var(--font-mono);
+  color:var(--card-accent);
+  margin-bottom:2px;
+}
+.trail-body strong{
+  display:block;
+  font:600 13.5px/1.35 var(--font-mono);
+  color:var(--card-ink);
+  overflow-wrap:anywhere;
+}
+.trail-body p{
+  margin:3px 0 0;
+  font-size:12.5px;
+  line-height:1.55;
+  color:var(--card-ink-2);
+}
+
+/* Bottom Card 1: Project Tracks Timeline */
+.timeline-stage{
+  position:relative;
+  padding:10px 0 6px;
+  min-height:152px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.timeline-cols{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  font:500 11px/1 var(--font-mono);
+  color:var(--card-muted);
+  padding-bottom:8px;
+  border-bottom:1px dashed var(--card-border);
+}
+.timeline-bars{
+  display:grid;
+  gap:12px;
+  padding-top:14px;
+  background-image:linear-gradient(to right, color-mix(in srgb,var(--card-border) 65%,transparent) 1px, transparent 1px);
+  background-size:25% 100%;
+}
+.timeline-row{display:flex;align-items:center}
+.timeline-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:var(--radius-pill);
+  font:500 11.5px/1.2 var(--font-body);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.timeline-pill--gold{
+  background:var(--accent-bright);
+  color:var(--accent-on);
+  font-weight:600;
+}
+.timeline-pill--sage{
+  background:var(--stitch-sage);
+  color:#fbf6ee;
+}
+.timeline-pill--ink{
+  background:var(--card-ink);
+  color:var(--card-bg);
+}
+
+/* Bottom Card 2: Real GitHub Contributions ×-Chart */
+.activity-head{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.activity-stat{
+  font:500 32px/1 var(--font-display);
+  letter-spacing:-0.02em;
+  color:var(--card-ink);
+}
+.activity-sub{
+  font-size:12px;
+  color:var(--card-muted);
+}
+.activity-chart{
+  padding-top:6px;
+}
+.activity-chart svg{
+  width:100%;
+  height:auto;
+  display:block;
+  fill:none;
+}
+
+/* Bottom Card 3: Language & Tool Pixel Matrix */
+.matrix-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  padding:10px;
+  border-radius:var(--radius-xs);
+  background:color-mix(in srgb,var(--card-ink) 5%,transparent);
+  border:1px dashed var(--card-border);
+}
+.matrix-tile{
+  display:grid;
+  place-items:center;
+  aspect-ratio:1/1;
+  border-radius:4px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  font:600 11.5px/1 var(--font-mono);
+  color:var(--card-ink-2);
+  letter-spacing:.03em;
+}
+.matrix-tile--accent{
+  background:var(--accent-bright);
+  border-color:var(--accent-bright);
+  color:var(--accent-on);
+  font-size:17px;
+  font-weight:700;
+}
+
+/* 3. Editorial Pull-Quote Band (Screenshot 3) */
+.quote-band{
+  padding-block:var(--space-12);
+  border-top:1px dashed var(--rail);
+  border-bottom:1px dashed var(--rail);
+  margin-bottom:var(--space-12);
+}
+.editorial-quote{
+  font-family:var(--font-display),DuskSerif,"Songti SC","Noto Serif CJK SC",serif;
+  font-size:clamp(24px, 3vw, 38px);
+  line-height:1.38;
+  color:var(--fg);
+  max-width:34ch;
+  margin-block:var(--space-3) var(--space-8);
+}
+.editorial-quote .tone-2{color:var(--tone-2)}
+.quote-foot{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:var(--space-6);
+  align-items:center;
+  padding-top:var(--space-6);
+  border-top:1px dashed var(--rail);
+}
+.quote-author{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.quote-sigil{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:var(--accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  color:var(--accent);
+  font:600 18px/1 var(--font-mono);
+  flex:none;
+}
+.quote-author strong{display:block;font-size:15px;color:var(--fg)}
+.quote-author a{font-size:13px;color:var(--accent);text-underline-offset:4px}
+.quote-motif{justify-self:end;max-width:100%}
+.quote-motif svg{display:block;width:248px;max-width:100%;height:auto;fill:none}
+.quote-motif-caption{
+  display:flex;
+  justify-content:space-between;
+  gap:var(--space-4);
+  margin-top:6px;
+  font:400 11.5px/1.4 var(--font-mono);
+  color:var(--muted);
+}
+
+/* 4. Arched Cross-Stitch Closing CTA Canopy (Screenshot 4) */
+.closing-cta{
+  position:relative;
+  margin-top:var(--space-12);
+  padding-block:var(--space-6) var(--space-8);
+  border-top:1px dashed var(--rail);
+  text-align:center;
+}
+.closing-cta .stitch-wave--arch{
+  margin:0;
+  padding:0;
+  border:0;
+}
+.closing-cta-inner{
+  position:relative;
+  z-index:1;
+  max-width:580px;
+  margin:-78px auto 0;
+  padding-inline:var(--space-4);
+}
+.closing-cta-inner h2{
+  font-size:clamp(24px, 3vw, 36px);
+  line-height:1.3;
+  color:var(--fg);
+  margin-bottom:var(--space-5);
+}
+.closing-cta-actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:var(--space-3);
+}
+
+@media(max-width:960px){
+  .stack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento-row--top{grid-template-columns:1fr}
+  .bento-row--bottom{grid-template-columns:1fr}
+  .quote-foot{grid-template-columns:1fr}
+  .quote-motif{justify-self:start}
+  .closing-cta-inner{margin-top:-24px}
+}
+@media(max-width:600px){
+  .closing-cta-inner{margin-top:var(--space-4)}
+  .repo-row{flex-direction:column;gap:6px}
+  .repo-meta{flex-direction:row;align-items:center}
+  .editorial-quote{font-size:22px}
+}

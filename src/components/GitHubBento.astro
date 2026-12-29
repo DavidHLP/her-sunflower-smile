@@ -1,0 +1,348 @@
+---
+import { githubSnapshot } from "../data/github"
+import { withBase } from "../lib/url"
+
+// Build cross-stitch backdrop marks for the Featured Repos wide card (Screenshot 2 top-left)
+const bgCols = 28
+const bgRows = 14
+const bgStep = 18
+const bgMarks: Array<{ x: number; y: number; tone: string; opacity: number }> = []
+for (let c = 0; c < bgCols; c++) {
+  for (let r = 0; r < bgRows; r++) {
+    const wave = Math.sin((c / bgCols) * Math.PI * 2.2) * 1.4 + 2.2
+    const dist = r - wave
+    if (dist < -0.5) continue
+    let tone = "deep"
+    let opacity = 0.34
+    if (dist < 0.9) {
+      tone = (c + r) % 3 === 0 ? "gold-bright" : "gold"
+      opacity = 0.92
+    } else if (dist < 2.5) {
+      tone = "lime"
+      opacity = 0.78
+    } else if (dist < 4.5) {
+      tone = "sage"
+      opacity = 0.56
+    } else {
+      tone = "forest"
+      opacity = 0.38
+    }
+    bgMarks.push({ x: 10 + c * bgStep, y: 10 + r * bgStep, tone, opacity })
+  }
+}
+
+// Build real monthly GitHub contribution cross-stitch chart (Screenshot 2 bottom-center Reports card)
+const maxMonthly = Math.max(...githubSnapshot.monthlyContributions.map(m => m.count))
+const chartRows = 8
+const chartCols = githubSnapshot.monthlyContributions.length
+const chartStepX = 20
+const chartStepY = 16
+const chartW = (chartCols - 1) * chartStepX + 24
+const chartH = (chartRows - 1) * chartStepY + 24
+const chartMarks: Array<{ x: number; y: number; tone: string }> = []
+githubSnapshot.monthlyContributions.forEach((item, colIdx) => {
+  const filled = Math.max(1, Math.round((item.count / maxMonthly) * chartRows))
+  for (let rowFromBottom = 0; rowFromBottom < filled; rowFromBottom++) {
+    const row = chartRows - 1 - rowFromBottom
+    const ratio = (rowFromBottom + 1) / chartRows
+    const tone = ratio >= 0.75 ? "gold-bright" : ratio >= 0.5 ? "gold" : ratio >= 0.25 ? "lime" : "sage"
+    chartMarks.push({
+      x: 12 + colIdx * chartStepX,
+      y: 12 + row * chartStepY,
+      tone
+    })
+  }
+})
+
+// Build 3x16 mini cross-stitch ratio bar for the editorial pull-quote (Screenshot 3)
+const quoteCols = 16
+const quoteRows = 3
+const quoteActiveCols = 6
+const quoteMarks: Array<{ x: number; y: number; active: boolean }> = []
+for (let c = 0; c < quoteCols; c++) {
+  for (let r = 0; r < quoteRows; r++) {
+    quoteMarks.push({ x: 8 + c * 15, y: 8 + r * 15, active: c < quoteActiveCols })
+  }
+}
+---
+<!-- 1. Bordered 2x4 Tech & Open-Source Stack Strip (Screenshot 1) -->
+<section class="stack-band" aria-labelledby="stack-heading">
+  <div class="stack-head">
+    <p id="stack-heading" class="stack-lead">
+      <span data-lang="zh">常用技术与开源生态 · {githubSnapshot.publicRepos} 个公开仓库</span>
+      <span data-lang="en">Daily stack &amp; open-source tooling · {githubSnapshot.publicRepos} public repos</span>
+    </p>
+    <a class="cta-split cta-split--cream cta-split--sm" href={withBase("projects/")}>
+      <span class="cta-label">
+        <span data-lang="zh">查看项目</span>
+        <span data-lang="en">ALL PROJECTS</span>
+      </span>
+      <span class="cta-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
+      </span>
+    </a>
+  </div>
+  <div class="stack-grid" role="list">
+    {githubSnapshot.stack.map(item => (
+      <div class="stack-cell" role="listitem">
+        <span class="stack-icon" aria-hidden="true">
+          {item.icon === "astro" && <svg viewBox="0 0 24 24"><path d="M12 3 5 20l7-3 7 3-7-17Z" /></svg>}
+          {item.icon === "ts" && <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10h6M11 10v7M16.5 11.5c-.8-.6-2-.5-2 .5 0 1.4 2.5 1.1 2.5 2.7 0 1.1-1.3 1.5-2.5.8" /></svg>}
+          {item.icon === "python" && <svg viewBox="0 0 24 24"><path d="M12 4c-3 0-3 1.5-3 3v2h6v1H7c-2 0-3 1.5-3 4s1 4 3 4h2v-2.5c0-1.5 1-2.5 2.5-2.5h3c1.5 0 2.5-1 2.5-2.5V7c0-1.5-1-3-3-3h-2Z" /><circle cx="10.5" cy="6.5" r=".7" fill="currentColor" stroke="none" /></svg>}
+          {item.icon === "java" && <svg viewBox="0 0 24 24"><path d="M6 12h10v3a5 5 0 0 1-10 0v-3Z" /><path d="M16 13h2a2 2 0 0 1 0 4h-2M9 8c0-1.5 1.5-1.5 1.5-3M13 8c0-1.5 1.5-1.5 1.5-3M5 20h12" /></svg>}
+          {item.icon === "rust" && <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></svg>}
+          {item.icon === "vue" && <svg viewBox="0 0 24 24"><path d="M3 5h4l5 9 5-9h4L12 20 3 5Z" /><path d="M7.5 5 12 13l4.5-8" /></svg>}
+          {item.icon === "linux" && <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="m7 10 3 2-3 2M12 14h4M8 21h8" /></svg>}
+          {item.icon === "github" && <svg viewBox="0 0 24 24"><path d="M9 19c-4.5 1.4-4.5-2.5-6-3m12 6v-3.8c0-1.1-.4-1.8-1-2.2 3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.3-.4-4.2 1.5a14.4 14.4 0 0 0-7.6 0C4.5.6 3.2 1 3.2 1c-.8 2-.3 3.5-.1 3.9-.9 1-1.5 2.3-1.5 3.9 0 5.6 3.5 6.8 6.8 7.2-.6.5-1 1.3-1 2.5V22" /></svg>}
+        </span>
+        <span class="stack-name" lang="en">{item.name}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 2. GitHub Open-Source Bento Showcase (Screenshot 2) -->
+<section class="gh-bento" aria-labelledby="github-bento-title">
+  <div class="bento-header">
+    <div>
+      <span class="eyebrow" aria-hidden="true">
+        <span class="eyebrow-dot">×</span>
+        <span lang="en">GITHUB · @{githubSnapshot.username}</span>
+      </span>
+      <h2 id="github-bento-title" class="split-heading">
+        <span data-lang="zh">
+          在公开代码里打磨工具。<span class="tone-2">从助手规则到全栈项目。</span>
+        </span>
+        <span data-lang="en">
+          Code in the open.<span class="tone-2">Shipped on GitHub.</span>
+        </span>
+      </h2>
+    </div>
+    <a class="cta-split cta-split--gold cta-split--sm" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">
+      <span class="cta-label">
+        <span data-lang="zh">访问 GITHUB</span>
+        <span data-lang="en">VIEW GITHUB</span>
+      </span>
+      <span class="cta-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></svg>
+      </span>
+    </a>
+  </div>
+
+  <!-- Top Asymmetric Row (60% / 40%) -->
+  <div class="bento-row bento-row--top">
+    <!-- Left Wide Card: Featured Repositories over × Cross-Stitch Backdrop -->
+    <div class="bento-card bento-card--stitch">
+      <svg class="bento-stitch-bg" viewBox="0 0 510 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {bgMarks.map(m => (
+          <path
+            class={`stitch-mark stitch-mark--${m.tone}`}
+            d={`M${m.x - 3.6} ${m.y - 3.6}L${m.x + 3.6} ${m.y + 3.6}M${m.x + 3.6} ${m.y - 3.6}L${m.x - 3.6} ${m.y + 3.6}`}
+            opacity={m.opacity}
+          />
+        ))}
+      </svg>
+      <div class="bento-float-panel">
+        <div class="bento-panel-head">
+          <span class="bento-panel-title" lang="en">DavidHLP / repositories</span>
+          <span class="bento-panel-meta" lang="en">{githubSnapshot.publicRepos} public</span>
+        </div>
+        <ul class="repo-list">
+          {githubSnapshot.featuredRepos.map(repo => (
+            <li>
+              <a class="repo-row" href={repo.url} target="_blank" rel="noopener noreferrer">
+                <div class="repo-main">
+                  <strong lang="en">{repo.name}</strong>
+                  <p>
+                    <span data-lang="zh">{repo.descZh}</span>
+                    <span data-lang="en">{repo.descEn}</span>
+                  </p>
+                </div>
+                <div class="repo-meta" lang="en">
+                  <span class="repo-lang">{repo.language}</span>
+                  {repo.stars > 0 && <span class="repo-star">★ {repo.stars}</span>}
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="bento-card-foot bento-card-foot--on-dark">
+        <h3>
+          <span data-lang="zh">精选公开仓库</span>
+          <span data-lang="en">Featured repositories</span>
+        </h3>
+        <p>
+          <span data-lang="zh">覆盖 AI 编程助手规则、全栈平台与本站源码，全部开源可查。</span>
+          <span data-lang="en">Agent guardrails, full-stack platforms, and this site — all open on GitHub.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Tall Card: Connected Open-Source Trail (Automations style) -->
+    <div class="bento-card bento-card--surface">
+      <div class="trail-stack">
+        {githubSnapshot.trail.map((step, i) => (
+          <a class="trail-step" href={step.url} target="_blank" rel="noopener noreferrer">
+            <span class="trail-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div class="trail-body">
+              <div class="trail-meta">
+                <span class="trail-badge">
+                  <span data-lang="zh">{step.badgeZh}</span>
+                  <span data-lang="en">{step.badgeEn}</span>
+                </span>
+              </div>
+              <strong lang="en">{step.title}</strong>
+              <p>
+                <span data-lang="zh">{step.detailZh}</span>
+                <span data-lang="en">{step.detailEn}</span>
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="bento-card-foot">
+        <h3>
+          <span data-lang="zh">近期开源足迹</span>
+          <span data-lang="en">Open-source trail</span>
+        </h3>
+        <p>
+          <span data-lang="zh">除自建仓库外，也向上游开源社区提交了 {githubSnapshot.totalPRs} 次 PR 贡献。</span>
+          <span data-lang="en">Upstream fixes and desktop ports alongside {githubSnapshot.totalPRs} PRs in the last year.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom 3-Column Row (Timeline / Cross-Stitch Activity Chart / Tech Matrix) -->
+  <div class="bento-row bento-row--bottom">
+    <!-- Card 1: Focus Tracks Timeline -->
+    <div class="bento-card bento-card--surface">
+      <div class="timeline-stage" aria-hidden="true">
+        <div class="timeline-cols" lang="en">
+          <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
+        </div>
+        <div class="timeline-bars">
+          {githubSnapshot.tracks.map(t => (
+            <div class="timeline-row">
+              <span
+                class={`timeline-pill timeline-pill--${t.tone}`}
+                style={`margin-inline-start:${t.startPct}%;width:${t.widthPct}%`}
+              >
+                <span data-lang="zh">{t.labelZh}</span>
+                <span data-lang="en">{t.labelEn}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="bento-card-foot">
+        <h3>
+          <span data-lang="zh">年度项目主线</span>
+          <span data-lang="en">Project tracks</span>
+        </h3>
+        <p>
+          <span data-lang="zh">三条并行主线：编程助手规则、后端全栈工程与写作实验。</span>
+          <span data-lang="en">Three active tracks across agent guardrails, full-stack systems, and writing.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Card 2: Real GitHub Contributions Cross-Stitch Chart -->
+    <div class="bento-card bento-card--surface">
+      <div class="activity-head">
+        <strong class="activity-stat" lang="en">{githubSnapshot.totalContributions.toLocaleString("en-US")}</strong>
+        <span class="activity-sub">
+          <span data-lang="zh">近一年提交与协作（{githubSnapshot.totalCommits.toLocaleString("en-US")} 次提交）</span>
+          <span data-lang="en">contributions this year ({githubSnapshot.totalCommits.toLocaleString("en-US")} commits)</span>
+        </span>
+      </div>
+      <div class="activity-chart" aria-hidden="true">
+        <svg viewBox={`0 0 ${chartW} ${chartH}`} width={chartW} height={chartH} preserveAspectRatio="xMidYMax meet">
+          {chartMarks.map(m => (
+            <path
+              class={`stitch-mark stitch-mark--${m.tone}`}
+              d={`M${m.x - 3.2} ${m.y - 3.2}L${m.x + 3.2} ${m.y + 3.2}M${m.x + 3.2} ${m.y - 3.2}L${m.x - 3.2} ${m.y + 3.2}`}
+            />
+          ))}
+        </svg>
+      </div>
+      <div class="bento-card-foot">
+        <h3>
+          <span data-lang="zh">GitHub 活跃节奏</span>
+          <span data-lang="en">GitHub activity</span>
+        </h3>
+        <p>
+          <span data-lang="zh">2026 年 1–12 月真实贡献密度，峰值 9 月达 1,012 次。</span>
+          <span data-lang="en">Real monthly cadence across 2026, peaking at 1,012 contributions in Sep.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Card 3: Language & Ecosystem Matrix -->
+    <div class="bento-card bento-card--surface">
+      <div class="matrix-grid" aria-hidden="true">
+        {githubSnapshot.matrixTiles.map(tile => (
+          <span class={tile.accent ? "matrix-tile matrix-tile--accent" : "matrix-tile"} title={tile.label} lang="en">
+            {tile.code}
+          </span>
+        ))}
+      </div>
+      <div class="bento-card-foot">
+        <h3>
+          <span data-lang="zh">语言与工具图谱</span>
+          <span data-lang="en">Languages &amp; tools</span>
+        </h3>
+        <p>
+          <span data-lang="zh">从 TypeScript、Python、Java 到 Rust 与 Linux 桌面工具链。</span>
+          <span data-lang="en">Spanning TypeScript, Python, Java, Rust, MCP, and Linux desktop tooling.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Editorial Pull-Quote Band (Screenshot 3) -->
+<section class="quote-band" aria-label="随笔摘句">
+  <span class="eyebrow" aria-hidden="true">
+    <span class="eyebrow-dot">×</span>
+    <span data-lang="zh">视觉随笔 · 黄金角</span>
+    <span data-lang="en">VISUAL ESSAY · GOLDEN ANGLE</span>
+  </span>
+  <blockquote class="editorial-quote">
+    <span data-lang="zh">
+      “「捧葵含笑」四个字里，<span class="tone-2">最耐看的还是那个没来得及松开的「含」字。”</span>
+    </span>
+    <span data-lang="en">
+      “In the four characters for Her Sunflower Smile, <span class="tone-2">the quietest beauty is the smile held back behind her fingertips.”</span>
+    </span>
+  </blockquote>
+  <div class="quote-foot">
+    <div class="quote-author">
+      <span class="quote-sigil" aria-hidden="true">×</span>
+      <div>
+        <strong>David</strong>
+        <a href={withBase("golden-angle/")}>
+          <span data-lang="zh">阅读《向日葵、美少女与晚霞》→</span>
+          <span data-lang="en">Read The girl with a sunflower at sunset →</span>
+        </a>
+      </div>
+    </div>
+    <div class="quote-motif" aria-hidden="true">
+      <svg viewBox="0 0 248 48" width="248" height="48">
+        {quoteMarks.map(m => (
+          <path
+            class={m.active ? "stitch-mark stitch-mark--gold" : "stitch-mark stitch-mark--deep"}
+            d={`M${m.x - 3.6} ${m.y - 3.6}L${m.x + 3.6} ${m.y + 3.6}M${m.x + 3.6} ${m.y - 3.6}L${m.x - 3.6} ${m.y + 3.6}`}
+            opacity={m.active ? 0.96 : 0.45}
+          />
+        ))}
+      </svg>
+      <div class="quote-motif-caption">
+        <span data-lang="zh">137.5° 黄金角排布</span>
+        <span data-lang="en">137.5° golden angle</span>
+        <span lang="en">17:42 · Velvet Dusk</span>
+      </div>
+    </div>
+  </div>
+</section>

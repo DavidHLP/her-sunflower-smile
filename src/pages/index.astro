@@ -3,6 +3,7 @@ import { posts, site } from "../generated/content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Cover from "../components/Cover.astro"
 import CrossStitchWave from "../components/CrossStitchWave.astro"
+import GitHubBento from "../components/GitHubBento.astro"
 import PostEntry from "../components/PostEntry.astro"
 import { withBase } from "../lib/url"
 
@@ -75,6 +76,8 @@ const searchPayload = {
     <Cover variant="home" />
     <CrossStitchWave variant="hero" />
 
+    <GitHubBento />
+
     <div class="column">
       <section class="latest-section" data-od-id="latest">
         <div class="list-head">
@@ -101,5 +104,41 @@ const searchPayload = {
         </div>
       </section>
     </div>
+
+    <!-- Arched Cross-Stitch Closing CTA Canopy (Screenshot 4) -->
+    <section class="closing-cta" aria-labelledby="closing-cta-title">
+      <CrossStitchWave variant="arch" />
+      <div class="closing-cta-inner">
+        <span class="eyebrow" aria-hidden="true">
+          <span class="eyebrow-dot">×</span>
+          <span data-lang="zh">保持联系</span>
+          <span data-lang="en">STAY IN THE LOOP</span>
+        </span>
+        <h2 id="closing-cta-title">
+          <span data-lang="zh">在 GitHub 关注最新提交，或用 RSS 订阅文章。</span>
+          <span data-lang="en">Follow along on GitHub, or subscribe via RSS.</span>
+        </h2>
+        <div class="closing-cta-actions">
+          <a class="cta-split cta-split--gold" href="https://github.com/DavidHLP" target="_blank" rel="noopener noreferrer">
+            <span class="cta-label">GITHUB</span>
+            <span class="cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></svg>
+            </span>
+          </a>
+          <a class="cta-split cta-split--cream" href={withBase("feed.xml")} type="application/atom+xml">
+            <span class="cta-label">
+              <span data-lang="zh">订阅 RSS</span>
+              <span data-lang="en">RSS FEED</span>
+            </span>
+            <span class="cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+                <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>
