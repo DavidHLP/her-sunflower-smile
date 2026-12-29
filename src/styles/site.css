@@ -1290,9 +1290,26 @@ html,body{overflow-x:clip}
 .stitch-wave svg.weave-mobile{display:none}
 
 .landing > .plate{
+  --hero-inset:clamp(12px,4.5vw,80px);
+  --hero-width:min(1600px,calc(100vw - 2 * var(--hero-inset)));
   position:relative;
   z-index:2;
+  width:var(--hero-width);
+  max-width:100vw;
   margin-bottom:0;
+  margin-left:calc((100% - var(--hero-width)) / 2);
+}
+@supports(width:100cqw){
+  .landing > .plate{
+    --hero-inset:clamp(12px,4.5cqw,80px);
+    --hero-width:min(1600px,calc(100cqw - 2 * var(--hero-inset)));
+    max-width:100cqw;
+  }
+}
+@media(min-width:781px){
+  .landing > .plate :is(img,canvas){
+    aspect-ratio:3.15;
+  }
 }
 .landing .stitch-wave--hero{
   margin-top:-164px;
