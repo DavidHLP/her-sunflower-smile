@@ -195,10 +195,10 @@ function draw(band: Band) {
   const night = document.documentElement.hasAttribute("data-night")
   ctx.setTransform(band.dpr, 0, 0, band.dpr, 0, 0)
   ctx.clearRect(0, 0, band.cssW, band.cssH)
-  ctx.lineCap = "butt"
+  ctx.lineCap = "square"
   ctx.lineJoin = "miter"
   const s = band.scale
-  ctx.lineWidth = 2.55 * s
+  ctx.lineWidth = 3.25 * s
   const r = grid.r * s
   const moving = band.energy > 0
 

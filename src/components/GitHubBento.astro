@@ -8,14 +8,13 @@ type Tone = "ghost" | "deep" | "mid" | "gold" | "bright" | "pink" | "cream"
 const xPath = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
 
-// 1. Top-Right: Tilemoor Image 3-style chunky proportional × grid (3 rows × 16 cols = 48 cells)
-// Maps the 37 real merged upstream PRs (22 + 9 + 6) across 48 chunky woven × cells
+// 1. Top-Right: Chunky proportional × grid (3 rows × 16 cols = 48 cells) for 37 merged external PRs
 const prCols = 16
 const prRows = 3
 const prStep = 18
-const prR = 5.3
-const prW = (prCols - 1) * prStep + 20
-const prH = (prRows - 1) * prStep + 20
+const prR = 5.4
+const prW = (prCols - 1) * prStep + 22
+const prH = (prRows - 1) * prStep + 22
 const prBuckets: Record<Tone, string> = {
   ghost: "",
   deep: "",
@@ -26,7 +25,6 @@ const prBuckets: Record<Tone, string> = {
   cream: ""
 }
 const prOrder: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
-// Fill column-major so vertical blocks read cleanly left-to-right (like Tilemoor Image 3)
 let prIdx = 0
 for (let c = 0; c < prCols; c++) {
   for (let row = 0; row < prRows; row++) {
@@ -35,7 +33,7 @@ for (let c = 0; c < prCols; c++) {
     else if (prIdx < 31) tone = "bright"
     else if (prIdx < 37) tone = "gold"
     else tone = "ghost"
-    prBuckets[tone] += xPath(10 + c * prStep, 10 + row * prStep, prR)
+    prBuckets[tone] += xPath(11 + c * prStep, 11 + row * prStep, prR)
     prIdx++
   }
 }
@@ -43,15 +41,15 @@ for (let c = 0; c < prCols; c++) {
 const trailLabels = ["novel-sound · 22", "codebase-memory-mcp · 9", "b-end-design-system-skill · 6"]
 const trailTones = ["pink", "bright", "gold"]
 
-// 2. Bottom-Center: Tilemoor Image 2 "Reports" chunky 12-month × bar chart with ghost weave backdrop
+// 2. Bottom-Right: Tilemoor "Reports" chunky 12-month × bar chart on warm cream surface
 const months = githubSnapshot.monthlyContributions
 const maxMonthly = Math.max(...months.map(m => m.count))
 const chartCols = months.length * 2
-const chartRows = 10
+const chartRows = 9
 const chartStep = 18
-const chartR = 5.2
-const chartW = (chartCols - 1) * chartStep + 20
-const chartH = (chartRows - 1) * chartStep + 20
+const chartR = 5.3
+const chartW = (chartCols - 1) * chartStep + 22
+const chartH = (chartRows - 1) * chartStep + 22
 const chartBuckets: Record<Tone, string> = {
   ghost: "",
   deep: "",
@@ -65,8 +63,8 @@ months.forEach((item, colIdx) => {
   const filled = Math.max(1, Math.round((item.count / maxMonthly) * chartRows))
   for (let rowFromBottom = 0; rowFromBottom < chartRows; rowFromBottom++) {
     const row = chartRows - 1 - rowFromBottom
-    const x = 10 + colIdx * 2 * chartStep
-    const y = 10 + row * chartStep
+    const x = 11 + colIdx * 2 * chartStep
+    const y = 11 + row * chartStep
     if (rowFromBottom >= filled) {
       chartBuckets.ghost += xPath(x, y, chartR) + xPath(x + chartStep, y, chartR)
       continue
@@ -87,30 +85,64 @@ months.forEach((item, colIdx) => {
   }
 })
 
-// 4. Pull-Quote: Tilemoor Image 3-style chunky 3×18 ratio × grid
+// 3. Pull-Quote: Tilemoor Image 3-style big chunky 3×18 proportional × strip
 const qCols = 18
 const qRows = 3
-const qStep = 16
-const qR = 4.7
-const qW = (qCols - 1) * qStep + 16
-const qH = (qRows - 1) * qStep + 16
+const qStep = 17
+const qR = 5.1
+const qW = (qCols - 1) * qStep + 18
+const qH = (qRows - 1) * qStep + 18
 let qPink = ""
 let qGhost = ""
 for (let c = 0; c < qCols; c++) {
   for (let row = 0; row < qRows; row++) {
-    const p = xPath(8 + c * qStep, 8 + row * qStep, qR)
+    const p = xPath(9 + c * qStep, 9 + row * qStep, qR)
     if (c < 7) qPink += p
     else qGhost += p
   }
 }
 
-// Project tags for Top-Left cell
+// Exact project captions for Top-Left floating warm-cream card
 const repoMeta: Record<string, { zh: string; en: string }> = {
-  "omarchy-velvet-dusk": { zh: "Hyprland · Velvet Dusk 桌面主题", en: "Hyprland · Velvet Dusk theme" },
-  Themis: { zh: "AI 编程助手权限与交付规则", en: "Coding-agent guardrails & rules" }
+  "omarchy-velvet-dusk": {
+    zh: "QML · Hyprland Velvet Dusk 桌面主题",
+    en: "QML · Hyprland Velvet Dusk desktop theme"
+  },
+  Themis: {
+    zh: "Python · ★ 4 · AI 辅助辩护与案卷分析框架",
+    en: "Python · ★ 4 · AI legal defense & dossier framework"
+  }
 }
+
+// Visual pill positions for Tilemoor-style Timeline card (balanced Q1-Q4 editorial bars)
+const timelineBars = [
+  {
+    labelZh: "omarchy-velvet-dusk",
+    labelEn: "omarchy-velvet-dusk",
+    span: "12.14 – 12.28",
+    left: 64,
+    width: 32,
+    tone: "espresso"
+  },
+  {
+    labelZh: "Themis",
+    labelEn: "Themis",
+    span: "11.25 – 12.29",
+    left: 52,
+    width: 44,
+    tone: "pink"
+  },
+  {
+    labelZh: "开源贡献",
+    labelEn: "Upstream PRs",
+    span: "08.28 – 12.19",
+    left: 24,
+    width: 68,
+    tone: "gold"
+  }
+]
 ---
-<!-- 1. Open 2x4 Hairline Tech Stack Strip -->
+<!-- 1. Open 2x4 Hairline Tech Stack Strip with pink × corner pins -->
 <section class="stack-band" aria-labelledby="stack-heading">
   <div class="stack-head">
     <p id="stack-heading" class="stack-lead">
@@ -123,6 +155,8 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
     </a>
   </div>
   <div class="stack-grid" role="list">
+    <span class="pin pin--tr" aria-hidden="true">×</span>
+    <span class="pin pin--bl" aria-hidden="true">×</span>
     {githubSnapshot.stack.map(item => (
       <div class="stack-cell" role="listitem">
         <span class="stack-icon" aria-hidden="true">
@@ -141,7 +175,7 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
   </div>
 </section>
 
-<!-- 2. Shell-less 2×2 Swiss Grid on Open Canvas -->
+<!-- 2. Tilemoor-Style High-Contrast Light/Dark Bento Grid -->
 <section class="gh-bento swiss-bento" aria-labelledby="github-bento-title">
   <div class="bento-header">
     <h2 id="github-bento-title" class="eyebrow bento-label">
@@ -152,39 +186,43 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
   </div>
 
   <div class="swiss-grid">
+    <span class="pin pin--tr" aria-hidden="true">×</span>
+    <span class="pin pin--bl" aria-hidden="true">×</span>
+
     <div class="swiss-row swiss-row--top">
-      <!-- Top-Left: Woven twilight tapestry strip + 2 crisp hairline rows (omarchy-velvet-dusk & Themis) -->
-      <div class="swiss-cell swiss-cell--repos">
-        <div class="repo-tapestry">
+      <!-- Top-Left (1.35fr): Primary Dark ×-Woven Feature Panel + Floating Warm-Cream Card -->
+      <div class="swiss-cell bento-panel bento-panel--dark swiss-cell--repos">
+        <div class="repo-weave-backdrop" aria-hidden="true">
           <CrossStitchWave variant="strip" />
         </div>
-        <div class="repo-lines">
-          {githubSnapshot.featuredRepos.map(repo => (
-            <a class="repo-line" href={repo.url} target="_blank" rel="noopener noreferrer">
-              <div class="repo-line-main">
-                <strong lang="en">{repo.name}</strong>
-                <span class="repo-line-desc">
-                  <span data-lang="zh">{repoMeta[repo.name]?.zh}</span>
-                  <span data-lang="en">{repoMeta[repo.name]?.en}</span>
-                </span>
-              </div>
-              <div class="repo-line-meta" lang="en">
-                <span>{repo.language}{repo.stars > 0 ? ` · ★ ${repo.stars}` : ""}</span>
+        <div class="bento-floating-card">
+          <div class="floating-card-head">
+            <span class="floating-card-kicker" lang="en">FEATURED REPOS</span>
+            <span class="floating-card-mark" aria-hidden="true">×</span>
+          </div>
+          <div class="repo-lines">
+            {githubSnapshot.featuredRepos.map(repo => (
+              <a class="repo-line" href={repo.url} target="_blank" rel="noopener noreferrer">
+                <div class="repo-line-main">
+                  <strong lang="en">{repo.name}</strong>
+                  <span class="repo-line-desc">
+                    <span data-lang="zh">{repoMeta[repo.name]?.zh}</span>
+                    <span data-lang="en">{repoMeta[repo.name]?.en}</span>
+                  </span>
+                </div>
                 <span class="repo-line-arrow" aria-hidden="true">↗</span>
-              </div>
-            </a>
-          ))}
+              </a>
+            ))}
+          </div>
         </div>
-        <div class="swiss-foot">
+        <div class="swiss-foot swiss-foot--dark">
           <h3><span data-lang="zh">我的项目</span><span data-lang="en">My projects</span></h3>
-          <p lang="en">QML / Python</p>
+          <p lang="en">QML · Python</p>
         </div>
       </div>
 
-      <!-- Top-Right: 347 PRs/yr + Tilemoor chunky proportional × grid for 3 external upstream repos -->
-      <div class="swiss-cell swiss-cell--trail">
-        <span class="swiss-joint swiss-joint--top" aria-hidden="true">×</span>
-        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
+      <!-- Top-Right (1fr): Warm Cream Panel — 347 PRs/yr + Chunky Proportional × Grid -->
+      <div class="swiss-cell bento-panel bento-panel--cream swiss-cell--trail">
         <div class="pr-total" lang="en">
           <strong>{githubSnapshot.totalPRs}</strong>
           <span>PRs / yr</span>
@@ -211,33 +249,35 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
     </div>
 
     <div class="swiss-row swiss-row--bottom">
-      <!-- Bottom-Left: Minimal Swiss Timeline tracks over Q1-Q4 -->
-      <div class="swiss-cell">
+      <!-- Bottom-Left: Warm Cream Panel — Tilemoor Solid Pill Timeline Tracks -->
+      <div class="swiss-cell bento-panel bento-panel--cream bento-panel--timeline">
         <div class="swiss-timeline">
           <div class="swiss-timeline-cols" lang="en">
             <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
           </div>
-          <div class="swiss-tracks">
-            {githubSnapshot.tracks.map((t, index) => (
-              <div class="swiss-track-item">
-                <div class="swiss-track-label">
-                  <span>
-                    <span data-lang="zh">{t.labelZh}</span>
-                    <span data-lang="en">{t.labelEn}</span>
-                  </span>
-                  <span class="swiss-track-span" lang="en">{t.span}</span>
+          <div class="timeline-stage">
+            <span class="timeline-now" aria-hidden="true">
+              <i class="timeline-now-pin">×</i>
+            </span>
+            <div class="swiss-tracks">
+              {timelineBars.map(t => (
+                <div class="swiss-track-item">
+                  <div class="swiss-track-label">
+                    <span class="swiss-track-name">
+                      <span data-lang="zh">{t.labelZh}</span>
+                      <span data-lang="en">{t.labelEn}</span>
+                    </span>
+                    <span class="swiss-track-span" lang="en">{t.span}</span>
+                  </div>
+                  <div class="timeline-pill-track" aria-hidden="true">
+                    <span
+                      class={`timeline-pill timeline-pill--${t.tone}`}
+                      style={`left:${t.left}%;width:${t.width}%`}
+                    />
+                  </div>
                 </div>
-                <div class="timeline-rail" aria-hidden="true">
-                  <span
-                    class={index === 0 ? "timeline-bar timeline-bar--pink" : index === 1 ? "timeline-bar timeline-bar--bright" : "timeline-bar timeline-bar--gold"}
-                    style={`left:${Math.min(86, t.startPct).toFixed(1)}%;width:${Math.max(11, t.widthPct).toFixed(1)}%`}
-                  >
-                    <i class="timeline-node">×</i>
-                    <i class="timeline-node">×</i>
-                  </span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
         <div class="swiss-foot">
@@ -246,12 +286,11 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
         </div>
       </div>
 
-      <!-- Bottom-Right: Tilemoor "Reports" chunky 12-month × chart with ghost fabric -->
-      <div class="swiss-cell">
-        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
+      <!-- Bottom-Right: Warm Cream Panel — 6,117 次提交 + Chunky Multi-Color × Bar Chart -->
+      <div class="swiss-cell bento-panel bento-panel--cream">
         <div class="swiss-activity-head" lang="en">
           <strong>{githubSnapshot.totalContributions.toLocaleString("en-US")}</strong>
-          <span><span lang="zh-CN" data-lang="zh">贡献</span><span data-lang="en">contributions</span></span>
+          <span><span lang="zh-CN" data-lang="zh">次提交</span><span data-lang="en">contributions</span></span>
         </div>
         <div class="swiss-svg swiss-svg--chart" aria-hidden="true">
           <svg viewBox={`0 0 ${chartW} ${chartH}`} preserveAspectRatio="xMidYMid meet">
@@ -265,12 +304,11 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
           <p lang="en">2026 · 01 — 12</p>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- 3. Signature Full-Bleed "Scattered -> Woven" × Breathing-Space Band (高级留白) -->
+<!-- 3. Sunken Full-Bleed "Scattered -> Woven" × Breathing-Space Interlude -->
 <section class="tapestry-interlude" aria-hidden="true">
   <CrossStitchWave variant="scattered" />
 </section>
