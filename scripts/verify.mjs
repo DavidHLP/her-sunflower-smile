@@ -7,7 +7,7 @@ import { posts, site } from "../src/generated/content.ts"
 
 const distDir = resolve(dirname(fileURLToPath(import.meta.url)), "../dist")
 const readDist = path => readFileSync(resolve(distDir, path), "utf8")
-const pages = ["articles", "projects", "about"]
+const pages = ["articles", "about"]
 
 for (const page of pages) {
   assert(existsSync(resolve(distDir, page, "index.html")), `dist/${page}/index.html 缺失`)

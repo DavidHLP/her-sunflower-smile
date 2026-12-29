@@ -40,7 +40,7 @@ interface Props {
   titleEn: string
   descZh: string
   descEn: string
-  activeNav?: "articles" | "projects" | "about"
+  activeNav?: "articles" | "about"
   searchPayload: SearchPayload
 }
 
@@ -128,14 +128,6 @@ const statusItems = [
           >
             <span data-lang="zh">文章</span>
             <span data-lang="en">Writing</span>
-          </a>
-          <a
-            href={withBase("projects/")}
-            aria-current={activeNav === "projects" ? "page" : undefined}
-            data-od-id="nav-projects"
-          >
-            <span data-lang="zh">项目</span>
-            <span data-lang="en">Projects</span>
           </a>
           <a
             href={withBase("about/")}
