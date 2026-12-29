@@ -1,7 +1,8 @@
 ---
 import { posts, site } from "../generated/content"
+import { githubSnapshot } from "../data/github"
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Cover from "../components/Cover.astro"
+import CrossStitchWave from "../components/CrossStitchWave.astro"
 import { withBase } from "../lib/url"
 
 const searchPayload = {
@@ -15,6 +16,27 @@ const searchPayload = {
     descriptionEn: p.descriptionEn
   }))
 }
+
+const upstreamDetails: Record<string, { scopeZh: string; scopeEn: string; fallbackZh: string; fallbackEn: string }> = {
+  "ch6vip/novel-sound": {
+    scopeZh: "Linux 桌面端 · Flutter / Rust",
+    scopeEn: "Linux desktop · Flutter / Rust",
+    fallbackZh: "",
+    fallbackEn: ""
+  },
+  "DeusData/codebase-memory-mcp": {
+    scopeZh: "代码图谱 · MCP",
+    scopeEn: "Code intelligence · MCP",
+    fallbackZh: "",
+    fallbackEn: ""
+  },
+  "Ludi-Herry/b-end-design-system-skill": {
+    scopeZh: "设计系统 · Skill",
+    scopeEn: "Design system · Skill",
+    fallbackZh: "补充 B 端设计系统规则、组件规范与多场景校验细节。",
+    fallbackEn: "Refined B-end design system rules, component guidelines, and validation details."
+  }
+}
 ---
 <BaseLayout
   titleZh={`项目 · ${site.name}`}
@@ -24,64 +46,174 @@ const searchPayload = {
   activeNav="projects"
   searchPayload={searchPayload}
 >
-  <main class="frame rail-box inner" data-od-id="projects">
+  <main class="frame rail-box inner page-projects" data-od-id="projects">
     <div class="column">
-      <Cover variant="strip" />
-      <h1 data-od-id="projects-title">
-        <span data-lang="zh">项目</span>
-        <span data-lang="en">Projects</span>
-      </h1>
-      <section class="project" data-od-id="themis">
-        <div>
-          <h2 data-od-id="themis-title" lang="en">Themis</h2>
-          <p>
-            <span data-lang="zh">我给编程助手写的一组规则。它们规定动手前要确认哪些权限，改完代码后要交出哪些测试证据。</span>
-            <span data-lang="en">The instructions I give coding agents cover what they can change, when they need permission, and how to show that a fix works.</span>
-          </p>
-          <div class="links">
-            <a href="https://github.com/DavidHLP/Themis" data-od-id="themis-source">
-              <span data-lang="zh">源代码</span>
-              <span data-lang="en">Source</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M5 19 19 5M5 5h14v14" />
-              </svg>
-            </a>
-            <a href={withBase("sunflower/")} data-od-id="themis-notes">
-              <span data-lang="zh">我怎样测试这些规则</span>
-              <span data-lang="en">Testing the rules</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M3 12h18m-7-7 7 7-7 7" />
-              </svg>
-            </a>
+      <header class="subpage-hero">
+        <span class="eyebrow" aria-hidden="true">
+          <span class="eyebrow-dot">×</span>
+          <span data-lang="zh">个人作品与开源 · {githubSnapshot.publicRepos} 个公开仓库</span>
+          <span data-lang="en">PROJECTS &amp; OPEN SOURCE · {githubSnapshot.publicRepos} PUBLIC REPOS</span>
+        </span>
+        <h1 data-od-id="projects-title">
+          <span data-lang="zh">项目。<span class="tone-2">写给自己，也留给开源。</span></span>
+          <span data-lang="en">Projects.<span class="tone-2">Built for daily craft &amp; open source.</span></span>
+        </h1>
+        <p class="subpage-lead">
+          <span data-lang="zh">围绕 Hyprland 桌面主题、编程助手交付护栏，以及长期维护的上游开源补丁。</span>
+          <span data-lang="en">Hyprland desktop craft, guardrails for coding agents, and steady upstream open-source patches.</span>
+        </p>
+        <div class="subpage-actions">
+          <a class="cta-split cta-split--tilemoor" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">
+            <span class="cta-label">GitHub</span>
+            <span class="cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg>
+            </span>
+          </a>
+          <a class="editorial-link hero-rss-link" href={withBase("articles/")}>
+            <span data-lang="zh">阅读文章 →</span>
+            <span data-lang="en">Read writing →</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Own Featured Projects: Tilemoor Dark ×-Woven Panel + Warm Cream Panel -->
+      <section class="projects-showcase" aria-labelledby="own-projects-heading">
+        <div class="bento-header">
+          <h2 id="own-projects-heading" class="eyebrow bento-label">
+            <span class="eyebrow-dot" aria-hidden="true">×</span>
+            <span data-lang="zh">我的项目 · 2 个代表仓库</span>
+            <span data-lang="en">OWN PROJECTS · 2 FEATURED REPOS</span>
+          </h2>
+          <span class="about-meta" lang="en">QML · Python</span>
+        </div>
+
+        <div class="swiss-grid projects-bento">
+          <span class="pin pin--tr" aria-hidden="true">×</span>
+          <span class="pin pin--bl" aria-hidden="true">×</span>
+          <div class="swiss-row projects-row">
+            <!-- Left: Primary Dark ×-Woven Feature Panel for omarchy-velvet-dusk -->
+            <section class="swiss-cell bento-panel bento-panel--dark project-card" data-od-id="dusk">
+              <div class="repo-weave-backdrop" aria-hidden="true">
+                <CrossStitchWave variant="strip" />
+              </div>
+              <div class="bento-floating-card project-floating">
+                <div class="floating-card-head">
+                  <span class="floating-card-kicker" lang="en">OMARCHY · QML · HYPRLAND</span>
+                  <span class="floating-card-mark" aria-hidden="true">×</span>
+                </div>
+                <div class="project-floating-body">
+                  <h3 data-od-id="dusk-title" lang="en">omarchy-velvet-dusk</h3>
+                  <p>
+                    <span data-lang="zh">我的 Omarchy 桌面主题。花田里的金黄留给高亮，背景用入夜后接近深棕的颜色，配套向日葵壁纸与双屏 Wayland 配置。</span>
+                    <span data-lang="en">My Omarchy desktop theme pairs the gold of a sunflower field with the deep browns of dusk, complete with dual-screen Wayland dotfiles.</span>
+                  </p>
+                  <div class="project-links">
+                    <a href="https://github.com/DavidHLP/omarchy-velvet-dusk" data-od-id="dusk-source" target="_blank" rel="noopener noreferrer">
+                      <span data-lang="zh">源代码</span>
+                      <span data-lang="en">Source</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a href={withBase("about/#desktop")} data-od-id="dusk-notes">
+                      <span data-lang="zh">桌面上的向日葵</span>
+                      <span data-lang="en">The wallpaper</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="swiss-foot swiss-foot--dark">
+                <h4><span data-lang="zh">Velvet Dusk 桌面主题</span><span data-lang="en">Velvet Dusk theme</span></h4>
+                <p lang="en">Updated 2026.12.28</p>
+              </div>
+            </section>
+
+            <!-- Right: Warm Cream Contrast Panel for Themis -->
+            <section class="swiss-cell bento-panel bento-panel--cream project-card project-card--cream" data-od-id="themis">
+              <div class="project-cream-head">
+                <span class="floating-card-kicker" lang="en">PYTHON · MARKDOWN · ★ 4</span>
+                <span class="floating-card-mark" aria-hidden="true">×</span>
+              </div>
+              <div class="project-cream-body">
+                <h3 data-od-id="themis-title" lang="en">Themis</h3>
+                <p>
+                  <span data-lang="zh">我给编程助手写的一组规则与交付护栏。它们规定动手前要确认哪些权限，改完代码后要交出哪些验证证据。</span>
+                  <span data-lang="en">User-level guardrails for coding agents covering what they can change, when they need permission, and how to prove a fix works.</span>
+                </p>
+                <div class="project-links">
+                  <a href="https://github.com/DavidHLP/Themis" data-od-id="themis-source" target="_blank" rel="noopener noreferrer">
+                    <span data-lang="zh">源代码</span>
+                    <span data-lang="en">Source</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a href={withBase("sunflower/")} data-od-id="themis-notes">
+                    <span data-lang="zh">我怎样测试这些规则</span>
+                    <span data-lang="en">Testing the rules</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+              <div class="swiss-foot">
+                <h4><span data-lang="zh">AI 编程助手规则集</span><span data-lang="en">Coding-agent guardrails</span></h4>
+                <p lang="en">Updated 2026.12.29</p>
+              </div>
+            </section>
           </div>
         </div>
-        <small lang="en">Python · Markdown</small>
       </section>
-      <section class="project" data-od-id="dusk">
-        <div>
-          <h2 data-od-id="dusk-title" lang="en">Velvet Dusk</h2>
-          <p>
-            <span data-lang="zh">我的 Omarchy 桌面主题。花田里的金黄留给高亮，背景用入夜后接近深棕的颜色。</span>
-            <span data-lang="en">My Omarchy desktop theme pairs the gold of a sunflower field with the deep browns of dusk.</span>
-          </p>
-          <div class="links">
-            <a href="https://github.com/DavidHLP/omarchy-velvet-dusk" data-od-id="dusk-source">
-              <span data-lang="zh">源代码</span>
-              <span data-lang="en">Source</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M5 19 19 5M5 5h14v14" />
-              </svg>
-            </a>
-            <a href={withBase("about/#desktop")} data-od-id="dusk-notes">
-              <span data-lang="zh">桌面上的向日葵</span>
-              <span data-lang="en">The wallpaper</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M3 12h18m-7-7 7 7-7 7" />
-              </svg>
-            </a>
+
+      <!-- External Upstream Open-Source Contributions (strictly external repos — never Themis) -->
+      <section class="projects-upstream" aria-labelledby="upstream-heading">
+        <div class="bento-header">
+          <h2 id="upstream-heading" class="eyebrow bento-label">
+            <span class="eyebrow-dot" aria-hidden="true">×</span>
+            <span data-lang="zh">开源足迹 · {githubSnapshot.totalPRs} PRS / YR</span>
+            <span data-lang="en">OPEN-SOURCE TRAIL · {githubSnapshot.totalPRs} PRS / YR</span>
+          </h2>
+          <span class="about-meta">
+            <span data-lang="zh">3 个上游项目 · 已合并 37 个 PR</span>
+            <span data-lang="en">3 upstream repos · 37 merged PRs</span>
+          </span>
+        </div>
+
+        <div class="swiss-grid upstream-grid-wrap">
+          <span class="pin pin--tr" aria-hidden="true">×</span>
+          <span class="pin pin--bl" aria-hidden="true">×</span>
+          <div class="upstream-grid">
+            {githubSnapshot.trail.map((step, i) => {
+              const extra = upstreamDetails[step.title]
+              const descZh = step.detailZh || extra?.fallbackZh || ""
+              const descEn = step.detailEn || extra?.fallbackEn || ""
+              return (
+                <article class="bento-panel bento-panel--cream upstream-card">
+                  <div class="project-cream-head">
+                    <span class="floating-card-kicker">
+                      <span data-lang="zh">{extra?.scopeZh}</span>
+                      <span data-lang="en">{extra?.scopeEn}</span>
+                    </span>
+                    <span class={`upstream-badge upstream-badge--${i === 0 ? "pink" : i === 1 ? "bright" : "gold"}`}>
+                      <span data-lang="zh">{step.badgeZh}</span>
+                      <span data-lang="en">{step.badgeEn}</span>
+                    </span>
+                  </div>
+                  <h3 lang="en">
+                    <a href={step.url} target="_blank" rel="noopener noreferrer">{step.title}</a>
+                  </h3>
+                  <p>
+                    <span data-lang="zh">{descZh}</span>
+                    <span data-lang="en">{descEn}</span>
+                  </p>
+                  <div class="project-links">
+                    <a href={step.url} target="_blank" rel="noopener noreferrer">
+                      <span data-lang="zh">查看 PR 记录</span>
+                      <span data-lang="en">View PRs</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </div>
-        <small lang="en">Omarchy · QML</small>
       </section>
     </div>
   </main>

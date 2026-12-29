@@ -21,7 +21,7 @@ const displayDate = (home ? post.date : post.date.slice(5)).replaceAll("-", ".")
       <span data-lang="zh">{post.title}</span>
       <span data-lang="en">{post.titleEn}</span>
     </h3>
-    {home && (
+    {(
       <p>
         <span data-lang="zh">{post.description}</span>
         <span data-lang="en">{post.descriptionEn}</span>

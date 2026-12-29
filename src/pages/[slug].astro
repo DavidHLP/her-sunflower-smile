@@ -144,6 +144,11 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
           </figure>
 
           <div class="folio-intro">
+            <span class="eyebrow article-eyebrow" aria-hidden="true">
+              <span class="eyebrow-dot">×</span>
+              <span data-lang="zh">视觉随笔 · 黄金角</span>
+              <span data-lang="en">VISUAL ESSAY · GOLDEN ANGLE</span>
+            </span>
             <h1 data-od-id="headline">
               <span data-lang="zh">{post.title}</span>
               <span data-lang="en">{post.titleEn}</span>
@@ -154,16 +159,16 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
             </p>
             <div class="byline row small" data-od-id="byline">
               <a href={withBase("about/")} data-od-id="author-link" lang="en">{site.author}</a>
-              <span aria-hidden="true">·</span>
+              <span class="byline-sep" aria-hidden="true">×</span>
               <time datetime={post.date}>{displayDate}</time>
-              <span aria-hidden="true">·</span>
+              <span class="byline-sep" aria-hidden="true">×</span>
               <span>
                 <span data-lang="zh">约 {zhMinutes} 分钟</span>
                 <span data-lang="en">{enMinutes} min read</span>
               </span>
               {showComments && (
                 <>
-                  <span aria-hidden="true">·</span>
+                  <span class="byline-sep" aria-hidden="true">×</span>
                   <a href="#comments" class="comments-link" data-od-id="jump-comments">
                     <span data-lang="zh">评论</span>
                     <span data-lang="en">Comments</span>
@@ -421,6 +426,13 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
         <header class="frame cover" data-od-id="article-header">
           <Cover variant="strip" />
           <div class="intro">
+            <span class="pin pin--bl" aria-hidden="true">×</span>
+            <span class="pin pin--br" aria-hidden="true">×</span>
+            <span class="eyebrow article-eyebrow" aria-hidden="true">
+              <span class="eyebrow-dot">×</span>
+              <span data-lang="zh">文章 · {post.topics.map(k => (site.topics[k] || [k, k])[0]).join(" · ")}</span>
+              <span data-lang="en">ARTICLE · {post.topics.map(k => (site.topics[k] || [k, k])[1]).join(" · ")}</span>
+            </span>
             <h1 data-od-id="headline">
               <span data-lang="zh">{post.title}</span>
               <span data-lang="en">{post.titleEn}</span>
@@ -431,7 +443,7 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
             </p>
             <div id="about" class="byline row small" data-od-id="byline">
               <a href={withBase("about/")} data-od-id="author-link" lang="en">{site.author}</a>
-              <span aria-hidden="true">·</span>
+              <span class="byline-sep" aria-hidden="true">×</span>
               <time datetime={post.updated || post.date}>
                 {post.updated && (
                   <>
@@ -441,14 +453,14 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
                 )}
                 {displayDate}
               </time>
-              <span aria-hidden="true">·</span>
+              <span class="byline-sep" aria-hidden="true">×</span>
               <span id="duration">
                 <span data-lang="zh">约 {zhMinutes} 分钟</span>
                 <span data-lang="en">{enMinutes} min read</span>
               </span>
               {showComments && (
                 <>
-                  <span aria-hidden="true">·</span>
+                  <span class="byline-sep" aria-hidden="true">×</span>
                   <a href="#comments" class="comments-link" data-od-id="jump-comments">
                     <span data-lang="zh">评论</span>
                     <span data-lang="en">Comments</span>
