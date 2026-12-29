@@ -13,10 +13,10 @@ interface SeedParticle {
 }
 
 const DARK_PALETTE = [
-  "rgba(79, 163, 104, 0.90)",
-  "rgba(244, 207, 106, 0.95)",
-  "rgba(232, 185, 73, 0.90)",
-  "rgba(245, 240, 227, 0.82)"
+  "rgba(202, 122, 85, 0.92)",
+  "rgba(255, 225, 39, 0.92)",
+  "rgba(229, 189, 93, 0.88)",
+  "rgba(129, 138, 165, 0.82)"
 ]
 
 const LIGHT_PALETTE = [
@@ -111,9 +111,9 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
     const glowR = Math.min(width, height) * 0.48
     const glow = ctx.createRadialGradient(cx + glowR * 0.14, cy - glowR * 0.1, glowR * 0.05, cx, cy, glowR)
     if (isDark) {
-      glow.addColorStop(0, "rgba(244, 207, 106, 0.14)")
-      glow.addColorStop(0.5, "rgba(79, 163, 104, 0.07)")
-      glow.addColorStop(1, "rgba(19, 46, 35, 0)")
+      glow.addColorStop(0, "rgba(255, 225, 39, 0.12)")
+      glow.addColorStop(0.5, "rgba(202, 122, 85, 0.06)")
+      glow.addColorStop(1, "rgba(32, 25, 20, 0)")
     } else {
       glow.addColorStop(0, "rgba(232, 185, 73, 0.18)")
       glow.addColorStop(0.52, "rgba(79, 163, 104, 0.07)")
@@ -123,7 +123,7 @@ export function initPhyllotaxisField(canvas: HTMLCanvasElement, count = 987, her
     ctx.fillRect(0, 0, width, height)
 
     const ringR = Math.min(width, height) * 0.46
-    ctx.strokeStyle = isDark ? "rgba(232, 185, 73, 0.24)" : "rgba(19, 46, 35, 0.18)"
+    ctx.strokeStyle = isDark ? "rgba(241, 227, 207, 0.14)" : "rgba(19, 46, 35, 0.18)"
     ctx.lineWidth = 0.75
     ctx.beginPath()
     ctx.moveTo(Math.max(0, cx - ringR - 42), cy)

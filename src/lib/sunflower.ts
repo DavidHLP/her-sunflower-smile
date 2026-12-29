@@ -58,10 +58,10 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   // 1. Soft off-center dusk sunflower halo dissolving smoothly into the canvas.
   const halo = c.createRadialGradient(54, -40, 28, 0, 0, 360)
   if (dark) {
-    halo.addColorStop(0, "rgba(244, 207, 106, 0.18)")
-    halo.addColorStop(0.45, "rgba(232, 185, 73, 0.10)")
-    halo.addColorStop(0.75, "rgba(79, 163, 104, 0.07)")
-    halo.addColorStop(1, "rgba(19, 46, 35, 0)")
+    halo.addColorStop(0, "rgba(255, 225, 39, 0.16)")
+    halo.addColorStop(0.42, "rgba(229, 189, 93, 0.09)")
+    halo.addColorStop(0.74, "rgba(202, 122, 85, 0.06)")
+    halo.addColorStop(1, "rgba(32, 25, 20, 0)")
   } else {
     halo.addColorStop(0, "rgba(244, 207, 106, 0.24)")
     halo.addColorStop(0.45, "rgba(232, 185, 73, 0.13)")
@@ -72,9 +72,9 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
 
   // 2. Quiet outer ring and split registration horizon line.
   const ringGrad = c.createLinearGradient(-312, 0, 312, 0)
-  ringGrad.addColorStop(0, dark ? "rgba(79, 163, 104, 0.45)" : "rgba(44, 110, 73, 0.34)")
-  ringGrad.addColorStop(0.5, dark ? "rgba(232, 185, 73, 0.52)" : "rgba(196, 136, 23, 0.38)")
-  ringGrad.addColorStop(1, dark ? "rgba(244, 207, 106, 0.42)" : "rgba(44, 110, 73, 0.30)")
+  ringGrad.addColorStop(0, dark ? "rgba(202, 122, 85, 0.42)" : "rgba(44, 110, 73, 0.34)")
+  ringGrad.addColorStop(0.5, dark ? "rgba(255, 225, 39, 0.34)" : "rgba(196, 136, 23, 0.38)")
+  ringGrad.addColorStop(1, dark ? "rgba(229, 189, 93, 0.38)" : "rgba(44, 110, 73, 0.30)")
 
   c.lineWidth = 0.95
   c.strokeStyle = ringGrad
@@ -113,13 +113,13 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
       const pGrad = c.createLinearGradient(0, 0, len, 0)
       if (dark) {
         if (isBack) {
-          pGrad.addColorStop(0, "rgba(79, 163, 104, 0.20)")
-          pGrad.addColorStop(0.56, "rgba(217, 155, 38, 0.22)")
-          pGrad.addColorStop(1, "rgba(244, 207, 106, 0.14)")
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0.58, "rgba(229, 189, 93, 0.16)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.08)")
         } else {
-          pGrad.addColorStop(0, "rgba(217, 155, 38, 0.24)")
-          pGrad.addColorStop(0.54, "rgba(232, 185, 73, 0.34)")
-          pGrad.addColorStop(1, "rgba(244, 207, 106, 0.26)")
+          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0.52, "rgba(229, 189, 93, 0.28)")
+          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.20)")
         }
       } else {
         if (isBack) {
@@ -159,9 +159,9 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   // 4. Deep botanical forest ground for the seed disc.
   const discGrad = c.createRadialGradient(-20, -20, 8, 0, 0, 122)
   if (dark) {
-    discGrad.addColorStop(0, "#18382b")
-    discGrad.addColorStop(0.92, "#0f241b")
-    discGrad.addColorStop(1, "rgba(15, 36, 27, 0)")
+    discGrad.addColorStop(0, "#241b15")
+    discGrad.addColorStop(0.92, "#19120e")
+    discGrad.addColorStop(1, "rgba(25, 18, 14, 0)")
   } else {
     discGrad.addColorStop(0, "#1e4635")
     discGrad.addColorStop(0.92, "#132e23")
@@ -188,14 +188,14 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
     }
   }
 
-  drawParastichies(21, dark ? "rgba(79, 163, 104, 0.44)" : "rgba(79, 163, 104, 0.46)", 0.85)
-  drawParastichies(34, dark ? "rgba(244, 207, 106, 0.34)" : "rgba(232, 185, 73, 0.42)", 0.65)
+  drawParastichies(21, dark ? "rgba(202, 122, 85, 0.44)" : "rgba(79, 163, 104, 0.46)", 0.85)
+  drawParastichies(34, dark ? "rgba(241, 227, 207, 0.30)" : "rgba(232, 185, 73, 0.42)", 0.65)
 
   // 6. 377 golden-angle seeds painted with Dusk Sunflower Gold + spring sage gradient.
   const seedGrad = c.createLinearGradient(-116, 0, 116, 0)
-  seedGrad.addColorStop(0, "#4fa368")
-  seedGrad.addColorStop(0.45, "#f4cf6a")
-  seedGrad.addColorStop(1, "#d99b26")
+  seedGrad.addColorStop(0, dark ? "#ca7a55" : "#4fa368")
+  seedGrad.addColorStop(0.5, dark ? "#ffe127" : "#f4cf6a")
+  seedGrad.addColorStop(1, dark ? "#e5bd5d" : "#d99b26")
 
   for (let n = 0; n < seedCount; n++) {
     const [x, y] = point(n, GOLDEN_ANGLE, scale)

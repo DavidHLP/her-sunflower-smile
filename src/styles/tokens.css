@@ -105,53 +105,53 @@
   --code-inline-bg: #ede5d4;
 }
 
-/* Dark mode: Signature Tilemoor Deep Botanical Forest Green × Warm Cream Paper × Dusk Sunflower Gold */
+/* Dark mode: Original Velvet Dusk palette (#201914 espresso dusk + #fbf6ee warm parchment + sunset amber-gold) */
 html[data-night] {
-  --bg: #132e23;
-  --bg-deep: #10261d;
-  --bg-lift: #18382b;
-  --surface: #18382b;
-  --surface-warm: #f4cf6a;
-  --fg: #f5f0e3;
-  --fg-2: #c9d5cd;
-  --muted: #8aa596;
-  --tone-2: #7d9b8b;
-  --meta: #e8b949;
-  --border: rgba(245, 240, 227, 0.16);
-  --border-soft: rgba(245, 240, 227, 0.09);
-  --rail: rgba(245, 240, 227, 0.15);
-  --reg-mark: #e8b949;
+  --bg: #201914;
+  --bg-deep: #19120e;
+  --bg-lift: #2b221c;
+  --surface: #2b221c;
+  --surface-warm: #f1e3cf;
+  --fg: #fbf6ee;
+  --fg-2: #ded2c3;
+  --muted: #9d8f80;
+  --tone-2: #9d8f80;
+  --meta: #e09c5a;
+  --border: #4c4037;
+  --border-soft: rgba(222, 210, 195, 0.10);
+  --rail: rgba(222, 210, 195, 0.16);
+  --reg-mark: #e09c5a;
 
-  /* High-contrast warm cream paper cards on deep forest canvas */
-  --card-bg: #f8f3e8;
-  --card-bg-hover: #fbf7ee;
-  --card-border: #ddd4c0;
-  --card-ink: #132e23;
-  --card-ink-2: #3b5548;
-  --card-muted: #5b7467;
-  --card-accent: #b87a14;
+  /* Elevated Velvet Dusk editorial cards on #201914 canvas */
+  --card-bg: #29211b;
+  --card-bg-hover: #322820;
+  --card-border: #4c4037;
+  --card-ink: #fbf6ee;
+  --card-ink-2: #ded2c3;
+  --card-muted: #9d8f80;
+  --card-accent: #f1c48b;
 
-  /* Dusk Sunflower Gold */
-  --accent: #e8b949;
-  --accent-bright: #f4cf6a;
-  --accent-on: #132e23;
-  --accent-hover: #f4cf6a;
-  --accent-active: #d99b26;
-  --accent-soft: rgba(232, 185, 73, 0.16);
+  /* Sunset Amber / Dusk Sunflower Gold */
+  --accent: #e09c5a;
+  --accent-bright: #f1c48b;
+  --accent-on: #201914;
+  --accent-hover: #f5d4a6;
+  --accent-active: #c9822f;
+  --accent-soft: rgba(224, 156, 90, 0.16);
 
-  /* Cross-stitch botanical palette on deep forest */
-  --stitch-deep: #1f513a;
-  --stitch-forest: #2e734d;
-  --stitch-sage: #4fa368;
-  --stitch-lime: #96d67a;
-  --stitch-gold: #e8b949;
-  --stitch-gold-bright: #f4cf6a;
+  /* Cross-stitch dusk sunset palette */
+  --stitch-deep: #4c4037;
+  --stitch-forest: #6e5949;
+  --stitch-sage: #9b5b32;
+  --stitch-lime: #ca7a55;
+  --stitch-gold: #e5bd5d;
+  --stitch-gold-bright: #ffe127;
 
   /* Code surface */
-  --code-bg: #0f241b;
-  --code-bar: #163327;
-  --code-fg: #f0eadc;
-  --code-inline-bg: rgba(245, 240, 227, 0.1);
+  --code-bg: #261e19;
+  --code-bar: #2f2620;
+  --code-fg: #eee4d7;
+  --code-inline-bg: #362c24;
 }
 
 /* Landing arrival animation */
