@@ -22,6 +22,8 @@ export interface FocusTrack {
   labelZh: string
   labelEn: string
   span: string
+  from: string
+  to: string
   startPct: number
   widthPct: number
   tone: "gold" | "pink" | "ink"
@@ -36,7 +38,7 @@ export const githubSnapshot = {
   username: "DavidHLP",
   profileUrl: "https://github.com/DavidHLP",
   updatedAt: "2026-12-29",
-  publicRepos: 11,
+  publicRepos: 12,
   totalContributions: 6117,
   totalCommits: 5555,
   totalPRs: 347,
@@ -58,6 +60,15 @@ export const githubSnapshot = {
   ],
   featuredRepos: [
     {
+      name: "omarchy-velvet-dusk",
+      url: "https://github.com/DavidHLP/omarchy-velvet-dusk",
+      language: "QML",
+      stars: 0,
+      pushed: "2026.12.28",
+      descZh: "Velvet Dusk · Omarchy 暖色深色主题、向日葵壁纸与双屏桌面配置",
+      descEn: "Velvet Dusk: a warm dark Omarchy theme with sunflower wallpapers and a dual-monitor desktop."
+    },
+    {
       name: "Themis",
       url: "https://github.com/DavidHLP/Themis",
       language: "Python",
@@ -65,33 +76,6 @@ export const githubSnapshot = {
       pushed: "2026.12.29",
       descZh: "给编程助手制定的权限边界、验证证据与 Git/GitHub 交付规则集。",
       descEn: "User-level guardrails for coding agents: scope, evidence, and Git/GitHub delivery."
-    },
-    {
-      name: "BossAnalyze",
-      url: "https://github.com/DavidHLP/BossAnalyze",
-      language: "Java",
-      stars: 23,
-      pushed: "2026.12.12",
-      descZh: "SpringAI + Spark + Kafka 全链路岗位与人才匹配推荐系统。",
-      descEn: "Full-pipeline job matching engine built with SpringAI, Spark, and Kafka."
-    },
-    {
-      name: "UltiCode",
-      url: "https://github.com/DavidHLP/UltiCode",
-      language: "Java",
-      stars: 2,
-      pushed: "2026.12.16",
-      descZh: "开箱即用的开源全栈在线评测平台：题库、竞赛、沙箱判题与社区。",
-      descEn: "Open-source full-stack online judge with contests, sandboxed judging, and editorials."
-    },
-    {
-      name: "her-sunflower-smile",
-      url: "https://github.com/DavidHLP/her-sunflower-smile",
-      language: "Astro",
-      stars: 0,
-      pushed: "2026.12.29",
-      descZh: "本站源码：中英文静态博客、黄金角 Canvas 与十字绣编辑风排版。",
-      descEn: "This blog: bilingual static site, Golden Angle Canvas, and cross-stitch editorial craft."
     }
   ] as FeaturedRepo[],
   trail: [
@@ -114,40 +98,46 @@ export const githubSnapshot = {
       url: "https://github.com/DeusData/codebase-memory-mcp/pulls?q=is%3Apr+author%3ADavidHLP"
     },
     {
-      kind: "Repo",
-      badgeZh: "持续迭代",
-      badgeEn: "Active repo",
-      title: "DavidHLP/Themis",
-      detailZh: "持续用真实 bug 与回归测试打磨 Codex / AI 编程助手的工作流约束。",
-      detailEn: "Continuously tested against real bugs to harden coding-agent workflows and proofs.",
-      url: "https://github.com/DavidHLP/Themis"
+      kind: "PR",
+      badgeZh: "已合并 6 个 PR",
+      badgeEn: "6 PRs merged",
+      title: "Ludi-Herry/b-end-design-system-skill",
+      detailZh: "",
+      detailEn: "",
+      url: "https://github.com/Ludi-Herry/b-end-design-system-skill/pulls?q=is%3Apr+author%3ADavidHLP"
     }
   ] as ActivityStep[],
   tracks: [
     {
-      labelZh: "Themis · 助手规则",
-      labelEn: "Themis · Agent Rules",
-      span: "11 – 12",
-      startPct: 10,
-      widthPct: 58,
-      tone: "gold"
-    },
-    {
-      labelZh: "UltiCode & BossAnalyze",
-      labelEn: "UltiCode & BossAnalyze",
-      span: "02 – 12",
-      startPct: 24,
-      widthPct: 68,
+      labelZh: "omarchy-velvet-dusk",
+      labelEn: "omarchy-velvet-dusk",
+      span: "12.14 – 12.28",
+      from: "2026-12-14",
+      to: "2026-12-28",
+      startPct: 95.1,
+      widthPct: 4.1,
       tone: "pink"
     },
     {
-      labelZh: "捧葵含笑 · 博客与视觉",
-      labelEn: "Her Sunflower Smile",
-      span: "12",
-      startPct: 48,
-      widthPct: 46,
-      tone: "ink"
-    }
+      labelZh: "Themis",
+      labelEn: "Themis",
+      span: "11.25 – 12.29",
+      from: "2026-11-25",
+      to: "2026-12-29",
+      startPct: 89.9,
+      widthPct: 9.6,
+      tone: "gold"
+    },
+    {
+      labelZh: "开源贡献",
+      labelEn: "Upstream contributions",
+      span: "08.28 – 12.19",
+      from: "2026-08-28",
+      to: "2026-12-19",
+      startPct: 65.5,
+      widthPct: 31.2,
+      tone: "gold"
+    },
   ] as FocusTrack[],
   stack: [
     { name: "Astro", icon: "astro" },

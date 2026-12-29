@@ -866,7 +866,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 
 /* 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas */
 .swiss-bento{
-  padding-block:var(--space-8) var(--space-12);
+  padding-block:var(--space-8) var(--space-6);
 }
 .bento-header{
   display:flex;
@@ -953,11 +953,11 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   color:var(--muted);
 }
 
-/* Top-left: four woven repository motifs */
+/* Top-left: two featured project motifs */
 .repo-motifs{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:36px 28px;
+  gap:32px;
   margin-block:auto;
   padding-block:8px;
 }
@@ -965,14 +965,14 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:14px;
+  gap:22px;
   min-width:0;
   text-decoration:none!important;
 }
 .repo-motif svg{
   display:block;
   width:100%;
-  max-width:258px;
+  max-width:270px;
   height:auto;
   fill:none;
   transition:transform 220ms var(--ease-standard);
@@ -988,7 +988,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   line-height:1.5;
 }
 .repo-motif-label strong{
-  font-size:13.5px;
+  font-size:14px;
   font-weight:500;
   color:var(--fg);
   letter-spacing:-.01em;
@@ -1028,9 +1028,9 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 .pr-links{
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
   flex-wrap:wrap;
-  gap:8px 12px;
+  gap:8px 20px;
   font:400 11px/1.5 var(--font-body);
   color:var(--fg-2);
 }
@@ -1060,15 +1060,23 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 }
 .swiss-track-item{position:relative}
 .swiss-track-label{
-  display:block;
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
   font-size:12px;
   line-height:1.4;
   color:var(--fg-2);
   margin-bottom:8px;
 }
+.swiss-track-span{
+  font:400 10.5px/1.4 var(--font-mono);
+  color:var(--muted);
+  white-space:nowrap;
+}
 .swiss-track-stitches{
   display:grid;
-  grid-template-columns:repeat(16,minmax(0,1fr));
+  grid-template-columns:repeat(24,minmax(0,1fr));
   gap:4px 0;
   font:600 14px/1 var(--font-mono);
   text-align:center;
@@ -1117,6 +1125,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 
 /* 3. Editorial Pull-Quote Band on Open Canvas */
 .quote-band{
+  position:relative;
   padding-block:var(--space-12);
   border-bottom:1px dashed var(--rail);
   margin-bottom:var(--space-12);
@@ -1161,9 +1170,10 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 }
 
 /* 4. Arched Cross-Stitch Closing Canopy (Pure Buttonless Links) */
+.closing-pause{padding-top:var(--space-8)}
 .closing-cta{
   position:relative;
-  margin-top:var(--space-12);
+  margin-top:0;
   padding-block:var(--space-6) var(--space-8);
   border-top:1px dashed var(--rail);
   text-align:center;
@@ -1214,9 +1224,11 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   .closing-cta-inner{margin-top:-24px}
 }
 @media(max-width:600px){
-  .repo-motifs{grid-template-columns:1fr;gap:28px}
-  .repo-motif{gap:8px}
-  .repo-motif svg{height:104px}
+  .repo-motifs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .repo-motif{gap:12px}
+  .repo-motif svg{height:auto}
+  .repo-motif-label{flex-direction:column;align-items:center;gap:2px}
+  .repo-motif-label strong{font-size:12px;letter-spacing:-.02em}
   .pr-total strong{font-size:56px}
   .pr-links{justify-content:flex-start;gap:8px 14px}
   .closing-cta-inner{margin-top:var(--space-4)}
