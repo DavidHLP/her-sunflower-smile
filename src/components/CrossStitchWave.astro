@@ -13,6 +13,8 @@ const hash = (c: number, r: number, seed = 17) => {
   return n - Math.floor(n)
 }
 
+const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
+
 function buildWeave(cols: number) {
 const rows = variant === "arch" || variant === "hero" ? 24 : variant === "scattered" ? 16 : 8
 const step = 16
@@ -32,7 +34,9 @@ const buckets: Record<Tone, string> = {
   cream: ""
 }
 
+const cells: number[] = new Array(cols * rows).fill(0)
 const addMark = (col: number, row: number, tone: Tone) => {
+  cells[row * cols + col] = order.indexOf(tone)
   const x = padX + col * step
   const y = padY + row * step
   buckets[tone] += `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
@@ -187,14 +191,13 @@ if (variant === "hero") {
   }
 }
 
-  return { width, height, buckets }
+  return { width, height, buckets, cells: cells.join(""), cols, rows, step, padX, padY, r }
 }
 
 const isStrip = variant === "strip"
 const desktop = buildWeave(isStrip ? 36 : 100)
 const mobile = isStrip ? null : buildWeave(40)
 
-const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
 ---
 <div class={`stitch-wave stitch-wave--${variant}`} aria-hidden="true">
   {[desktop, ...(mobile ? [mobile] : [])].map((weave, i) => (
@@ -205,6 +208,13 @@ const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"
       height={weave.height}
       preserveAspectRatio="xMidYMid meet"
       role="presentation"
+      data-weave-cols={isStrip ? undefined : weave.cols}
+      data-weave-rows={isStrip ? undefined : weave.rows}
+      data-weave-step={isStrip ? undefined : weave.step}
+      data-weave-padx={isStrip ? undefined : weave.padX}
+      data-weave-pady={isStrip ? undefined : weave.padY}
+      data-weave-r={isStrip ? undefined : weave.r}
+      data-weave-cells={isStrip ? undefined : weave.cells}
     >
       {order.map(tone => weave.buckets[tone] && (
         <path class={`weave-mark weave-mark--${tone}`} d={weave.buckets[tone]} />
@@ -212,3 +222,9 @@ const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"
     </svg>
   ))}
 </div>
+
+{!isStrip && (
+  <script>
+    import "../scripts/sandwave"
+  </script>
+)}

@@ -1352,3 +1352,42 @@ html,body{overflow-x:clip}
   }
   .landing .closing-cta-inner{margin-top:-132px}
 }
+
+/* Interactive sand-wave canvas: drawn over the SVG only after it matches at rest. */
+.sandwave-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  pointer-events:none;
+  z-index:1;
+}
+.sandwave-canvas{visibility:hidden}
+.stitch-wave.sandwave-live > svg{visibility:hidden}
+.stitch-wave.sandwave-live > .sandwave-canvas{visibility:visible}
+@media (prefers-reduced-motion: reduce){
+  .sandwave-canvas{display:none}
+  .stitch-wave.sandwave-live > svg{visibility:visible}
+}
+
+/* Vertical dashed rails pause behind each full-bleed × tapestry.
+   Paint the page canvas (colour + linen micro-grid) on the band itself,
+   above the rails, so the dashes never slice through the woven stitches. */
+.landing .stitch-wave:is(.stitch-wave--hero,.stitch-wave--scattered,.stitch-wave--arch){
+  z-index:1;
+  overflow:visible;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(38, 28, 23, 0.055) 1px, transparent 0),
+    linear-gradient(to right, rgba(38, 28, 23, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 28, 23, 0.025) 1px, transparent 1px);
+  background-size:24px 24px, 24px 24px, 24px 24px;
+  background-attachment:scroll;
+}
+html[data-night] .landing .stitch-wave:is(.stitch-wave--hero,.stitch-wave--scattered,.stitch-wave--arch){
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(241, 227, 207, 0.055) 1px, transparent 0),
+    linear-gradient(to right, rgba(241, 227, 207, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 227, 207, 0.022) 1px, transparent 1px);
+}
