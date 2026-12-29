@@ -1,50 +1,55 @@
 /* Her Sunflower Smile — Tilemoor Botanical Cross-Stitch Editorial × Dusk Sunflower Gold */
 
 :root {
-  /* Light mode (Warm Cream Linen + Deep Forest Ink + Rich Sunflower Gold) */
+  /* Light mode (Warm Cream Linen + Espresso Ink + Sunflower Gold + Rose Pink) */
   --bg: #f7f2e7;
   --bg-deep: #efe8d8;
   --bg-lift: #fffdf8;
   --surface: #fffdf8;
   --surface-warm: #efe4cc;
-  --fg: #132e23;
-  --fg-2: #355043;
-  --muted: #5c7568;
-  --tone-2: #5c7568;
-  --meta: #b87a14;
-  --border: #d5ccb9;
-  --border-soft: #e6dfd0;
-  --rail: rgba(19, 46, 35, 0.16);
-  --reg-mark: #c48817;
+  --fg: #261c17;
+  --fg-2: #4a3b32;
+  --muted: #847266;
+  --tone-2: #786456;
+  --meta: #a96c1e;
+  --border: #dfd3c3;
+  --border-soft: #e9dfd1;
+  --rail: rgba(38, 28, 23, 0.16);
+  --reg-mark: #c8862b;
 
   /* Paper card surface */
   --card-bg: #fffdf8;
   --card-bg-hover: #fffaf0;
   --card-border: #d7cebc;
-  --card-ink: #132e23;
-  --card-ink-2: #385346;
-  --card-muted: #5c7568;
-  --card-accent: #b87a14;
+  --card-ink: #261c17;
+  --card-ink-2: #4a3b32;
+  --card-muted: #847266;
+  --card-accent: #a96c1e;
 
   /* Primary accent: Dusk Sunflower Gold */
-  --accent: #c48817;
-  --accent-bright: #e8b949;
-  --accent-on: #132e23;
+  --accent: #c8862b;
+  --accent-bright: #df9d3d;
+  --accent-on: #261c17;
   --accent-hover: #a6700d;
   --accent-active: #8b5c08;
   --accent-soft: rgba(232, 185, 73, 0.18);
 
+  /* Rose-pink contrast */
+  --accent-pink: #d45d7e;
+  --accent-pink-soft: #e58ca5;
+  --accent-pink-dim: rgba(212, 93, 126, 0.22);
+
   /* Cross-stitch botanical palette */
-  --stitch-deep: #1e4d37;
-  --stitch-forest: #2c6e49;
-  --stitch-sage: #4fa368;
-  --stitch-lime: #88c96f;
-  --stitch-gold: #c98c1a;
-  --stitch-gold-bright: #e8b949;
+  --stitch-deep: #d5c4b1;
+  --stitch-forest: #b9a18c;
+  --stitch-sage: #d45d7e;
+  --stitch-lime: #e58ca5;
+  --stitch-gold: #c8862b;
+  --stitch-gold-bright: #df9d3d;
 
   /* Semantic */
-  --success: #2c6e49;
-  --warn: #c48817;
+  --success: #a96c1e;
+  --warn: #c8862b;
   --danger: #b5453a;
 
   /* Typography */
@@ -86,7 +91,7 @@
 
   --elev-flat: none;
   --elev-ring: 0 0 0 1px var(--border);
-  --elev-raised: 0 18px 44px rgba(10, 26, 19, 0.16);
+  --elev-raised: 0 18px 44px rgba(38, 28, 23, 0.16);
   --focus-ring: 0 0 0 3px rgba(232, 185, 73, 0.42);
 
   --motion-fast: 150ms;
@@ -101,7 +106,7 @@
   /* Code surface */
   --code-bg: #fffdf8;
   --code-bar: #f3ecdc;
-  --code-fg: #132e23;
+  --code-fg: #261c17;
   --code-inline-bg: #ede5d4;
 }
 
@@ -139,11 +144,16 @@ html[data-night] {
   --accent-active: #c9822f;
   --accent-soft: rgba(224, 156, 90, 0.16);
 
+  /* Rose-pink contrast */
+  --accent-pink: #eb8da6;
+  --accent-pink-soft: #c96a86;
+  --accent-pink-dim: rgba(235, 141, 166, 0.28);
+
   /* Cross-stitch dusk sunset palette */
   --stitch-deep: #4c4037;
   --stitch-forest: #6e5949;
-  --stitch-sage: #9b5b32;
-  --stitch-lime: #ca7a55;
+  --stitch-sage: #c96a86;
+  --stitch-lime: #eb8da6;
   --stitch-gold: #e5bd5d;
   --stitch-gold-bright: #ffe127;
 

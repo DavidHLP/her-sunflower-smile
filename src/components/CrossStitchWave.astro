@@ -42,10 +42,10 @@ if (variant === "arch") {
         tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
         opacity = 0.96
       } else if (distFromOuter < 1.8) {
-        tone = col % 4 === 0 ? "gold" : "lime"
+        tone = col % 3 === 0 ? "lime" : "gold"
         opacity = 0.9
       } else if (distFromOuter < 3.4) {
-        tone = "sage"
+        tone = (col * 3 + row) % 4 === 0 ? "sage" : (col + row) % 2 === 0 ? "gold" : "lime"
         opacity = 0.82
       } else if (row < archInner) {
         tone = "forest"
@@ -84,10 +84,10 @@ if (variant === "arch") {
         tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
         opacity = 0.96
       } else if (distFromCrest < 1.35) {
-        tone = col % 4 === 0 ? "gold" : "lime"
+        tone = col % 3 === 0 ? "lime" : "gold"
         opacity = 0.9
       } else if (distFromCrest < 3.0) {
-        tone = "sage"
+        tone = (col * 3 + row) % 4 === 0 ? "sage" : (col + row) % 2 === 0 ? "gold" : "lime"
         opacity = 0.86
       } else if (distFromCrest < 5.0) {
         tone = "forest"

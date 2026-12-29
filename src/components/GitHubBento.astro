@@ -2,79 +2,178 @@
 import { githubSnapshot } from "../data/github"
 import { withBase } from "../lib/url"
 
-// 1. Real 12-month GitHub contributions ×-chart for Bottom-Center cell
+type Mark = { x: number; y: number; tone: string; opacity: number }
+const cross = (x: number, y: number, r = 2.8) =>
+  `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
+
+// Combine stitches of the same color into single paths to keep the markup light.
+function weave(marks: Mark[], radius = 2.8) {
+  const groups = new Map<string, { tone: string; opacity: number; d: string }>()
+  for (const m of marks) {
+    const opacity = Number(m.opacity.toFixed(2))
+    const key = `${m.tone}:${opacity}`
+    const d = cross(m.x, m.y, radius)
+    const group = groups.get(key)
+    if (group) group.d += d
+    else groups.set(key, { tone: m.tone, opacity, d })
+  }
+  return [...groups.values()]
+}
+
+// Top-left: four distinct woven motifs, one for each featured repository.
+const repoMotifs = githubSnapshot.featuredRepos.map((repo, index) => {
+  const marks: Mark[] = []
+  const cols = 23
+  const rows = 11
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = (col - (cols - 1) / 2) / 11
+      const y = (row - (rows - 1) / 2) / 5
+      let active = false
+      let tone = index % 2 === 0 ? "gold" : "pink"
+      if (index === 0) {
+        // Nested diamond, woven around a rose heart.
+        const diamond = Math.abs(x) + Math.abs(y) * 0.86
+        active = diamond <= 0.94 && (diamond > 0.72 || diamond < 0.5)
+        if (diamond < 0.28) tone = "pink"
+        else if (diamond < 0.5) tone = "pink-soft"
+        else tone = y < 0 ? "gold-bright" : "gold"
+      } else if (index === 1) {
+        // Two overlapping elliptical orbits, drawn as delicate woven rings.
+        const a = Math.hypot((x + 0.34) / 0.64, y / 0.94)
+        const b = Math.hypot((x - 0.34) / 0.64, y / 0.94)
+        active = Math.abs(a - 0.88) < 0.2 || Math.abs(b - 0.88) < 0.2 || Math.hypot(x, y) < 0.13
+        if (Math.abs(a - 0.88) < 0.2 && Math.abs(b - 0.88) < 0.2) tone = "gold-bright"
+        else if (Math.hypot(x, y) < 0.13) tone = "pink"
+        else if (Math.abs(a - 0.88) < 0.2) tone = "gold"
+        else tone = "pink"
+      } else if (index === 2) {
+        // A flowing interference ribbon.
+        const wave = Math.sin(x * Math.PI * 1.35) * 0.43
+        const envelope = Math.cos(x * Math.PI * 0.5)
+        active = Math.abs(y - wave) <= envelope * 0.62
+        tone = y < wave - 0.12 ? "pink" : y > wave + 0.23 ? "gold-bright" : "gold"
+      } else {
+        // Symmetric butterfly wings meeting at a rose center.
+        const ax = Math.abs(x)
+        const upper = Math.hypot((ax - 0.43) / 0.48, (y + 0.35) / 0.66)
+        const lower = Math.hypot((ax - 0.32) / 0.36, (y - 0.43) / 0.52)
+        active = upper <= 1 || lower <= 1
+        if (ax < 0.12) tone = "pink"
+        else if (upper <= 1) tone = upper > 0.72 ? "gold" : "gold-bright"
+        else tone = lower < 0.5 ? "pink-soft" : "pink"
+        if (upper < 0.36 && ax >= 0.12) tone = "pink"
+      }
+      const px = 8 + col * 11
+      const py = 8 + row * 11
+      if (active) marks.push({ x: px, y: py, tone, opacity: 0.92 })
+      else if ((col + row * 3) % 13 === 0 && Math.abs(x) > 0.65 && Math.abs(y) > 0.65) {
+        marks.push({ x: px, y: py, tone: "deep", opacity: 0.5 })
+      }
+    }
+  }
+  return { repo, paths: weave(marks, 2.7) }
+})
+
+// Top-right: three cross-stitch streams converging into a single thread.
+const flowMarks: Mark[] = []
+const flowStarts = [24, 104, 184]
+const flowTones = ["gold", "pink", "gold-bright"]
+const usedFlow = new Set<string>()
+function flowMark(col: number, row: number, tone: string, opacity: number) {
+  const key = `${col}:${row}`
+  if (usedFlow.has(key)) return
+  usedFlow.add(key)
+  flowMarks.push({ x: 8 + col * 11, y: 8 + row * 12, tone, opacity })
+}
+flowStarts.forEach((start, i) => {
+  for (let col = 0; col <= 27; col++) {
+    const t = col / 27
+    const ease = t * t * (3 - 2 * t)
+    const y = start + (104 - start) * ease
+    const center = Math.round((y - 8) / 12)
+    const spread = t < 0.45 ? 1 : 0
+    for (let offset = -spread; offset <= spread; offset++) {
+      if (offset !== 0 && (col + i) % 2 !== 0) continue
+      flowMark(col, center + offset, flowTones[i], offset === 0 ? (t < 0.15 ? 0.55 : 0.94) : 0.55)
+    }
+    if (i === 0 && t < 0.25) {
+      flowMark(col, center - 1, flowTones[i], 0.55)
+    }
+  }
+})
+for (let col = 28; col <= 36; col++) {
+  const row = 8
+  flowMark(col, row, col % 2 === 0 ? "pink" : "gold", col === 36 ? 1 : 0.95)
+  const distance = Math.abs(col - 31)
+  if (distance <= 2) {
+    for (let dy = 1; dy <= 3 - distance; dy++) {
+      flowMark(col, row - dy, dy === 3 - distance ? "pink-soft" : "pink", 0.85)
+      flowMark(col, row + dy, dy === 3 - distance ? "gold-bright" : "gold", 0.85)
+    }
+  }
+}
+const flowPaths = weave(flowMarks, 2.7)
+const trailLabels = ["novel-sound · 22", "codebase-memory-mcp · 9", "Themis"]
+
+// Bottom-center: real monthly GitHub contributions.
 const months = githubSnapshot.monthlyContributions
 const maxMonthly = Math.max(...months.map(m => m.count))
-const chartRows = 8
-const chartCols = months.length
-const chartStepX = 20
-const chartStepY = 15
-const chartW = (chartCols - 1) * chartStepX + 24
-const chartH = (chartRows - 1) * chartStepY + 24
-const chartMarks: Array<{ x: number; y: number; tone: string; opacity: number }> = []
+const chartRows = 9
+const chartMarks: Mark[] = []
 months.forEach((item, colIdx) => {
   const filled = Math.max(1, Math.round((item.count / maxMonthly) * chartRows))
-  for (let rowFromBottom = 0; rowFromBottom < filled; rowFromBottom++) {
-    const row = chartRows - 1 - rowFromBottom
+  for (let rowFromBottom = 0; rowFromBottom < chartRows; rowFromBottom++) {
+    const active = rowFromBottom < filled
     const ratio = (rowFromBottom + 1) / chartRows
-    const isTop = rowFromBottom === filled - 1
-    const tone = isTop && ratio >= 0.6 ? "gold-bright" : ratio >= 0.5 ? "gold" : ratio >= 0.25 ? "lime" : "sage"
+    const tone = !active ? "deep" : ratio > 0.72 ? "pink" : ratio > 0.55 ? "pink-soft" : ratio > 0.22 ? "gold" : "gold-bright"
+    if (!active) continue
     chartMarks.push({
-      x: 12 + colIdx * chartStepX,
-      y: 12 + row * chartStepY,
+      x: 12 + colIdx * 20,
+      y: 12 + (chartRows - 1 - rowFromBottom) * 16,
       tone,
-      opacity: isTop ? 0.96 : 0.78
+      opacity: active ? 0.95 : 0.25
     })
   }
 })
+const chartPaths = weave(chartMarks, 3.4)
 
-// 2. Pure ×-constructed Sunflower Bloom emblem for Bottom-Right cell
-const bGrid = 17
+// Bottom-right: rose heart radiating into sunflower-gold petals.
+const bGrid = 19
 const bStep = 14
 const bSize = (bGrid - 1) * bStep + 24
 const bCenter = (bGrid - 1) / 2
-const bloomMarks: Array<{ x: number; y: number; tone: string; opacity: number }> = []
+const bloomMarks: Mark[] = []
 for (let c = 0; c < bGrid; c++) {
   for (let r = 0; r < bGrid; r++) {
     const dx = c - bCenter
     const dy = r - bCenter
     const dist = Math.hypot(dx, dy)
     const angle = Math.atan2(dy, dx)
-    const petalOuter = 6.6 + Math.cos(angle * 10) * 1.35
-    if (dist <= 2.3) {
-      bloomMarks.push({
-        x: 12 + c * bStep,
-        y: 12 + r * bStep,
-        tone: dist < 1.25 ? "gold-bright" : "gold",
-        opacity: 0.98
-      })
-    } else if (dist <= petalOuter && dist >= 2.75) {
+    const petalOuter = 7.35 + Math.cos(angle * 10) * 1.35
+    let tone = ""
+    let opacity = 0.93
+    if (dist <= 2.5) tone = dist < 1.5 ? "pink" : "pink-soft"
+    else if (dist <= petalOuter && dist >= 3) {
       const isTip = dist > petalOuter - 1.35
-      bloomMarks.push({
-        x: 12 + c * bStep,
-        y: 12 + r * bStep,
-        tone: isTip ? "gold-bright" : dist > 4.6 ? "gold" : "lime",
-        opacity: isTip ? 0.95 : 0.85
-      })
-    } else if (dist <= 8.2 && ((c * 13 + r * 7) % 5 === 0)) {
-      bloomMarks.push({
-        x: 12 + c * bStep,
-        y: 12 + r * bStep,
-        tone: "deep",
-        opacity: 0.36
-      })
+      tone = dist < 3.65 ? "pink-soft" : isTip ? "gold-bright" : "gold"
+    } else if (dist <= 9 && ((c * 13 + r * 7) % 5 === 0)) {
+      tone = "deep"
+      opacity = 0.36
     }
+    if (tone) bloomMarks.push({ x: 12 + c * bStep, y: 12 + r * bStep, tone, opacity })
   }
 }
+const bloomPaths = weave(bloomMarks, 3.1)
 
-// 3. Pure ×-stitch timeline track definitions for Bottom-Left cell (16 slots across Q1..Q4)
+// Bottom-left: staggered cross-stitch rhythm across four quarters.
 const trackBars = [
-  { labelZh: "Themis · 助手规则", labelEn: "Themis · Agent rules", start: 2, len: 10, tone: "gold" },
-  { labelZh: "UltiCode & BossAnalyze", labelEn: "UltiCode & BossAnalyze", start: 1, len: 13, tone: "sage" },
-  { labelZh: "捧葵含笑 · 写作与图形", labelEn: "Her Sunflower Smile", start: 8, len: 8, tone: "gold-bright" }
+  { labelZh: "Themis", labelEn: "Themis", start: 2, len: 10, tones: ["gold", "gold-bright"] },
+  { labelZh: "UltiCode & BossAnalyze", labelEn: "UltiCode & BossAnalyze", start: 1, len: 13, tones: ["pink", "pink-soft"] },
+  { labelZh: "捧葵含笑", labelEn: "Her Sunflower Smile", start: 8, len: 8, tones: ["gold-bright", "gold"] }
 ]
 
-// 4. 3x16 mini × ratio bar for the editorial pull-quote
+// Editorial pull-quote motif.
 const quoteMarks: Array<{ x: number; y: number; active: boolean }> = []
 for (let c = 0; c < 16; c++) {
   for (let r = 0; r < 3; r++) {
@@ -82,7 +181,6 @@ for (let c = 0; c < 16; c++) {
   }
 }
 ---
-<!-- 1. Open 2x4 Hairline Tech & Open-Source Stack Strip (Zero card fill, zero button boxes) -->
 <section class="stack-band" aria-labelledby="stack-heading">
   <div class="stack-head">
     <p id="stack-heading" class="stack-lead">
@@ -113,7 +211,7 @@ for (let c = 0; c < 16; c++) {
   </div>
 </section>
 
-<!-- 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas (Zero card chrome, zero buttons) -->
+<!-- 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas -->
 <section class="gh-bento swiss-bento" aria-labelledby="github-bento-title">
   <div class="bento-header">
     <div>
@@ -122,103 +220,61 @@ for (let c = 0; c < 16; c++) {
         <span lang="en">GITHUB · @{githubSnapshot.username}</span>
       </span>
       <h2 id="github-bento-title" class="split-heading">
-        <span data-lang="zh">
-          在公开代码里打磨工具。<span class="tone-2">从助手规则到全栈项目。</span>
-        </span>
-        <span data-lang="en">
-          Code in the open.<span class="tone-2">Shipped on GitHub.</span>
-        </span>
+        <span data-lang="zh">在公开代码里打磨工具。</span>
+        <span data-lang="en">Code in the open.</span>
       </h2>
     </div>
-    <a class="editorial-link" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">
-      <span data-lang="zh">GitHub 主页 ↗</span>
-      <span data-lang="en">GitHub profile ↗</span>
-    </a>
+    <a class="editorial-link" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 
   <div class="swiss-grid">
-    <!-- Row 1: Asymmetric 2-Column Open Grid (1.38fr / 1fr) -->
     <div class="swiss-row swiss-row--top">
-      <!-- Top-Left Wide Cell: Featured Repositories -->
       <div class="swiss-cell swiss-cell--repos">
-        <div class="cell-kicker" lang="en">
-          <span>DavidHLP / repositories</span>
-          <span>{githubSnapshot.publicRepos} public</span>
-        </div>
-        <ul class="open-list">
-          {githubSnapshot.featuredRepos.map(repo => (
-            <li>
-              <a class="open-row" href={repo.url} target="_blank" rel="noopener noreferrer">
-                <div class="open-row-main">
-                  <div class="open-row-head">
-                    <span class="row-x" aria-hidden="true">×</span>
-                    <strong lang="en">{repo.name}</strong>
-                    <span class="open-row-meta" lang="en">
-                      {repo.language}{repo.stars > 0 ? ` · ★ ${repo.stars}` : ""}
-                    </span>
-                  </div>
-                  <p>
-                    <span data-lang="zh">{repo.descZh}</span>
-                    <span data-lang="en">{repo.descEn}</span>
-                  </p>
-                </div>
-                <span class="open-row-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div class="swiss-foot">
-          <h3>
-            <span data-lang="zh">精选公开仓库</span>
-            <span data-lang="en">Featured repositories</span>
-          </h3>
-          <p>
-            <span data-lang="zh">覆盖 AI 编程助手规则、全栈平台与本站源码，全部开源可查。</span>
-            <span data-lang="en">Agent guardrails, full-stack platforms, and this site — all open on GitHub.</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- Top-Right Tall Cell: Open-Source Trail connected by delicate vertical hairline -->
-      <div class="swiss-cell swiss-cell--trail">
-        <div class="cell-kicker" lang="en">
-          <span>upstream &amp; commits</span>
-          <span>{githubSnapshot.totalPRs} PRs / yr</span>
-        </div>
-        <div class="open-trail">
-          {githubSnapshot.trail.map((step, i) => (
-            <a class="open-trail-item" href={step.url} target="_blank" rel="noopener noreferrer">
-              <span class="open-trail-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <div class="open-trail-body">
-                <span class="open-trail-badge">
-                  <span data-lang="zh">{step.badgeZh}</span>
-                  <span data-lang="en">{step.badgeEn}</span>
-                </span>
-                <strong lang="en">{step.title}</strong>
-                <p>
-                  <span data-lang="zh">{step.detailZh}</span>
-                  <span data-lang="en">{step.detailEn}</span>
-                </p>
-              </div>
+        <div class="repo-motifs">
+          {repoMotifs.map(({ repo, paths }) => (
+            <a class="repo-motif" href={repo.url} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 258 126" aria-hidden="true">
+                {paths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
+              </svg>
+              <span class="repo-motif-label" lang="en">
+                <strong>{repo.name}</strong>
+                <span>{repo.language}{repo.stars > 0 ? ` · ★ ${repo.stars}` : ""}</span>
+              </span>
             </a>
           ))}
         </div>
         <div class="swiss-foot">
-          <h3>
-            <span data-lang="zh">近期开源足迹</span>
-            <span data-lang="en">Open-source trail</span>
-          </h3>
-          <p>
-            <span data-lang="zh">除自建仓库外，也持续向上游开源项目提交功能与修复。</span>
-            <span data-lang="en">Upstream fixes and Linux desktop ports alongside personal repos.</span>
-          </p>
+          <h3><span data-lang="zh">公开仓库</span><span data-lang="en">Repositories</span></h3>
+          <p lang="en">{githubSnapshot.publicRepos} repos · Python / Java / Astro</p>
+        </div>
+      </div>
+
+      <div class="swiss-cell swiss-cell--trail">
+        <span class="swiss-joint swiss-joint--top" aria-hidden="true">×</span>
+        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
+        <div class="pr-total" lang="en">
+          <strong>{githubSnapshot.totalPRs}</strong>
+          <span>PRs / yr</span>
+        </div>
+        <div class="swiss-svg pr-flow" aria-hidden="true">
+          <svg viewBox="0 0 416 216" preserveAspectRatio="xMidYMid meet">
+            {flowPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
+          </svg>
+        </div>
+        <div class="pr-links" lang="en">
+          {githubSnapshot.trail.map((step, i) => (
+            <a href={step.url} target="_blank" rel="noopener noreferrer" aria-label={step.title}>
+              <i class={i === 1 ? "pr-link-x pr-link-x--pink" : "pr-link-x"} aria-hidden="true">×</i>{trailLabels[i]}
+            </a>
+          ))}
+        </div>
+        <div class="swiss-foot">
+          <h3><span data-lang="zh">开源足迹</span><span data-lang="en">Open-source trail</span></h3>
         </div>
       </div>
     </div>
 
-    <!-- Row 2: Equal 3-Column Open Grid (1fr / 1fr / 1fr) -->
     <div class="swiss-row swiss-row--bottom">
-      <!-- Bottom-Left Cell: Pure ×-Stitch Project Tracks Timeline -->
       <div class="swiss-cell">
         <div class="swiss-timeline">
           <div class="swiss-timeline-cols" lang="en">
@@ -232,81 +288,48 @@ for (let c = 0; c < 16; c++) {
                   <span data-lang="en">{t.labelEn}</span>
                 </span>
                 <div class="swiss-track-stitches" aria-hidden="true">
-                  {Array.from({ length: 16 }).map((_, idx) => {
+                  {t.tones.map(tone => Array.from({ length: 16 }).map((_, idx) => {
                     const active = idx >= t.start && idx < t.start + t.len
-                    return <span class={active ? `x-dot x-dot--${t.tone}` : "x-dot x-dot--off"}>×</span>
-                  })}
+                    return <span class={active ? `x-dot x-dot--${tone}` : "x-dot x-dot--off"}>×</span>
+                  }))}
                 </div>
               </div>
             ))}
           </div>
         </div>
         <div class="swiss-foot">
-          <h3>
-            <span data-lang="zh">年度项目主线</span>
-            <span data-lang="en">Project tracks</span>
-          </h3>
-          <p>
-            <span data-lang="zh">三条并行主线：编程助手规则、后端全栈工程与写作实验。</span>
-            <span data-lang="en">Three active tracks across agent guardrails, full-stack systems, and writing.</span>
-          </p>
+          <h3><span data-lang="zh">项目主线</span><span data-lang="en">Project tracks</span></h3>
+          <p lang="en">2026</p>
         </div>
       </div>
 
-      <!-- Bottom-Center Cell: 6,117 Real GitHub Activity ×-Chart -->
       <div class="swiss-cell">
-        <div class="swiss-activity-head">
-          <strong lang="en">{githubSnapshot.totalContributions.toLocaleString("en-US")}</strong>
-          <span>
-            <span data-lang="zh">近一年贡献（{githubSnapshot.totalCommits.toLocaleString("en-US")} 次提交）</span>
-            <span data-lang="en">contributions ({githubSnapshot.totalCommits.toLocaleString("en-US")} commits)</span>
-          </span>
+        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
+        <div class="swiss-activity-head" lang="en">
+          <strong>{githubSnapshot.totalContributions.toLocaleString("en-US")}</strong>
+          <span><span lang="zh-CN" data-lang="zh">贡献</span><span data-lang="en">contributions</span></span>
         </div>
-        <div class="swiss-svg" aria-hidden="true">
-          <svg viewBox={`0 0 ${chartW} ${chartH}`} width={chartW} height={chartH} preserveAspectRatio="xMidYMax meet">
-            {chartMarks.map(m => (
-              <path
-                class={`stitch-mark stitch-mark--${m.tone}`}
-                d={`M${m.x - 3.3} ${m.y - 3.3}L${m.x + 3.3} ${m.y + 3.3}M${m.x + 3.3} ${m.y - 3.3}L${m.x - 3.3} ${m.y + 3.3}`}
-                opacity={m.opacity}
-              />
-            ))}
+        <div class="swiss-svg swiss-svg--chart" aria-hidden="true">
+          <svg viewBox="0 0 244 152" preserveAspectRatio="xMidYMid meet">
+            {chartPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
           </svg>
         </div>
         <div class="swiss-foot">
-          <h3>
-            <span data-lang="zh">GitHub 活跃节奏</span>
-            <span data-lang="en">GitHub activity</span>
-          </h3>
-          <p>
-            <span data-lang="zh">2026 年 1–12 月真实贡献密度，峰值 9 月达 1,012 次。</span>
-            <span data-lang="en">Real monthly cadence across 2026, peaking at 1,012 in Sep.</span>
-          </p>
+          <h3><span data-lang="zh">活跃节奏</span><span data-lang="en">GitHub activity</span></h3>
+          <p lang="en">2026 · 01 — 12</p>
         </div>
       </div>
 
-      <!-- Bottom-Right Cell: ×-Constructed Sunflower Bloom Emblem -->
       <div class="swiss-cell swiss-cell--bloom">
+        <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
         <div class="swiss-svg swiss-svg--bloom" aria-hidden="true">
-          <svg viewBox={`0 0 ${bSize} ${bSize}`} width={bSize} height={bSize} preserveAspectRatio="xMidYMid meet">
-            {bloomMarks.map(m => (
-              <path
-                class={`stitch-mark stitch-mark--${m.tone}`}
-                d={`M${m.x - 3.1} ${m.y - 3.1}L${m.x + 3.1} ${m.y + 3.1}M${m.x + 3.1} ${m.y - 3.1}L${m.x - 3.1} ${m.y + 3.1}`}
-                opacity={m.opacity}
-              />
-            ))}
+          <svg viewBox={`0 0 ${bSize} ${bSize}`} preserveAspectRatio="xMidYMid meet">
+            {bloomPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
           </svg>
         </div>
         <div class="swiss-foot">
-          <h3>
-            <span data-lang="zh">向日葵与开源图谱</span>
-            <span data-lang="en">Sunflower &amp; craft</span>
-          </h3>
-          <p>
-            <span data-lang="zh">137.5° 黄金角排布 · TypeScript / Python / Java / Rust / Astro。</span>
-            <span data-lang="en">137.5° golden angle · TypeScript, Python, Java, Rust &amp; Astro.</span>
-          </p>
+          <h3><span data-lang="zh">向日葵</span><span data-lang="en">Sunflower</span></h3>
+          <p lang="en">137.5°</p>
         </div>
       </div>
     </div>
@@ -343,7 +366,7 @@ for (let c = 0; c < 16; c++) {
       <svg viewBox="0 0 248 48" width="248" height="48">
         {quoteMarks.map(m => (
           <path
-            class={m.active ? "stitch-mark stitch-mark--gold" : "stitch-mark stitch-mark--deep"}
+            class={m.active ? (m.y === 23 ? "stitch-mark stitch-mark--pink" : "stitch-mark stitch-mark--gold") : "stitch-mark stitch-mark--deep"}
             d={`M${m.x - 3.6} ${m.y - 3.6}L${m.x + 3.6} ${m.y + 3.6}M${m.x + 3.6} ${m.y - 3.6}L${m.x - 3.6} ${m.y + 3.6}`}
             opacity={m.active ? 0.96 : 0.45}
           />

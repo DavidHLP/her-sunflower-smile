@@ -24,7 +24,7 @@ export interface FocusTrack {
   span: string
   startPct: number
   widthPct: number
-  tone: "gold" | "sage" | "ink"
+  tone: "gold" | "pink" | "ink"
 }
 
 export interface StackItem {
@@ -138,7 +138,7 @@ export const githubSnapshot = {
       span: "02 – 12",
       startPct: 24,
       widthPct: 68,
-      tone: "sage"
+      tone: "pink"
     },
     {
       labelZh: "捧葵含笑 · 博客与视觉",
