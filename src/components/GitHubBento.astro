@@ -1,199 +1,144 @@
 ---
 import { githubSnapshot } from "../data/github"
 import { withBase } from "../lib/url"
-import StitchPause from "./StitchPause.astro"
+import CrossStitchWave from "./CrossStitchWave.astro"
 
-type Mark = { x: number; y: number; tone: string; opacity: number }
-const cross = (x: number, y: number, r = 2.8) =>
+type Tone = "ghost" | "deep" | "mid" | "gold" | "bright" | "pink" | "cream"
+
+const xPath = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
 
-// Combine stitches of the same color into single paths to keep the markup light.
-function weave(marks: Mark[], radius = 2.8) {
-  const groups = new Map<string, { tone: string; opacity: number; d: string }>()
-  for (const m of marks) {
-    const opacity = Number(m.opacity.toFixed(2))
-    const key = `${m.tone}:${opacity}`
-    const d = cross(m.x, m.y, radius)
-    const group = groups.get(key)
-    if (group) group.d += d
-    else groups.set(key, { tone: m.tone, opacity, d })
+// 1. Top-Right: Tilemoor Image 3-style chunky proportional × grid (3 rows × 16 cols = 48 cells)
+// Maps the 37 real merged upstream PRs (22 + 9 + 6) across 48 chunky woven × cells
+const prCols = 16
+const prRows = 3
+const prStep = 18
+const prR = 5.3
+const prW = (prCols - 1) * prStep + 20
+const prH = (prRows - 1) * prStep + 20
+const prBuckets: Record<Tone, string> = {
+  ghost: "",
+  deep: "",
+  mid: "",
+  gold: "",
+  bright: "",
+  pink: "",
+  cream: ""
+}
+const prOrder: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
+// Fill column-major so vertical blocks read cleanly left-to-right (like Tilemoor Image 3)
+let prIdx = 0
+for (let c = 0; c < prCols; c++) {
+  for (let row = 0; row < prRows; row++) {
+    let tone: Tone = "ghost"
+    if (prIdx < 22) tone = "pink"
+    else if (prIdx < 31) tone = "bright"
+    else if (prIdx < 37) tone = "gold"
+    else tone = "ghost"
+    prBuckets[tone] += xPath(10 + c * prStep, 10 + row * prStep, prR)
+    prIdx++
   }
-  return [...groups.values()]
 }
 
-// Top-left: recognizable cross-stitch symbols for the two featured projects.
-const motifTones: Record<string, string> = {
-  d: "forest",
-  Y: "gold-bright",
-  G: "gold",
-  P: "pink",
-  p: "pink-soft"
-}
-const motifArt: Record<string, string[]> = {
-  // A setting sun and its reflection on the Omarchy desktop.
-  "omarchy-velvet-dusk": [
-  "ddddddddddddddddddddddddddddd",
-  "d...........................d",
-  "d......Y......Y......Y......d",
-  "d.......Y.....Y.....Y.......d",
-  "d...........................d",
-  "d..G........YYYYY........G..d",
-  "d...G.....YYYYYYYYY.....G...d",
-  "d........GGGGGGGGGGG........d",
-  "d.......GGGGGGGGGGGGG.......d",
-  "d......GGGGGGGGGGGGGGG......d",
-  "d.PP...GGGGGGGGGGGGGGG...PP.d",
-  "d......PPPPPPPPPPPPPPP......d",
-  "d......PPPPPPPPPPPPPPP......d",
-  "d......PPPPPPPPPPPPPPP......d",
-  "d.PPPPPPPPPPPPPPPPPPPPPPPPP.d",
-  "d...........................d",
-  "d......GGGGGGGGGGGGGGG......d",
-  "d.........PPPPPPPPP.........d",
-  "d............YYY............d",
-  "ddddddddddddddddddddddddddddd",
-  ".............ddd.............",
-  ".............ddd.............",
-  ".........ddddddddddd.........",
-],
-  // Themis: the scales of justice.
-  "Themis": [
-  "..............P..............",
-  ".............PPP.............",
-  ".....P........G........P.....",
-  ".....GGGGGGGGGPGGGGGGGGG.....",
-  ".....p........G........p.....",
-  "....p.p.......G.......p.p....",
-  "...p...p......G......p...p...",
-  "..p.....p.....G.....p.....p..",
-  ".p.......p....G....p.......p.",
-  ".p.......p....G....p.......p.",
-  "YYYYYYYYYYY...G...YYYYYYYYYYY",
-  ".GGGGGGGGG....G....GGGGGGGGG.",
-  "..GGGGGGG.....G.....GGGGGGG..",
-  "....PPP.......G.......PPP....",
-  "..............G..............",
-  "..............G..............",
-  "..............G..............",
-  "..............G..............",
-  "..............G..............",
-  ".............GGG.............",
-  "............GGGGG............",
-  "..........GGGGGGGGG..........",
-  ".......PPPPPPPPPPPPPPP.......",
-]
-}
-
-function drawArt(rows: string[], radius: number) {
-  const marks: Mark[] = []
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      const cell = row[x]
-      if (cell !== ".") {
-        marks.push({ x: 8 + x * 10, y: 8 + y * 10, tone: motifTones[cell], opacity: cell === "d" ? 0.8 : 0.96 })
-      }
-    }
-  })
-  return weave(marks, radius)
-}
-const repoMotifs = githubSnapshot.featuredRepos.map(repo => ({
-  repo,
-  paths: drawArt(motifArt[repo.name], 2.8)
-}))
-
-// Top-right: Git branches forking from and merging back into the main trunk.
-const mergeArt = [
-  ".....................................",
-  ".....................................",
-  "..............P......................",
-  ".........PPPPPYPPPPPP................",
-  "........P.....P......P...............",
-  ".......P..............P..............",
-  "......P................P....PPP......",
-  ".....P..................P..P...P.....",
-  "...GP...G................PP..Y..P..G.",
-  ".GGYGGGGYGGGGGGGGGGGGGGGGGP.YYY.PGGYG",
-  "...G....Gp...............pp..Y..P..G.",
-  "..........p.............p..P...P.....",
-  "...........p...........p....PPP......",
-  "............p.........p..............",
-  ".............p...p...p...............",
-  "..............pppYppp................",
-  ".................p...................",
-  ".....................................",
-  ".....................................",
-]
-const flowPaths = drawArt(mergeArt, 2.6)
 const trailLabels = ["novel-sound · 22", "codebase-memory-mcp · 9", "b-end-design-system-skill · 6"]
+const trailTones = ["pink", "bright", "gold"]
 
-// Bottom-center: real monthly GitHub contributions.
+// 2. Bottom-Center: Tilemoor Image 2 "Reports" chunky 12-month × bar chart with ghost weave backdrop
 const months = githubSnapshot.monthlyContributions
 const maxMonthly = Math.max(...months.map(m => m.count))
+const chartCols = months.length
 const chartRows = 9
-const chartMarks: Mark[] = []
+const chartStep = 18
+const chartR = 5.2
+const chartW = (chartCols - 1) * chartStep + 20
+const chartH = (chartRows - 1) * chartStep + 20
+const chartBuckets: Record<Tone, string> = {
+  ghost: "",
+  deep: "",
+  mid: "",
+  gold: "",
+  bright: "",
+  pink: "",
+  cream: ""
+}
 months.forEach((item, colIdx) => {
   const filled = Math.max(1, Math.round((item.count / maxMonthly) * chartRows))
   for (let rowFromBottom = 0; rowFromBottom < chartRows; rowFromBottom++) {
-    const active = rowFromBottom < filled
+    const row = chartRows - 1 - rowFromBottom
+    const x = 10 + colIdx * chartStep
+    const y = 10 + row * chartStep
+    if (rowFromBottom >= filled) {
+      chartBuckets.ghost += xPath(x, y, chartR)
+      continue
+    }
     const ratio = (rowFromBottom + 1) / chartRows
-    const tone = !active ? "deep" : ratio > 0.72 ? "pink" : ratio > 0.55 ? "pink-soft" : ratio > 0.22 ? "gold" : "gold-bright"
-    if (!active) continue
-    chartMarks.push({
-      x: 12 + colIdx * 20,
-      y: 12 + (chartRows - 1 - rowFromBottom) * 16,
-      tone,
-      opacity: active ? 0.95 : 0.25
-    })
+    const isPeak = rowFromBottom === filled - 1 && ratio >= 0.72
+    const tone: Tone = isPeak
+      ? "cream"
+      : ratio >= 0.62
+        ? "pink"
+        : ratio >= 0.42
+          ? "bright"
+          : ratio >= 0.22
+            ? "gold"
+            : "mid"
+    chartBuckets[tone] += xPath(x, y, chartR)
   }
 })
-const chartPaths = weave(chartMarks, 3.4)
 
-// Bottom-right: rose heart radiating into sunflower-gold petals.
-const bGrid = 19
-const bStep = 14
-const bSize = (bGrid - 1) * bStep + 24
-const bCenter = (bGrid - 1) / 2
-const bloomMarks: Mark[] = []
-for (let c = 0; c < bGrid; c++) {
-  for (let r = 0; r < bGrid; r++) {
-    const dx = c - bCenter
-    const dy = r - bCenter
-    const dist = Math.hypot(dx, dy)
-    const angle = Math.atan2(dy, dx)
-    const petalOuter = 7.35 + Math.cos(angle * 10) * 1.35
-    let tone = ""
-    let opacity = 0.93
-    if (dist <= 2.5) tone = dist < 1.5 ? "pink" : "pink-soft"
-    else if (dist <= petalOuter && dist >= 3) {
-      const isTip = dist > petalOuter - 1.35
-      tone = dist < 3.65 ? "pink-soft" : isTip ? "gold-bright" : "gold"
-    } else if (dist <= 9 && ((c * 13 + r * 7) % 5 === 0)) {
-      tone = "deep"
-      opacity = 0.36
-    }
-    if (tone) bloomMarks.push({ x: 12 + c * bStep, y: 12 + r * bStep, tone, opacity })
+// 3. Bottom-Right: High-density 137.5° golden-angle phyllotaxis rosette over faint woven × fabric
+const rosSize = 236
+const rosCenter = rosSize / 2
+let rosGhost = ""
+for (let c = 0; c < 13; c++) {
+  for (let row = 0; row < 13; row++) {
+    rosGhost += xPath(14 + c * 17.3, 14 + row * 17.3, 4.4)
   }
 }
-const bloomPaths = weave(bloomMarks, 3.1)
-
-// Bottom-left: actual 2026 activity across the year.
-const timelineSlots = 24
-const trackTone = (index: number) => index === 0 ? ["pink", "pink-soft"] : ["gold", "gold-bright"]
-const slotFor = (date: string) => {
-  const time = Date.parse(date + "T00:00:00Z")
-  const start = Date.UTC(2026, 0, 1)
-  const end = Date.UTC(2027, 0, 1)
-  return Math.min(timelineSlots - 1, Math.floor(((time - start) / (end - start)) * timelineSlots))
+const goldenAngle = Math.PI * (3 - Math.sqrt(5))
+const rosSeeds: Array<{ cx: number; cy: number; r: number; tone: Tone; opacity: number }> = []
+const seedCount = 144
+for (let i = 1; i <= seedCount; i++) {
+  const t = i / seedCount
+  const rad = Math.sqrt(t) * 96
+  const theta = i * goldenAngle
+  const cx = rosCenter + Math.cos(theta) * rad
+  const cy = rosCenter + Math.sin(theta) * rad
+  const dotR = 1.85 + Math.pow(t, 0.7) * 2.15
+  const tone: Tone = t < 0.24 ? "pink" : t < 0.52 ? "bright" : t < 0.84 ? "gold" : "cream"
+  rosSeeds.push({
+    cx: Number(cx.toFixed(1)),
+    cy: Number(cy.toFixed(1)),
+    r: Number(dotR.toFixed(2)),
+    tone,
+    opacity: Number((t > 0.88 ? 0.86 : 0.94).toFixed(2))
+  })
 }
 
-// Editorial pull-quote motif.
-const quoteMarks: Array<{ x: number; y: number; active: boolean }> = []
-for (let c = 0; c < 16; c++) {
-  for (let r = 0; r < 3; r++) {
-    quoteMarks.push({ x: 8 + c * 15, y: 8 + r * 15, active: c < 6 })
+// 4. Pull-Quote: Tilemoor Image 3-style chunky 3×18 ratio × grid
+const qCols = 18
+const qRows = 3
+const qStep = 16
+const qR = 4.7
+const qW = (qCols - 1) * qStep + 16
+const qH = (qRows - 1) * qStep + 16
+let qPink = ""
+let qGhost = ""
+for (let c = 0; c < qCols; c++) {
+  for (let row = 0; row < qRows; row++) {
+    const p = xPath(8 + c * qStep, 8 + row * qStep, qR)
+    if (c < 7) qPink += p
+    else qGhost += p
   }
+}
+
+// Project tags for Top-Left cell
+const repoMeta: Record<string, { zh: string; en: string }> = {
+  "omarchy-velvet-dusk": { zh: "Hyprland · Velvet Dusk 桌面主题", en: "Hyprland · Velvet Dusk theme" },
+  Themis: { zh: "AI 编程助手权限与交付规则", en: "Coding-agent guardrails & rules" }
 }
 ---
+<!-- 1. Open 2x4 Hairline Tech Stack Strip -->
 <section class="stack-band" aria-labelledby="stack-heading">
   <div class="stack-head">
     <p id="stack-heading" class="stack-lead">
@@ -233,8 +178,12 @@ for (let c = 0; c < 16; c++) {
         <span lang="en">GITHUB · @{githubSnapshot.username}</span>
       </span>
       <h2 id="github-bento-title" class="split-heading">
-        <span data-lang="zh">在公开代码里打磨工具。</span>
-        <span data-lang="en">Code in the open.</span>
+        <span data-lang="zh">
+          在公开代码里打磨工具。<span class="tone-2">从系统主题到编码规则。</span>
+        </span>
+        <span data-lang="en">
+          Code in the open.<span class="tone-2">Themes, guardrails &amp; upstream fixes.</span>
+        </span>
       </h2>
     </div>
     <a class="editorial-link" href={githubSnapshot.profileUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -242,17 +191,25 @@ for (let c = 0; c < 16; c++) {
 
   <div class="swiss-grid">
     <div class="swiss-row swiss-row--top">
+      <!-- Top-Left: Woven twilight tapestry strip + 2 crisp hairline rows (omarchy-velvet-dusk & Themis) -->
       <div class="swiss-cell swiss-cell--repos">
-        <div class="repo-motifs">
-          {repoMotifs.map(({ repo, paths }) => (
-            <a class="repo-motif" href={repo.url} target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 296 236" aria-hidden="true">
-                {paths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
-              </svg>
-              <span class="repo-motif-label" lang="en">
-                <strong>{repo.name}</strong>
+        <div class="repo-tapestry">
+          <CrossStitchWave variant="strip" />
+        </div>
+        <div class="repo-lines">
+          {githubSnapshot.featuredRepos.map(repo => (
+            <a class="repo-line" href={repo.url} target="_blank" rel="noopener noreferrer">
+              <div class="repo-line-main">
+                <strong lang="en">{repo.name}</strong>
+                <span class="repo-line-desc">
+                  <span data-lang="zh">{repoMeta[repo.name]?.zh}</span>
+                  <span data-lang="en">{repoMeta[repo.name]?.en}</span>
+                </span>
+              </div>
+              <div class="repo-line-meta" lang="en">
                 <span>{repo.language}{repo.stars > 0 ? ` · ★ ${repo.stars}` : ""}</span>
-              </span>
+                <span class="repo-line-arrow" aria-hidden="true">↗</span>
+              </div>
             </a>
           ))}
         </div>
@@ -262,6 +219,7 @@ for (let c = 0; c < 16; c++) {
         </div>
       </div>
 
+      <!-- Top-Right: 347 PRs/yr + Tilemoor chunky proportional × grid for 3 external upstream repos -->
       <div class="swiss-cell swiss-cell--trail">
         <span class="swiss-joint swiss-joint--top" aria-hidden="true">×</span>
         <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
@@ -269,25 +227,29 @@ for (let c = 0; c < 16; c++) {
           <strong>{githubSnapshot.totalPRs}</strong>
           <span>PRs / yr</span>
         </div>
-        <div class="swiss-svg pr-flow" aria-hidden="true">
-          <svg viewBox="0 0 376 196" preserveAspectRatio="xMidYMid meet">
-            {flowPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
+        <div class="swiss-svg pr-matrix" aria-hidden="true">
+          <svg viewBox={`0 0 ${prW} ${prH}`} preserveAspectRatio="xMidYMid meet">
+            {prOrder.map(tone => prBuckets[tone] && (
+              <path class={`weave-mark weave-mark--${tone} weave-mark--chunky`} d={prBuckets[tone]} />
+            ))}
           </svg>
         </div>
         <div class="pr-links" lang="en">
           {githubSnapshot.trail.map((step, i) => (
             <a href={step.url} target="_blank" rel="noopener noreferrer" aria-label={step.title}>
-              <i class={i === 1 ? "pr-link-x pr-link-x--pink" : "pr-link-x"} aria-hidden="true">×</i>{trailLabels[i]}
+              <i class={`pr-link-x pr-link-x--${trailTones[i]}`} aria-hidden="true">×</i>{trailLabels[i]}
             </a>
           ))}
         </div>
         <div class="swiss-foot">
           <h3><span data-lang="zh">开源足迹</span><span data-lang="en">Open-source trail</span></h3>
+          <p lang="en">37 merged</p>
         </div>
       </div>
     </div>
 
     <div class="swiss-row swiss-row--bottom">
+      <!-- Bottom-Left: Minimal Swiss Timeline tracks over Q1-Q4 -->
       <div class="swiss-cell">
         <div class="swiss-timeline">
           <div class="swiss-timeline-cols" lang="en">
@@ -303,11 +265,14 @@ for (let c = 0; c < 16; c++) {
                   </span>
                   <span class="swiss-track-span" lang="en">{t.span}</span>
                 </div>
-                <div class="swiss-track-stitches" aria-hidden="true">
-                  {trackTone(index).map(tone => Array.from({ length: timelineSlots }).map((_, idx) => {
-                    const active = idx >= slotFor(t.from) && idx <= slotFor(t.to)
-                    return <span class={active ? "x-dot x-dot--" + tone : "x-dot x-dot--off"}>×</span>
-                  }))}
+                <div class="timeline-rail" aria-hidden="true">
+                  <span
+                    class={index === 0 ? "timeline-bar timeline-bar--pink" : index === 1 ? "timeline-bar timeline-bar--bright" : "timeline-bar timeline-bar--gold"}
+                    style={`left:${Math.min(86, t.startPct).toFixed(1)}%;width:${Math.max(11, t.widthPct).toFixed(1)}%`}
+                  >
+                    <i class="timeline-node">×</i>
+                    <i class="timeline-node">×</i>
+                  </span>
                 </div>
               </div>
             ))}
@@ -319,6 +284,7 @@ for (let c = 0; c < 16; c++) {
         </div>
       </div>
 
+      <!-- Bottom-Center: Tilemoor "Reports" chunky 12-month × chart with ghost fabric -->
       <div class="swiss-cell">
         <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
         <div class="swiss-activity-head" lang="en">
@@ -326,8 +292,10 @@ for (let c = 0; c < 16; c++) {
           <span><span lang="zh-CN" data-lang="zh">贡献</span><span data-lang="en">contributions</span></span>
         </div>
         <div class="swiss-svg swiss-svg--chart" aria-hidden="true">
-          <svg viewBox="0 0 244 152" preserveAspectRatio="xMidYMid meet">
-            {chartPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
+          <svg viewBox={`0 0 ${chartW} ${chartH}`} preserveAspectRatio="xMidYMid meet">
+            {prOrder.map(tone => chartBuckets[tone] && (
+              <path class={`weave-mark weave-mark--${tone} weave-mark--chunky`} d={chartBuckets[tone]} />
+            ))}
           </svg>
         </div>
         <div class="swiss-foot">
@@ -336,11 +304,15 @@ for (let c = 0; c < 16; c++) {
         </div>
       </div>
 
+      <!-- Bottom-Right: Mathematical 137.5° golden-angle phyllotaxis rosette over faint woven × grid -->
       <div class="swiss-cell swiss-cell--bloom">
         <span class="swiss-joint swiss-joint--bottom" aria-hidden="true">×</span>
         <div class="swiss-svg swiss-svg--bloom" aria-hidden="true">
-          <svg viewBox={`0 0 ${bSize} ${bSize}`} preserveAspectRatio="xMidYMid meet">
-            {bloomPaths.map(p => <path class={`stitch-mark stitch-mark--${p.tone}`} d={p.d} opacity={p.opacity} />)}
+          <svg viewBox={`0 0 ${rosSize} ${rosSize}`} preserveAspectRatio="xMidYMid meet">
+            <path class="weave-mark weave-mark--ghost" d={rosGhost} />
+            {rosSeeds.map(s => (
+              <circle class={`rosette-seed rosette-seed--${s.tone}`} cx={s.cx} cy={s.cy} r={s.r} opacity={s.opacity} />
+            ))}
           </svg>
         </div>
         <div class="swiss-foot">
@@ -352,11 +324,13 @@ for (let c = 0; c < 16; c++) {
   </div>
 </section>
 
-<StitchPause variant="petals" />
+<!-- 3. Signature Full-Bleed "Scattered -> Woven" × Breathing-Space Band (高级留白) -->
+<section class="tapestry-interlude" aria-hidden="true">
+  <CrossStitchWave variant="scattered" />
+</section>
 
-<!-- 3. Editorial Pull-Quote Band on Open Canvas -->
+<!-- 4. Editorial Pull-Quote Band on Open Canvas -->
 <section class="quote-band" aria-label="随笔摘句">
-  <StitchPause variant="moon" />
   <span class="eyebrow" aria-hidden="true">
     <span class="eyebrow-dot">×</span>
     <span data-lang="zh">视觉随笔 · 黄金角</span>
@@ -382,14 +356,9 @@ for (let c = 0; c < 16; c++) {
       </div>
     </div>
     <div class="quote-motif" aria-hidden="true">
-      <svg viewBox="0 0 248 48" width="248" height="48">
-        {quoteMarks.map(m => (
-          <path
-            class={m.active ? (m.y === 23 ? "stitch-mark stitch-mark--pink" : "stitch-mark stitch-mark--gold") : "stitch-mark stitch-mark--deep"}
-            d={`M${m.x - 3.6} ${m.y - 3.6}L${m.x + 3.6} ${m.y + 3.6}M${m.x + 3.6} ${m.y - 3.6}L${m.x - 3.6} ${m.y + 3.6}`}
-            opacity={m.active ? 0.96 : 0.45}
-          />
-        ))}
+      <svg viewBox={`0 0 ${qW} ${qH}`} width={qW} height={qH}>
+        <path class="weave-mark weave-mark--ghost weave-mark--chunky" d={qGhost} />
+        <path class="weave-mark weave-mark--pink weave-mark--chunky" d={qPink} />
       </svg>
       <div class="quote-motif-caption">
         <span data-lang="zh">137.5° 黄金角排布</span>

@@ -1,59 +1,174 @@
 ---
+// Monumental dense 11-row cross-stitch letterforms inspired by Tilemoor's footer wordmark
 const GLYPHS: Record<string, string[]> = {
-  S: ["01110", "10001", "10000", "01110", "00001", "10001", "01110"],
-  U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
-  N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
-  L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
-  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
-  W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
-  E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-  R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
-  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
-  I: ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
-  " ": ["00", "00", "00", "00", "00", "00", "00"]
+  S: [
+    "001111110",
+    "011111111",
+    "111000011",
+    "111000000",
+    "011111100",
+    "001111110",
+    "000000111",
+    "000000111",
+    "110000111",
+    "111111110",
+    "011111100"
+  ],
+  U: [
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "011111110",
+    "001111100"
+  ],
+  N: [
+    "111000011",
+    "111100011",
+    "111110011",
+    "110111011",
+    "110011111",
+    "110001111",
+    "110000111",
+    "110000111",
+    "110000111",
+    "110000111",
+    "110000111"
+  ],
+  F: [
+    "111111110",
+    "111111110",
+    "111000000",
+    "111000000",
+    "111111100",
+    "111111100",
+    "111000000",
+    "111000000",
+    "111000000",
+    "111000000",
+    "111000000"
+  ],
+  L: [
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11100000",
+    "11111111",
+    "11111111"
+  ],
+  O: [
+    "001111100",
+    "011111110",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "111000111",
+    "011111110",
+    "001111100"
+  ],
+  W: [
+    "11000000011",
+    "11000000011",
+    "11000000011",
+    "11000100011",
+    "11001110011",
+    "11001110011",
+    "11011011011",
+    "11110001111",
+    "11110001111",
+    "01100000110",
+    "01100000110"
+  ],
+  E: [
+    "111111110",
+    "111111110",
+    "111000000",
+    "111000000",
+    "111111100",
+    "111111100",
+    "111000000",
+    "111000000",
+    "111000000",
+    "111111110",
+    "111111110"
+  ],
+  R: [
+    "111111100",
+    "111111110",
+    "111000111",
+    "111000111",
+    "111111110",
+    "111111100",
+    "111011100",
+    "111001110",
+    "111000111",
+    "111000111",
+    "111000111"
+  ]
 }
 
-const text = "SUNFLOWER SMILE"
+const text = "SUNFLOWER"
 const step = 12
-const padX = 10
-const padY = 10
-const r = 3.1
+const padX = 8
+const padY = 8
+const r = 3.7
 
-interface Mark {
-  x: number
-  y: number
-  gold: boolean
-  dim: boolean
+const hash = (c: number, rIdx: number) => {
+  const n = Math.sin(c * 91.7 + rIdx * 213.3) * 43758.5453
+  return n - Math.floor(n)
 }
 
-const marks: Mark[] = []
-let cursorCol = 0
+type Tone = "deep" | "mid" | "gold" | "bright" | "pink" | "cream"
+const buckets: Record<Tone, string> = {
+  deep: "",
+  mid: "",
+  gold: "",
+  bright: "",
+  pink: "",
+  cream: ""
+}
 
+let cursorCol = 0
 for (let ci = 0; ci < text.length; ci++) {
-  const ch = text[ci]
-  const rows = GLYPHS[ch] || GLYPHS[" "]
+  const rows = GLYPHS[text[ci]]
   const cols = rows[0].length
   for (let row = 0; row < rows.length; row++) {
     for (let col = 0; col < cols; col++) {
-      if (rows[row][col] === "1") {
-        const isGold = row === 0 || (row === 1 && (cursorCol + col) % 2 === 0)
-        const isDim = row >= 5
-        marks.push({
-          x: padX + (cursorCol + col) * step,
-          y: padY + row * step,
-          gold: isGold,
-          dim: isDim
-        })
-      }
+      if (rows[row][col] !== "1") continue
+      const gx = cursorCol + col
+      const x = padX + gx * step
+      const y = padY + row * step
+      const rnd = hash(gx, row)
+      let tone: Tone = "gold"
+      if (row === 0) tone = rnd < 0.36 ? "cream" : "pink"
+      else if (row === 1) tone = rnd < 0.16 ? "cream" : rnd < 0.62 ? "pink" : "bright"
+      else if (row <= 3) tone = rnd < 0.18 ? "pink" : rnd < 0.72 ? "bright" : "gold"
+      else if (row <= 6) tone = rnd < 0.62 ? "gold" : "mid"
+      else if (row <= 8) tone = rnd < 0.58 ? "mid" : "deep"
+      else tone = "deep"
+      buckets[tone] += `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
     }
   }
-  cursorCol += cols + 1
+  cursorCol += cols + 2
 }
 
-const totalCols = cursorCol - 1
+const totalCols = cursorCol - 2
 const width = (totalCols - 1) * step + padX * 2
-const height = 6 * step + padY * 2
+const height = 10 * step + padY * 2
+const order: Tone[] = ["deep", "mid", "gold", "bright", "pink", "cream"]
 ---
 <div class="foot-wordmark" aria-hidden="true">
   <svg
@@ -63,11 +178,8 @@ const height = 6 * step + padY * 2
     preserveAspectRatio="xMidYMid meet"
     role="presentation"
   >
-    {marks.map(m => (
-      <path
-        class={m.gold ? "wm-stitch wm-stitch--gold" : m.dim ? "wm-stitch wm-stitch--dim" : "wm-stitch"}
-        d={`M${m.x - r} ${m.y - r}L${m.x + r} ${m.y + r}M${m.x + r} ${m.y - r}L${m.x - r} ${m.y + r}`}
-      />
+    {order.map(tone => buckets[tone] && (
+      <path class={`weave-mark weave-mark--${tone} wm-mark`} d={buckets[tone]} />
     ))}
   </svg>
 </div>

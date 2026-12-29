@@ -244,37 +244,74 @@ nav a:hover,.icon:hover,.minor:hover{color:var(--fg)}
 .cta-split:hover .cta-arrow{transform:translateX(2px)}
 .cta-split:active{transform:translateY(1px)}
 
-/* Cross-Stitch Botanical Wave Divider */
+/* Full-Bleed Jacquard Cross-Stitch Weave System */
 .stitch-wave{
-  margin-block:var(--space-8);
-  padding-block:var(--space-4);
+  position:relative;
+  margin-inline:calc(-1 * clamp(20px, 3.6vw, 44px));
+  margin-block:var(--space-12);
+  padding-block:0;
   border-top:1px dashed var(--rail);
   border-bottom:1px dashed var(--rail);
   overflow:hidden;
 }
+.stitch-wave::before,.stitch-wave::after{
+  content:"×";
+  position:absolute;
+  font:600 12px/1 var(--font-mono);
+  color:var(--reg-mark);
+  pointer-events:none;
+  z-index:2;
+}
+.stitch-wave::before{left:-4px;top:-6px}
+.stitch-wave::after{right:-4px;bottom:-6px}
+.stitch-wave--strip{
+  margin-inline:0;
+  margin-block:0;
+  border:0;
+}
+.stitch-wave--strip::before,.stitch-wave--strip::after{display:none}
+.stitch-wave--scattered{
+  margin-block:0;
+}
+.stitch-wave--arch{
+  margin-block:0;
+  border-top:0;
+  border-bottom:0;
+}
+.stitch-wave--arch::before,.stitch-wave--arch::after{display:none}
 .stitch-wave svg{
   width:100%;
   height:auto;
   display:block;
   fill:none;
 }
-.stitch-mark{
-  stroke-width:1.75;
-  stroke-linecap:round;
+
+/* Chunky Jacquard Weave Marks (Tilemoor craft) */
+.weave-mark{
+  stroke-width:2.55;
+  stroke-linecap:butt;
   fill:none;
 }
-.stitch-mark--deep{stroke:var(--stitch-deep)}
-.stitch-mark--forest{stroke:var(--stitch-forest)}
-.stitch-mark--sage{stroke:var(--stitch-sage)}
-.stitch-mark--lime{stroke:var(--stitch-lime)}
-.stitch-mark--gold{stroke:var(--stitch-gold)}
-.stitch-mark--gold-bright{stroke:var(--stitch-gold-bright)}
-.stitch-mark--pink{stroke:var(--accent-pink)}
-.stitch-mark--pink-soft{stroke:var(--accent-pink-soft)}
+.weave-mark--chunky{
+  stroke-width:2.75;
+}
+.weave-mark--ghost{stroke:var(--weave-ghost)}
+.weave-mark--deep{stroke:var(--weave-deep)}
+.weave-mark--mid{stroke:var(--weave-mid)}
+.weave-mark--gold{stroke:var(--weave-gold)}
+.weave-mark--bright{stroke:var(--weave-bright)}
+.weave-mark--pink{stroke:var(--weave-pink)}
+.weave-mark--cream{stroke:var(--weave-cream)}
 
-/* Giant Cross-Stitch Footer Wordmark */
+.rosette-seed{stroke:none}
+.rosette-seed--pink{fill:var(--weave-pink)}
+.rosette-seed--bright{fill:var(--weave-bright)}
+.rosette-seed--gold{fill:var(--weave-gold)}
+.rosette-seed--cream{fill:var(--weave-cream)}
+
+/* Monumental Cross-Stitch Footer Wordmark */
 .foot{border-top:1px dashed var(--rail);margin-top:0}
-.foot-shell{padding-block:var(--space-5) var(--space-8)}
+.foot-shell{padding-block:var(--space-6) var(--space-8)}
 .foot-bar{
   display:grid;
   grid-template-columns:1fr auto 1fr;
@@ -284,10 +321,10 @@ nav a:hover,.icon:hover,.minor:hover{color:var(--fg)}
   border-bottom:1px dashed var(--rail);
 }
 .foot-bar>:last-child{justify-self:end}
-.foot a:hover{color:var(--accent)}
+.foot a:hover{color:var(--accent-pink)}
 .foot-wordmark{
-  padding-top:var(--space-6);
-  opacity:.95;
+  padding-top:var(--space-8);
+  padding-bottom:var(--space-2);
 }
 .foot-wordmark svg{
   width:100%;
@@ -295,25 +332,9 @@ nav a:hover,.icon:hover,.minor:hover{color:var(--fg)}
   display:block;
   fill:none;
 }
-.wm-stitch{
-  stroke:#9c7b64;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  fill:none;
-  opacity:.82;
+.wm-mark{
+  stroke-width:2.35;
 }
-.wm-stitch--gold{
-  stroke:var(--accent);
-  opacity:.98;
-}
-.wm-stitch--dim{
-  stroke:var(--accent-pink-soft);
-  opacity:.58;
-}
-html[data-night] .wm-stitch{stroke:#b08968;opacity:.82}
-html[data-night] .wm-stitch--gold{stroke:#f1c48b;opacity:1}
-html[data-night] .swiss-bento{--stitch-gold:var(--accent);--stitch-gold-bright:var(--accent-bright)}
-html[data-night] .wm-stitch--dim{stroke:#a85f75;opacity:.72}
 
 /* Hero & Landing */
 .landing{padding-block:var(--space-8) var(--section-y-tablet)}
@@ -866,7 +887,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 
 /* 2. Shell-less 2+3 Bento Swiss Grid on Open Canvas */
 .swiss-bento{
-  padding-block:var(--space-8) var(--space-6);
+  padding-block:var(--space-12) var(--space-12);
 }
 .bento-header{
   display:flex;
@@ -877,14 +898,14 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   flex-wrap:wrap;
 }
 .split-heading{
-  font-size:clamp(26px, 3.3vw, 40px);
-  line-height:1.22;
+  font-size:clamp(30px, 3.8vw, 48px);
+  line-height:1.18;
   color:var(--fg);
 }
 .split-heading .tone-2{
   display:block;
   color:var(--tone-2);
-  margin-top:2px;
+  margin-top:4px;
 }
 
 .swiss-grid{
@@ -895,8 +916,8 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 .swiss-grid::before,.swiss-grid::after{
   content:"×";
   position:absolute;
-  font:500 12px/1 var(--font-mono);
-  color:var(--accent-pink);
+  font:600 12px/1 var(--font-mono);
+  color:var(--reg-mark);
   pointer-events:none;
 }
 .swiss-grid::before{left:-5px;top:-7px}
@@ -914,8 +935,8 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  gap:28px;
-  padding:2rem;
+  gap:24px;
+  padding:2.2rem 2rem;
   background:transparent;
   min-width:0;
 }
@@ -925,8 +946,8 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 .swiss-joint{
   position:absolute;
   left:-6px;
-  font:500 12px/1 var(--font-mono);
-  color:var(--accent-pink);
+  font:600 12px/1 var(--font-mono);
+  color:var(--reg-mark);
   pointer-events:none;
 }
 .swiss-joint--top{top:-7px}
@@ -953,66 +974,67 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   color:var(--muted);
 }
 
-/* Top-left: two featured project motifs */
-.repo-motifs{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:32px;
-  margin-block:auto;
-  padding-block:8px;
-}
-.repo-motif{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:22px;
-  min-width:0;
-  text-decoration:none!important;
-}
-.repo-motif svg{
-  display:block;
+/* Top-Left: Lush woven twilight tapestry strip + 2 crisp hairline project rows */
+.repo-tapestry{
   width:100%;
-  max-width:270px;
-  height:auto;
-  fill:none;
-  transition:transform 220ms var(--ease-standard);
+  overflow:hidden;
 }
-.repo-motif-label{
+.repo-lines{
+  display:grid;
+  border-top:1px dashed var(--rail);
+}
+.repo-line{
   display:flex;
   align-items:baseline;
-  justify-content:center;
-  gap:8px;
-  width:100%;
-  white-space:nowrap;
-  font-size:12px;
-  line-height:1.5;
+  justify-content:space-between;
+  gap:16px;
+  padding-block:14px;
+  border-bottom:1px dashed var(--rail);
+  text-decoration:none!important;
 }
-.repo-motif-label strong{
-  font-size:14px;
-  font-weight:500;
+.repo-line-main{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.repo-line-main strong{
+  font:600 15px/1.35 var(--font-mono);
   color:var(--fg);
   letter-spacing:-.01em;
   transition:color var(--motion-fast) var(--ease-standard);
 }
-.repo-motif-label > span{
-  font:400 11.5px/1.5 var(--font-body);
-  text-autospace:no-autospace;
+.repo-line-desc{
+  font-size:12.5px;
   color:var(--muted);
 }
-.repo-motif:hover strong,.repo-motif:focus-visible strong,
-.pr-links a:hover,.pr-links a:focus-visible{color:var(--accent-pink)}
-@media(prefers-reduced-motion:no-preference){
-  .repo-motif:hover svg{transform:translateY(-3px)}
+.repo-line-meta{
+  display:inline-flex;
+  align-items:baseline;
+  gap:10px;
+  flex:none;
+  font:400 11.5px/1.4 var(--font-mono);
+  color:var(--muted);
 }
+.repo-line-arrow{
+  transition:transform var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard);
+}
+.repo-line:hover .repo-line-main strong,
+.repo-line:focus-visible .repo-line-main strong,
+.repo-line:hover .repo-line-arrow,
+.pr-links a:hover,
+.pr-links a:focus-visible{color:var(--accent-pink)}
+.repo-line:hover .repo-line-arrow{transform:translate(2px, -2px)}
 
-/* Top-right: converging pull-request streams */
+/* Top-Right: 347 PRs/yr + Tilemoor chunky proportional × matrix */
 .pr-total{
   display:flex;
   align-items:baseline;
   gap:12px;
 }
 .pr-total strong{
-  font:500 64px/1 var(--font-display);
+  font:500 62px/1 var(--font-display);
   letter-spacing:-.035em;
   color:var(--fg);
 }
@@ -1020,43 +1042,51 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   font:400 12px/1.4 var(--font-mono);
   color:var(--muted);
 }
-.swiss-svg.pr-flow{
+.swiss-svg.pr-matrix{
   margin-block:auto;
-  max-width:440px;
-  align-self:center;
+  padding-block:8px;
 }
 .pr-links{
   display:flex;
   align-items:center;
   justify-content:flex-start;
   flex-wrap:wrap;
-  gap:8px 20px;
-  font:400 11px/1.5 var(--font-body);
+  gap:8px 18px;
+  font:400 11.5px/1.5 var(--font-mono);
   color:var(--fg-2);
 }
 .pr-links a{white-space:nowrap}
 .pr-link-x{
   font-style:normal;
-  font-family:var(--font-mono);
-  color:var(--accent);
-  margin-right:4px;
+  font-weight:700;
+  margin-right:5px;
 }
-.pr-link-x--pink{color:var(--accent-pink)}
+.pr-link-x--pink{color:var(--weave-pink)}
+.pr-link-x--bright{color:var(--weave-bright)}
+.pr-link-x--gold{color:var(--weave-gold)}
 
-/* Bottom-left: pure ×-stitch timeline */
+/* Bottom-Left: Minimal Swiss Timeline tracks over Q1-Q4 */
 .swiss-timeline{margin-block:auto}
 .swiss-timeline-cols{
   display:grid;
   grid-template-columns:repeat(4,1fr);
   font:500 11px/1 var(--font-mono);
   color:var(--muted);
-  padding-bottom:12px;
+  padding-bottom:14px;
+  border-bottom:1px dashed var(--rail);
 }
 .swiss-tracks{
   position:relative;
   display:grid;
-  gap:24px;
-  padding-top:12px;
+  gap:22px;
+  padding-top:20px;
+  background-image:
+    repeating-linear-gradient(to bottom,var(--rail) 0 3px,transparent 3px 7px),
+    repeating-linear-gradient(to bottom,var(--rail) 0 3px,transparent 3px 7px),
+    repeating-linear-gradient(to bottom,var(--rail) 0 3px,transparent 3px 7px);
+  background-size:1px 100%;
+  background-position:25% 0,50% 0,75% 0;
+  background-repeat:no-repeat;
 }
 .swiss-track-item{position:relative}
 .swiss-track-label{
@@ -1064,7 +1094,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   justify-content:space-between;
   align-items:baseline;
   gap:8px;
-  font-size:12px;
+  font-size:12.5px;
   line-height:1.4;
   color:var(--fg-2);
   margin-bottom:8px;
@@ -1074,27 +1104,36 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   color:var(--muted);
   white-space:nowrap;
 }
-.swiss-track-stitches{
-  display:grid;
-  grid-template-columns:repeat(24,minmax(0,1fr));
-  gap:4px 0;
-  font:600 14px/1 var(--font-mono);
-  text-align:center;
-  background-image:
-    repeating-linear-gradient(to bottom,var(--rail) 0 2px,transparent 2px 5px),
-    repeating-linear-gradient(to bottom,var(--rail) 0 2px,transparent 2px 5px),
-    repeating-linear-gradient(to bottom,var(--rail) 0 2px,transparent 2px 5px);
-  background-size:1px 100%;
-  background-position:25% 0,50% 0,75% 0;
-  background-repeat:no-repeat;
+.timeline-rail{
+  position:relative;
+  height:14px;
+  display:flex;
+  align-items:center;
 }
-.x-dot--gold{color:var(--stitch-gold)}
-.x-dot--gold-bright{color:var(--stitch-gold-bright)}
-.x-dot--pink{color:var(--accent-pink)}
-.x-dot--pink-soft{color:var(--accent-pink-soft)}
-.x-dot--off{color:var(--rail)}
+.timeline-rail::before{
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  height:1px;
+  background:var(--border-soft);
+}
+.timeline-bar{
+  position:absolute;
+  height:2.5px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.timeline-bar--pink{background:var(--weave-pink);color:var(--weave-pink)}
+.timeline-bar--bright{background:var(--weave-bright);color:var(--weave-bright)}
+.timeline-bar--gold{background:var(--weave-gold);color:var(--weave-gold)}
+.timeline-node{
+  font-style:normal;
+  font:700 11px/1 var(--font-mono);
+  transform:translateY(-.5px);
+}
 
-/* Bottom-center and bottom-right artwork */
+/* Bottom-Center & Bottom-Right */
 .swiss-activity-head{
   display:flex;
   align-items:baseline;
@@ -1102,7 +1141,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   flex-wrap:wrap;
 }
 .swiss-activity-head strong{
-  font:500 52px/1 var(--font-display);
+  font:500 50px/1 var(--font-display);
   letter-spacing:-.025em;
   color:var(--fg);
 }
@@ -1119,24 +1158,29 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
 }
 .swiss-svg--chart{margin-block:auto}
 .swiss-svg--bloom{
-  max-width:240px;
+  max-width:228px;
   margin:auto;
 }
 
-/* 3. Editorial Pull-Quote Band on Open Canvas */
+/* 3. Signature Full-Bleed "Scattered -> Woven" × Breathing-Space Interlude */
+.tapestry-interlude{
+  padding-block:var(--space-6) var(--space-8);
+}
+
+/* 4. Editorial Pull-Quote Band on Open Canvas */
 .quote-band{
   position:relative;
-  padding-block:var(--space-12);
+  padding-block:var(--space-12) calc(var(--space-12) + 16px);
   border-bottom:1px dashed var(--rail);
   margin-bottom:var(--space-12);
 }
 .editorial-quote{
   font-family:var(--font-display),DuskSerif,"Songti SC","Noto Serif CJK SC",serif;
-  font-size:clamp(24px, 3vw, 38px);
-  line-height:1.38;
+  font-size:clamp(28px, 3.6vw, 46px);
+  line-height:1.34;
   color:var(--fg);
-  max-width:34ch;
-  margin-block:var(--space-3) var(--space-8);
+  max-width:30ch;
+  margin-block:var(--space-4) var(--space-8);
 }
 .editorial-quote .tone-2{color:var(--tone-2)}
 .quote-foot{
@@ -1153,48 +1197,42 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   gap:14px;
 }
 .quote-sigil{
-  font:600 20px/1 var(--font-mono);
-  color:var(--accent);
+  font:700 20px/1 var(--font-mono);
+  color:var(--accent-pink);
   flex:none;
 }
 .quote-author strong{display:block;font-size:15px;color:var(--fg)}
 .quote-motif{justify-self:end;max-width:100%}
-.quote-motif svg{display:block;width:248px;max-width:100%;height:auto;fill:none}
+.quote-motif svg{display:block;width:288px;max-width:100%;height:auto;fill:none}
 .quote-motif-caption{
   display:flex;
   justify-content:space-between;
   gap:var(--space-4);
-  margin-top:6px;
+  margin-top:8px;
   font:400 11.5px/1.4 var(--font-mono);
   color:var(--muted);
 }
 
-/* 4. Arched Cross-Stitch Closing Canopy (Pure Buttonless Links) */
-.closing-pause{padding-top:var(--space-8)}
+/* 5. Monumental Arched Cross-Stitch Closing Canopy */
 .closing-cta{
   position:relative;
-  margin-top:0;
-  padding-block:var(--space-6) var(--space-8);
+  margin-top:calc(var(--space-12) + 20px);
+  padding-block:0 var(--space-12);
   border-top:1px dashed var(--rail);
   text-align:center;
-}
-.closing-cta .stitch-wave--arch{
-  margin:0;
-  padding:0;
-  border:0;
 }
 .closing-cta-inner{
   position:relative;
   z-index:1;
-  max-width:580px;
-  margin:-78px auto 0;
+  max-width:600px;
+  margin:-148px auto 0;
   padding-inline:var(--space-4);
 }
 .closing-cta-inner h2{
-  font-size:clamp(24px, 3vw, 36px);
-  line-height:1.3;
+  font-size:clamp(28px, 3.6vw, 44px);
+  line-height:1.26;
   color:var(--fg);
-  margin-bottom:var(--space-4);
+  margin-bottom:var(--space-5);
 }
 .closing-cta-actions{
   display:flex;
@@ -1204,9 +1242,9 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   gap:var(--space-4);
 }
 .stack-sep{
-  color:var(--accent);
-  font:500 13px/1 var(--font-mono);
-  opacity:.75;
+  color:var(--accent-pink);
+  font:600 13px/1 var(--font-mono);
+  opacity:.85;
   user-select:none;
 }
 
@@ -1221,16 +1259,12 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   .swiss-joint{display:none}
   .quote-foot{grid-template-columns:1fr}
   .quote-motif{justify-self:start}
-  .closing-cta-inner{margin-top:-24px}
+  .closing-cta-inner{margin-top:-64px}
 }
 @media(max-width:600px){
-  .repo-motifs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .repo-motif{gap:12px}
-  .repo-motif svg{height:auto}
-  .repo-motif-label{flex-direction:column;align-items:center;gap:2px}
-  .repo-motif-label strong{font-size:12px;letter-spacing:-.02em}
-  .pr-total strong{font-size:56px}
-  .pr-links{justify-content:flex-start;gap:8px 14px}
+  .repo-line{flex-direction:column;gap:4px}
+  .pr-total strong{font-size:52px}
+  .pr-links{gap:6px 14px}
   .closing-cta-inner{margin-top:var(--space-4)}
-  .editorial-quote{font-size:22px}
+  .editorial-quote{font-size:24px}
 }

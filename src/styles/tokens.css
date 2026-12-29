@@ -15,7 +15,7 @@
   --border: #dfd3c3;
   --border-soft: #e9dfd1;
   --rail: rgba(38, 28, 23, 0.16);
-  --reg-mark: #c8862b;
+  --reg-mark: #d45d7e;
 
   /* Paper card surface */
   --card-bg: #fffdf8;
@@ -39,13 +39,20 @@
   --accent-pink-soft: #e58ca5;
   --accent-pink-dim: rgba(212, 93, 126, 0.22);
 
-  /* Cross-stitch botanical palette */
+  /* Jacquard cross-stitch weave ladder (Light: Warm Cream × Gold × Dusty Rose) */
   --stitch-deep: #d5c4b1;
   --stitch-forest: #b9a18c;
   --stitch-sage: #d45d7e;
   --stitch-lime: #e58ca5;
   --stitch-gold: #c8862b;
   --stitch-gold-bright: #df9d3d;
+  --weave-ghost: rgba(38, 28, 23, 0.055);
+  --weave-deep: #dfd0bc;
+  --weave-mid: #cba374;
+  --weave-gold: #c8862b;
+  --weave-bright: #e09f3e;
+  --weave-pink: #d45d7e;
+  --weave-cream: #6b2d42;
 
   /* Semantic */
   --success: #a96c1e;
@@ -125,7 +132,7 @@ html[data-night] {
   --border: #4c4037;
   --border-soft: rgba(222, 210, 195, 0.10);
   --rail: rgba(222, 210, 195, 0.16);
-  --reg-mark: #e09c5a;
+  --reg-mark: #f29cb8;
 
   /* Elevated Velvet Dusk editorial cards on #201914 canvas */
   --card-bg: #29211b;
@@ -145,17 +152,24 @@ html[data-night] {
   --accent-soft: rgba(224, 156, 90, 0.16);
 
   /* Rose-pink contrast */
-  --accent-pink: #eb8da6;
-  --accent-pink-soft: #c96a86;
+  --accent-pink: #f29cb8;
+  --accent-pink-soft: #d97696;
   --accent-pink-dim: rgba(235, 141, 166, 0.28);
 
-  /* Cross-stitch dusk sunset palette */
+  /* Jacquard cross-stitch weave ladder (Dark: Velvet Dusk × Gold × Blush Rose) */
   --stitch-deep: #4c4037;
   --stitch-forest: #6e5949;
-  --stitch-sage: #c96a86;
-  --stitch-lime: #eb8da6;
-  --stitch-gold: #e5bd5d;
-  --stitch-gold-bright: #ffe127;
+  --stitch-sage: #d97696;
+  --stitch-lime: #f29cb8;
+  --stitch-gold: #e09c5a;
+  --stitch-gold-bright: #f1c48b;
+  --weave-ghost: rgba(251, 246, 238, 0.048);
+  --weave-deep: #462f1d;
+  --weave-mid: #82522a;
+  --weave-gold: #c98442;
+  --weave-bright: #ebb36a;
+  --weave-pink: #f29cb8;
+  --weave-cream: #fbf6ee;
 
   /* Code surface */
   --code-bg: #261e19;

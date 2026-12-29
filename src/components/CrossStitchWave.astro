@@ -1,115 +1,189 @@
 ---
 interface Props {
-  variant?: "hero" | "band" | "arch"
+  variant?: "hero" | "scattered" | "arch" | "strip"
 }
 
 const { variant = "hero" } = Astro.props
 
-const cols = 74
-const rows = variant === "arch" ? 15 : variant === "hero" ? 13 : 9
-const step = 14
+type Tone = "ghost" | "deep" | "mid" | "gold" | "bright" | "pink" | "cream"
+
+// Deterministic hash in [0, 1) for organic stippled crest sparks
+const hash = (c: number, r: number, seed = 17) => {
+  const n = Math.sin(c * 127.1 + r * 311.7 + seed * 74.7) * 43758.5453123
+  return n - Math.floor(n)
+}
+
+const cols = variant === "strip" ? 36 : 68
+const rows = variant === "arch" ? 21 : variant === "hero" ? 16 : variant === "scattered" ? 13 : 8
+const step = 16
 const padX = 10
 const padY = 10
+const r = 4.9
 const width = (cols - 1) * step + padX * 2
 const height = (rows - 1) * step + padY * 2
 
-interface Stitch {
-  x: number
-  y: number
-  tone: "deep" | "forest" | "sage" | "lime" | "gold" | "gold-bright"
-  opacity: number
+const buckets: Record<Tone, string> = {
+  ghost: "",
+  deep: "",
+  mid: "",
+  gold: "",
+  bright: "",
+  pink: "",
+  cream: ""
 }
 
-const stitches: Stitch[] = []
+const addMark = (col: number, row: number, tone: Tone) => {
+  const x = padX + col * step
+  const y = padY + row * step
+  buckets[tone] += `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
+}
 
-if (variant === "arch") {
+if (variant === "hero") {
+  // Tilemoor Image 1: lush valley/meadow wave dipping in center, rising high at both edges
   for (let col = 0; col < cols; col++) {
     const t = col / (cols - 1)
     const centered = (t - 0.5) * 2 // -1..1
-    // Arch rises in center, curves down at sides, opening a quiet clearing for the closing CTA
-    const archOuter = 1.6 + Math.pow(Math.abs(centered), 1.9) * 3.2 + Math.sin(t * Math.PI * 5) * 0.45
-    const archInner = 4.5 + (1 - Math.pow(Math.abs(centered), 1.7)) * 7.8
+    const valley = Math.pow(Math.abs(centered), 1.65) * -5.2
+    const ripple = Math.sin(t * Math.PI * 5.2 - 0.4) * 1.15 + Math.cos(t * Math.PI * 11.5) * 0.55
+    const ridge = 7.4 + valley + ripple
 
     for (let row = 0; row < rows; row++) {
-      const distFromOuter = row - archOuter
-      if (distFromOuter < -0.6) continue
-      // Carve open the center canopy below the arch curve
-      if (Math.abs(centered) < 0.68 && row > archOuter + 3.8 + Math.pow(Math.abs(centered) / 0.68, 2.2) * 8.5) continue
+      const dist = row - ridge
+      const rnd = hash(col, row, 11)
+      let tone: Tone = "ghost"
 
-      let tone: Stitch["tone"] = "deep"
-      let opacity = 0.85
-      if (distFromOuter < 0.4) {
-        tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
-        opacity = 0.96
-      } else if (distFromOuter < 1.8) {
-        tone = col % 3 === 0 ? "lime" : "gold"
-        opacity = 0.9
-      } else if (distFromOuter < 3.4) {
-        tone = (col * 3 + row) % 4 === 0 ? "sage" : (col + row) % 2 === 0 ? "gold" : "lime"
-        opacity = 0.82
-      } else if (row < archInner) {
-        tone = "forest"
-        opacity = 0.68
+      if (dist < -3.2) {
+        tone = "ghost"
+      } else if (dist < -1.1) {
+        // Floating crest sparks above the ridge (blush pink & cream!)
+        const prob = dist < -2.2 ? 0.14 : 0.34
+        if (rnd < prob) tone = rnd < prob * 0.42 ? "cream" : "pink"
+      } else if (dist < 0.7) {
+        tone = rnd < 0.28 ? "cream" : rnd < 0.72 ? "pink" : "bright"
+      } else if (dist < 2.3) {
+        tone = rnd < 0.18 ? "pink" : rnd < 0.72 ? "bright" : "gold"
+      } else if (dist < 4.4) {
+        tone = rnd < 0.65 ? "gold" : "mid"
+      } else if (dist < 7.2) {
+        tone = rnd < 0.62 ? "mid" : "deep"
       } else {
-        tone = "deep"
-        opacity = 0.42
+        tone = rnd < 0.72 ? "deep" : "ghost"
       }
 
-      stitches.push({
-        x: padX + col * step,
-        y: padY + row * step,
-        tone,
-        opacity: Number(opacity.toFixed(2))
-      })
+      addMark(col, row, tone)
+    }
+  }
+} else if (variant === "scattered") {
+  // Tilemoor Image 2 bottom: "Scattered -> Woven" editorial breathing-space tapestry
+  for (let col = 0; col < cols; col++) {
+    const t = col / (cols - 1)
+    // Smooth S-curve density from sparse left (0.08) to dense luminous woven right (0.96)
+    const density = Math.pow(t, 1.35)
+    for (let row = 0; row < rows; row++) {
+      const ry = row / (rows - 1)
+      const edgeFade = Math.sin(ry * Math.PI) // softer at very top & bottom rows
+      const rnd = hash(col, row, 29)
+      const bandBias = Math.sin(ry * Math.PI * 3.0 + t * 2.4) * 0.12
+      let tone: Tone = "ghost"
+
+      if (t < 0.34) {
+        // Left: airy, drifting isolated sparks in generous negative space
+        const prob = (0.05 + t * 0.38) * (0.45 + 0.55 * edgeFade)
+        if (rnd < prob) {
+          tone = rnd < prob * 0.32 ? "pink" : rnd < prob * 0.62 ? "bright" : "gold"
+        }
+      } else if (t < 0.68) {
+        // Center: horizontal woven threads forming & gathering rhythm
+        const rowLane = row % 3 === 1 ? 0.14 : 0
+        const prob = Math.min(0.92, (0.24 + (t - 0.34) * 1.85 + rowLane) * (0.4 + 0.6 * edgeFade))
+        if (rnd < prob) {
+          const c = hash(col, row, 53)
+          tone = c < 0.14 ? "cream" : c < 0.36 ? "pink" : c < 0.68 ? "bright" : c < 0.88 ? "gold" : "mid"
+        }
+      } else {
+        // Right: lush, rhythmic dense jacquard tapestry fading softly at top/bottom borders
+        const inCore = row >= 1 && row <= rows - 2
+        const prob = inCore ? 0.94 : 0.42
+        if (rnd < prob) {
+          const c = hash(col, row, 71)
+          const topSpark = row <= 2 && c < 0.45
+          if (topSpark) tone = c < 0.18 ? "cream" : "pink"
+          else if (row >= rows - 3) tone = c < 0.55 ? "mid" : "deep"
+          else tone = c < 0.16 ? "pink" : c < 0.54 ? "bright" : c < 0.82 ? "gold" : "mid"
+        }
+      }
+
+      if (bandBias < -0.1 && tone === "mid" && rnd > 0.7) tone = "deep"
+      addMark(col, row, tone)
+    }
+  }
+} else if (variant === "arch") {
+  // Tilemoor Image 4: monumental lush closing arch framing the centered CTA
+  for (let col = 0; col < cols; col++) {
+    const t = col / (cols - 1)
+    const centered = (t - 0.5) * 2 // -1..1
+    const outerRidge = 2.0 + Math.pow(Math.abs(centered), 2.1) * 3.4 + Math.sin(t * Math.PI * 7) * 0.45
+    const innerArch = 5.4 + Math.pow(Math.abs(centered), 1.85) * 13.5
+
+    for (let row = 0; row < rows; row++) {
+      const distOut = row - outerRidge
+      const distIn = innerArch - row
+      const rnd = hash(col, row, 41)
+      let tone: Tone = "ghost"
+
+      if (distOut < -2.2) {
+        tone = "ghost"
+      } else if (distOut < -0.4) {
+        const prob = distOut < -1.3 ? 0.16 : 0.44
+        if (rnd < prob) tone = rnd < prob * 0.45 ? "cream" : "pink"
+      } else if (distIn < -1.2) {
+        // Quiet dark woven hollow in center for the serif CTA
+        tone = "ghost"
+      } else if (distIn < 0.8) {
+        tone = rnd < 0.55 ? "deep" : "ghost"
+      } else if (distOut < 1.2) {
+        tone = rnd < 0.30 ? "cream" : rnd < 0.76 ? "pink" : "bright"
+      } else if (distOut < 2.8) {
+        tone = rnd < 0.22 ? "pink" : rnd < 0.74 ? "bright" : "gold"
+      } else if (distOut < 5.0) {
+        tone = rnd < 0.62 ? "gold" : "mid"
+      } else if (distOut < 8.4) {
+        tone = rnd < 0.58 ? "mid" : "deep"
+      } else {
+        tone = rnd < 0.72 ? "deep" : "ghost"
+      }
+
+      addMark(col, row, tone)
     }
   }
 } else {
+  // "strip": lush cropped twilight tapestry for Top-Left Bento cell (Tilemoor Image 2 top-left feel)
   for (let col = 0; col < cols; col++) {
     const t = col / (cols - 1)
-    const wave1 = Math.sin(t * Math.PI * 2.4 - 0.5) * 2.6
-    const wave2 = Math.cos(t * Math.PI * 5.2 + 0.8) * 1.15
-    const crestRow = rows * 0.42 + wave1 + wave2
-    const lowerBound = rows - 1 - (Math.sin(t * Math.PI * 1.8 + 1.1) * 0.9 + 0.9)
-
+    const ridge = 2.0 + Math.sin(t * Math.PI * 3.1 - 0.5) * 0.9 + Math.cos(t * Math.PI * 6.8) * 0.4
     for (let row = 0; row < rows; row++) {
-      const distFromCrest = row - crestRow
-      if (distFromCrest < -1.1 || row > lowerBound) continue
-      const edgeFade = Math.min(1, col / 4, (cols - 1 - col) / 4)
-      if (edgeFade < 0.35 && (row + col) % 2 === 0) continue
+      const dist = row - ridge
+      const rnd = hash(col, row, 83)
+      let tone: Tone = "ghost"
 
-      let tone: Stitch["tone"] = "deep"
-      let opacity = 0.85
-
-      if (distFromCrest < 0.15) {
-        tone = (col + row) % 3 === 0 ? "gold-bright" : "gold"
-        opacity = 0.96
-      } else if (distFromCrest < 1.35) {
-        tone = col % 3 === 0 ? "lime" : "gold"
-        opacity = 0.9
-      } else if (distFromCrest < 3.0) {
-        tone = (col * 3 + row) % 4 === 0 ? "sage" : (col + row) % 2 === 0 ? "gold" : "lime"
-        opacity = 0.86
-      } else if (distFromCrest < 5.0) {
-        tone = "forest"
-        opacity = 0.78
+      if (dist < -1.4) {
+        if (rnd < 0.28) tone = rnd < 0.12 ? "cream" : "pink"
+      } else if (dist < 0.4) {
+        tone = rnd < 0.32 ? "cream" : rnd < 0.78 ? "pink" : "bright"
+      } else if (dist < 1.8) {
+        tone = rnd < 0.20 ? "pink" : rnd < 0.74 ? "bright" : "gold"
+      } else if (dist < 3.4) {
+        tone = rnd < 0.64 ? "gold" : "mid"
       } else {
-        tone = "deep"
-        opacity = 0.62
+        tone = rnd < 0.62 ? "mid" : "deep"
       }
 
-      if (tone === "deep" && (col * 7 + row * 13) % 5 === 0) continue
-
-      stitches.push({
-        x: padX + col * step,
-        y: padY + row * step,
-        tone,
-        opacity: Number((opacity * (0.65 + 0.35 * edgeFade)).toFixed(2))
-      })
+      addMark(col, row, tone)
     }
   }
 }
 
-const r = 3.1
+const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
 ---
 <div class={`stitch-wave stitch-wave--${variant}`} aria-hidden="true">
   <svg
@@ -119,12 +193,8 @@ const r = 3.1
     preserveAspectRatio="xMidYMid meet"
     role="presentation"
   >
-    {stitches.map(s => (
-      <path
-        class={`stitch-mark stitch-mark--${s.tone}`}
-        d={`M${s.x - r} ${s.y - r}L${s.x + r} ${s.y + r}M${s.x + r} ${s.y - r}L${s.x - r} ${s.y + r}`}
-        opacity={s.opacity}
-      />
+    {order.map(tone => buckets[tone] && (
+      <path class={`weave-mark weave-mark--${tone}`} d={buckets[tone]} />
     ))}
   </svg>
 </div>
