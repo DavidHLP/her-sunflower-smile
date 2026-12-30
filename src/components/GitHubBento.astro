@@ -114,33 +114,16 @@ const repoMeta: Record<string, { zh: string; en: string }> = {
   }
 }
 
-// Visual pill positions for Tilemoor-style Timeline card (balanced Q1-Q4 editorial bars)
-const timelineBars = [
-  {
-    labelZh: "omarchy-velvet-dusk",
-    labelEn: "omarchy-velvet-dusk",
-    span: "12.14 – 12.28",
-    left: 64,
-    width: 32,
-    tone: "espresso"
-  },
-  {
-    labelZh: "Themis",
-    labelEn: "Themis",
-    span: "11.25 – 12.29",
-    left: 52,
-    width: 44,
-    tone: "pink"
-  },
-  {
-    labelZh: "开源贡献",
-    labelEn: "Upstream PRs",
-    span: "08.28 – 12.19",
-    left: 24,
-    width: 68,
-    tone: "gold"
-  }
-]
+// Date-derived Q1-Q4 timeline bars from githubSnapshot.tracks
+const trackTones = ["espresso", "pink", "gold"] as const
+const timelineBars = githubSnapshot.tracks.map((track, idx) => ({
+  labelZh: track.labelZh,
+  labelEn: track.labelEn,
+  span: track.span,
+  left: track.startPct,
+  width: track.widthPct,
+  tone: trackTones[idx] ?? "gold"
+}))
 ---
 <!-- 1. Open 2x4 Hairline Tech Stack Strip with pink × corner pins -->
 <section class="stack-band" aria-labelledby="stack-heading">

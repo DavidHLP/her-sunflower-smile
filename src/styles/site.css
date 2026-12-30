@@ -855,14 +855,14 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:var(--space-4);
+  gap:8px var(--space-4);
   margin-bottom:12px;
-  flex-wrap:nowrap;
+  flex-wrap:wrap;
 }
 .bento-header .bento-label{
   margin:0;
   min-width:0;
-  white-space:nowrap;
+  white-space:normal;
 }
 .bento-header a{flex:none;white-space:nowrap}
 .swiss-grid{
@@ -1215,6 +1215,7 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
   .closing-cta-inner{margin-top:-64px}
 }
 @media(max-width:600px){
+  .about-meta{white-space:normal}
   .repo-line{flex-direction:column;gap:4px}
   .pr-total strong{font-size:52px}
   .pr-links{gap:6px 14px}

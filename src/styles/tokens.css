@@ -12,7 +12,7 @@
   --fg-2: #4a3b32;
   --muted: #847266;
   --tone-2: #786456;
-  --meta: #a96c1e;
+  --meta: #965d0d;
   --border: #dfd3c3;
   --border-soft: #e9dfd1;
   --rail: rgba(38, 28, 23, 0.16);
@@ -25,14 +25,14 @@
   --card-ink: #261c17;
   --card-ink-2: #4a3b32;
   --card-muted: #847266;
-  --card-accent: #a96c1e;
+  --card-accent: #965d0d;
 
   /* Primary accent: Dusk Sunflower Gold */
-  --accent: #c8862b;
+  --accent: #965d0d;
   --accent-bright: #df9d3d;
   --accent-on: #261c17;
-  --accent-hover: #a6700d;
-  --accent-active: #8b5c08;
+  --accent-hover: #784706;
+  --accent-active: #623904;
   --accent-soft: rgba(232, 185, 73, 0.18);
 
   /* Rose-pink contrast */
