@@ -1497,7 +1497,7 @@ html[data-night] .cta-split--tilemoor:hover .cta-arrow{
   padding-block:18px;
 }
 .swiss-bento .swiss-row--top{
-  grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns:repeat(2, minmax(0, 1fr));
   gap:16px;
   border-bottom:0;
 }
