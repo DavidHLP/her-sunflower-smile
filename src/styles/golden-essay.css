@@ -498,3 +498,41 @@ html:lang(zh) .folio-colophon {
   letter-spacing: 0.025em;
   line-height: 1.8;
   text-autospace: normal;
+}
+
+/* Borderless feathered plates, matching the /articles/ illustration */
+.dusk-plate {
+  border: 0;
+  border-radius: 0;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.dusk-plate__feather {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 46%, transparent), transparent 12%, transparent 88%, color-mix(in srgb, var(--bg) 46%, transparent)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 32%, transparent), transparent 14%, transparent 82%, color-mix(in srgb, var(--bg) 50%, transparent));
+}
+
+/* Quiet editorial rhythm for essay section headings */
+.folio-act + .folio-act {
+  margin-top: var(--space-4);
+}
+.folio-act h2 {
+  position: relative;
+}
+.folio-comments {
+  margin-top: var(--space-8);
+}
+
+.article-stage > .folio-hero-credit {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+}

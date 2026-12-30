@@ -533,7 +533,7 @@ function mount(el: HTMLElement) {
 
 
 function alignPattern() {
-  for (const el of document.querySelectorAll<HTMLElement>(".stitch-wave--hero, .stitch-wave--scattered, .stitch-wave--arch")) {
+  for (const el of document.querySelectorAll<HTMLElement>(".stitch-wave--hero, .stitch-wave--scattered, .stitch-wave--arch, .stitch-wave--article")) {
     const rect = el.getBoundingClientRect()
     const x = -(rect.left + window.scrollX)
     const y = -(rect.top + window.scrollY)
@@ -546,7 +546,7 @@ function init() {
   window.addEventListener("resize", alignPattern, { passive: true })
   if (reduced.matches) return
   const els = [...document.querySelectorAll<HTMLElement>(
-    ".stitch-wave--hero, .stitch-wave--scattered, .stitch-wave--arch"
+    ".stitch-wave--hero, .stitch-wave--scattered, .stitch-wave--arch, .stitch-wave--article"
   )]
   if (!els.length) return
   readPalette()

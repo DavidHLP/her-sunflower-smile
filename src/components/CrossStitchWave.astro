@@ -1,6 +1,6 @@
 ---
 interface Props {
-  variant?: "hero" | "scattered" | "arch" | "strip"
+  variant?: "hero" | "scattered" | "arch" | "strip" | "article"
 }
 
 const { variant = "hero" } = Astro.props
@@ -23,7 +23,9 @@ function buildWeave(cols: number) {
         ? (isMobile ? 14 : 18)
         : variant === "arch"
           ? (isMobile ? 22 : 28)
-          : 10
+          : variant === "article"
+            ? (isMobile ? 12 : 16)
+            : 10
   const step = 14
   const padX = 10
   const padY = 10
@@ -156,6 +158,47 @@ function buildWeave(cols: number) {
           if (rnd < 0.12 + 0.48 * density) {
             tone = c < 0.52 ? "mid" : "deep"
           }
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  } else if (variant === "article") {
+    // Restrained article cradle: a shallow U of drifting petals and warm sand
+    // that rises at the flanks of the cover and settles quietly beneath it.
+    const valley = isMobile ? 6.2 : 8.2
+    const climb = isMobile ? 3.6 : 5.0
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      const slope = Math.abs(t - 0.5) * 2
+      const rise = slope * slope * (3 - 2 * slope) * climb
+      const ripple =
+        Math.sin(t * Math.PI * 3.6 - 0.4) * 0.55 +
+        Math.cos(t * Math.PI * 7.4 + 0.5) * 0.28
+      const ridge = valley - rise + ripple
+      // Keep the middle quieter so the headline below the cover stays calm.
+      const centerCalm = 1 - Math.max(0, 1 - (slope * slope) / 0.55) * 0.42
+
+      for (let row = 0; row < rows; row++) {
+        const dist = row - ridge
+        const rnd = hash(col, row, 41)
+        const c = hash(col, row, 67)
+        let tone: Tone = "ghost"
+
+        if (dist < -2.6) {
+          if (rnd < 0.035 * centerCalm) tone = c < 0.55 ? "pink" : "cream"
+        } else if (dist < -0.9) {
+          if (rnd < 0.20 * centerCalm) tone = c < 0.34 ? "cream" : c < 0.82 ? "pink" : "bright"
+        } else if (dist < 0.8) {
+          if (rnd < 0.78 * centerCalm) tone = c < 0.26 ? "cream" : c < 0.74 ? "pink" : "bright"
+        } else if (dist < 2.4) {
+          if (rnd < 0.72 * centerCalm) tone = c < 0.18 ? "pink" : c < 0.70 ? "bright" : "gold"
+        } else if (dist < 4.4) {
+          if (rnd < 0.62 * centerCalm) tone = c < 0.38 ? "bright" : c < 0.82 ? "gold" : "mid"
+        } else if (dist < 6.6) {
+          if (rnd < 0.48 * centerCalm) tone = c < 0.48 ? "gold" : c < 0.86 ? "mid" : "deep"
+        } else {
+          if (rnd < 0.30 * centerCalm) tone = c < 0.55 ? "mid" : "deep"
         }
 
         addMark(col, row, tone)

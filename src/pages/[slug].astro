@@ -4,6 +4,8 @@ import BaseLayout from "../layouts/BaseLayout.astro"
 import Cover from "../components/Cover.astro"
 import Wallpaper from "../components/Wallpaper.astro"
 import Comments from "../components/Comments.astro"
+import ContinueReading from "../components/ContinueReading.astro"
+import CrossStitchWave from "../components/CrossStitchWave.astro"
 import "../styles/golden-essay.css"
 import { withBase } from "../lib/url"
 
@@ -25,6 +27,7 @@ const showComments = post.comments && Boolean(site.giscus || site.preview)
 const postIndex = posts.findIndex(p => p.slug === post.slug)
 const newer = postIndex > 0 ? posts[postIndex - 1] : null
 const older = postIndex >= 0 && postIndex < posts.length - 1 ? posts[postIndex + 1] : null
+const continuation = newer ?? older
 const displayDate = (post.updated || post.date).replaceAll("-", ".")
 
 const zhText = [post.title, post.deck, ...post.sections.map(s => s.textZh)].join(" ")
@@ -85,9 +88,10 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
   searchPayload={searchPayload}
 >
   {isGolden ? (
+    <div class="landing-bleed article-bleed">
     <main class="frame essay-folio" data-od-id="essay-folio">
       <article data-od-id="article">
-        <header class="folio-header" data-od-id="article-header">
+        <header class="folio-header article-stage" data-od-id="article-header">
           <figure class="folio-hero-figure">
             <div
               class={`dusk-plate dusk-plate--hero${site.wallpaper ? "" : " is-chromatic"}`}
@@ -124,7 +128,12 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
               <div class="dusk-plate__aperture" aria-hidden="true"></div>
               <div class="dusk-plate__feather" aria-hidden="true"></div>
             </div>
-            <figcaption class="folio-hero-credit">
+          </figure>
+
+          <div class="article-wave" aria-hidden="true">
+            <CrossStitchWave variant="article" />
+          </div>
+            <div class="folio-hero-credit">
               <span class="folio-hero-time" lang="en">17:42 → 18:19</span>
               {site.wallpaper ? (
                 <span>
@@ -140,9 +149,7 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
                   <span data-lang="en">Only its light and quiet order remain here</span>
                 </span>
               )}
-            </figcaption>
-          </figure>
-
+            </div>
           <div class="folio-intro">
             <span class="eyebrow article-eyebrow" aria-hidden="true">
               <span class="eyebrow-dot">×</span>
@@ -377,40 +384,7 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
             </details>
           </footer>
 
-          {(older || newer) && (
-            <nav
-              class="pager folio-pager"
-              aria-label="文章导航"
-              data-label-zh="文章导航"
-              data-label-en="More posts"
-              data-od-id="pager"
-            >
-              {older && (
-                <a href={withBase(older.url)} class="previous" data-od-id="older-post">
-                  <span class="small">
-                    <span data-lang="zh">← 上一篇</span>
-                    <span data-lang="en">← Previous</span>
-                  </span>
-                  <b>
-                    <span data-lang="zh">{older.title}</span>
-                    <span data-lang="en">{older.titleEn}</span>
-                  </b>
-                </a>
-              )}
-              {newer && (
-                <a href={withBase(newer.url)} class="next" data-od-id="newer-post">
-                  <span class="small">
-                    <span data-lang="zh">下一篇 →</span>
-                    <span data-lang="en">Next →</span>
-                  </span>
-                  <b>
-                    <span data-lang="zh">{newer.title}</span>
-                    <span data-lang="en">{newer.titleEn}</span>
-                  </b>
-                </a>
-              )}
-            </nav>
-          )}
+          <ContinueReading next={continuation} class="continue-reading--folio" />
 
           {showComments && (
             <div class="folio-comments">
@@ -419,12 +393,20 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
           )}
         </div>
       </article>
+      <section class="tapestry-interlude article-interlude" aria-hidden="true">
+        <CrossStitchWave variant="scattered" />
+      </section>
     </main>
+    </div>
   ) : (
-    <main>
+    <div class="landing-bleed article-bleed">
+    <main class="article-page">
       <article data-od-id="article">
-        <header class="frame cover" data-od-id="article-header">
+        <header class="frame cover article-stage" data-od-id="article-header">
           <Cover variant="strip" />
+          <div class="article-wave" aria-hidden="true">
+            <CrossStitchWave variant="article" />
+          </div>
           <div class="intro">
             <span class="pin pin--bl" aria-hidden="true">×</span>
             <span class="pin pin--br" aria-hidden="true">×</span>
@@ -585,44 +567,15 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
                 </>
               )
             })}
-            {(older || newer) && (
-              <nav
-                class="pager"
-                aria-label="文章导航"
-                data-label-zh="文章导航"
-                data-label-en="More posts"
-                data-od-id="pager"
-              >
-                {older && (
-                  <a href={withBase(older.url)} class="previous" data-od-id="older-post">
-                    <span class="small">
-                      <span data-lang="zh">← 上一篇</span>
-                      <span data-lang="en">← Previous</span>
-                    </span>
-                    <b>
-                      <span data-lang="zh">{older.title}</span>
-                      <span data-lang="en">{older.titleEn}</span>
-                    </b>
-                  </a>
-                )}
-                {newer && (
-                  <a href={withBase(newer.url)} class="next" data-od-id="newer-post">
-                    <span class="small">
-                      <span data-lang="zh">下一篇 →</span>
-                      <span data-lang="en">Next →</span>
-                    </span>
-                    <b>
-                      <span data-lang="zh">{newer.title}</span>
-                      <span data-lang="en">{newer.titleEn}</span>
-                    </b>
-                  </a>
-                )}
-              </nav>
-            )}
           </div>
+          <ContinueReading next={continuation} class="continue-reading--prose" />
           {showComments && <Comments slug={post.slug} />}
         </div>
       </article>
+      <section class="tapestry-interlude article-interlude" aria-hidden="true">
+        <CrossStitchWave variant="scattered" />
+      </section>
     </main>
+    </div>
   )}
 </BaseLayout>
