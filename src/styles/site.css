@@ -776,9 +776,10 @@ html:lang(en) .table-frame code{overflow-wrap:anywhere}
  .byline a{justify-content:start}
  .aside{margin-inline:var(--space-5) var(--space-2)}
  .plate :is(img,canvas){aspect-ratio:16/9}
- .entry--card{grid-template-columns:1fr;gap:var(--space-3);padding:var(--space-5)}
- .entry--card time{grid-row:1;justify-self:start;font-size:var(--text-xs)}
- .entry--card h3{font-size:19px}
+ .editorial-list .entry{grid-template-columns:minmax(0,1fr);gap:8px}
+ .editorial-list .entry time{grid-row:1;justify-self:start;font-size:var(--text-xs)}
+ .editorial-list .entry>div{grid-row:2}
+ .editorial-list .entry h3{font-size:19px;overflow-wrap:break-word;word-break:normal}
  .list-head{flex-wrap:wrap}
  .list-head h2{font-size:22px}
  .stitch-wave{margin-block:var(--space-6)}
