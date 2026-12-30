@@ -1964,6 +1964,7 @@ html[data-night] .page-archive .tapestry-interlude{
   margin-bottom:var(--space-4);
 }
 .about-facts-card{
+  display:grid;
   padding:22px 22px 18px;
   gap:14px;
 }
