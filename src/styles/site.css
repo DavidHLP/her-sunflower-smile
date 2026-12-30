@@ -2030,14 +2030,13 @@ html[data-night] .page-archive .tapestry-interlude{
 /* Illustrated editorial headers: Articles */
 .inner .subpage-hero.subpage-hero--illustrated{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
-  align-items:center;
-  gap:clamp(28px,4vw,48px);
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--space-6);
   padding-block:var(--space-2) var(--space-8);
 }
 .subpage-hero-copy{min-width:0}
 .inner .subpage-hero--illustrated h1{
-  font-size:clamp(2.15rem,3.25vw,2.95rem);
+  font-size:clamp(2.2rem,3.6vw,3.15rem);
   line-height:1.16;
   margin:0;
 }
@@ -2046,7 +2045,7 @@ html[data-night] .page-archive .tapestry-interlude{
   text-wrap:balance;
 }
 .subpage-hero--illustrated .subpage-actions{gap:12px 20px}
-.subpage-hero-media{min-width:0;position:relative}
+.subpage-hero-media{min-width:0;position:relative;width:100%}
 .subpage-hero-media .wallpaper{margin:0}
 .subpage-hero-media .field-window{
   border:1px solid var(--border);
@@ -2060,26 +2059,28 @@ html[data-night] .page-archive .tapestry-interlude{
   width:100%;
   max-width:100%;
   height:auto;
-  aspect-ratio:4/3;
+  aspect-ratio:2.4/1;
   object-fit:cover;
-  object-position:55% 20%;
+  object-position:50% 22%;
 }
 .subpage-hero-media figcaption{
-  margin-block-start:14px;
+  margin-block-start:12px;
   text-align:end;
   color:var(--muted);
   font-size:var(--text-xs);
 }
 @media(max-width:900px){
   .inner .subpage-hero.subpage-hero--illustrated{
-    grid-template-columns:minmax(0,1fr);
-    gap:28px;
+    gap:24px;
     padding-block:0 var(--space-6);
   }
   .inner .subpage-hero--illustrated h1{
     font-size:clamp(2rem,7.6vw,3.2rem);
   }
-  .subpage-hero-media :is(img,canvas){aspect-ratio:16/10}
+  .subpage-hero-media :is(img,canvas){
+    aspect-ratio:16/9;
+    object-position:50% 18%;
+  }
 }
 
 /* Standard article: keep the illustration prominent without disturbing the prose */
@@ -2105,11 +2106,7 @@ html[data-night] .page-archive .tapestry-interlude{
   .inner .subpage-hero--illustrated h1 .tone-2{font-size:.68em}
 }
 @media(min-width:901px){
-  .inner.page-archive .subpage-hero.subpage-hero--illustrated{
-    grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
-    gap:32px;
-  }
   .inner.page-archive .subpage-hero--illustrated h1 .tone-2{
-    font-size:.66em;
+    font-size:.7em;
   }
 }
