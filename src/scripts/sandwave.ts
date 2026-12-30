@@ -457,6 +457,7 @@ function onPointerMove(ev: PointerEvent) {
   pvy = pvy * 0.55 + ivy * 0.45
   const speed = Math.hypot(pvx, pvy)
   if (speed < 12) return
+  const shedSpeed = speed
   const dirX = pvx / speed
   const dirY = pvy / speed
   // Clamp so fast flicks stay fluid.
@@ -464,6 +465,38 @@ function onPointerMove(ev: PointerEvent) {
   for (const band of bands) {
     if (!band.visible || !band.active) continue
     disturb(band, px, py, dirX, dirY, strength, false)
+    maybeShed(band, px, py, shedSpeed)
+  }
+}
+
+// Article pages: a pointer sweeping across a weave band shakes loose a few
+// drifting × stitches (handled by article-petals.ts). Throttled per band.
+const shedAt = new WeakMap<Band, number>()
+function maybeShed(band: Band, cx: number, cy: number, speed: number) {
+  if (speed < 140) return
+  const rect = band.canvas.getBoundingClientRect()
+  if (cx < rect.left || cx > rect.right || cy < rect.top - 12 || cy > rect.bottom + 12) return
+  const now = performance.now()
+  if (now - (shedAt.get(band) ?? -1e9) < 140) return
+  shedAt.set(band, now)
+  const role = band.el.closest(".article-interlude") ? "bottom" : "top"
+  window.dispatchEvent(new CustomEvent("dusknotes:weave-shed", {
+    detail: { clientX: cx, clientY: cy, vx: pvx, vy: pvy, role }
+  }))
+}
+
+// Article pages: a falling × stitch landing in a weave band ripples it gently.
+function onSandwaveImpulse(ev: Event) {
+  if (reduced.matches) return
+  const d = (ev as CustomEvent).detail as { clientX: number; clientY: number; strength?: number } | undefined
+  if (!d || !Number.isFinite(d.clientX) || !Number.isFinite(d.clientY)) return
+  for (const band of bands) {
+    if (!band.visible || !band.active) continue
+    const rect = band.canvas.getBoundingClientRect()
+    if (d.clientX < rect.left || d.clientX > rect.right) continue
+    if (d.clientY < rect.top - 4 || d.clientY > rect.bottom + 4) continue
+    const strength = Math.min(60, Math.max(8, d.strength ?? 32))
+    disturb(band, d.clientX, d.clientY, 0, 0, strength, true)
   }
 }
 
@@ -555,6 +588,7 @@ function init() {
 
   window.addEventListener("pointermove", onPointerMove, { passive: true })
   window.addEventListener("pointerdown", onPointerDown, { passive: true })
+  window.addEventListener("dusknotes:sandwave-impulse", onSandwaveImpulse)
   window.addEventListener("pointerleave", () => { hasPointer = false }, { passive: true })
 
   const redrawAll = () => {

@@ -1,12 +1,15 @@
 export {}
-// Continuous falling petals & autumn leaves for article pages only.
+// Continuous falling × cross-stitch "leaves & petals" for article pages only.
 // Decorative overlay: fixed, pointer-transparent, weighted toward the outer
 // margins and faded to a whisper over the central reading column.
+// The stitches share the site's signature × motif and talk to the top cradle
+// wave (they are shed from it) and the bottom interlude wave (they settle into
+// it and ripple it).
 
-type Kind = "petal" | "leaf" | "ginkgo"
+type Tone = "gold" | "rose"
 
-interface Petal {
-  kind: Kind
+interface Stitch {
+  tone: Tone
   x: number // anchor x (sway is applied around it)
   y: number
   size: number
@@ -25,24 +28,20 @@ interface Petal {
   alpha: number
   color: number
   marginSide: -1 | 0 | 1
+  appear: number // 0..1 fade-in after being shed from a wave
+  settle: number // <0 not settling, otherwise seconds since landing began
+  lift: boolean // lofted upward out of the bottom wave
+  transient: boolean // burst particle, removed instead of recycled
+  touchedTop: boolean
 }
 
 interface Palette {
   gold: string[]
   rose: string[]
-  vein: string
 }
 
-const DARK: Palette = {
-  gold: ["#df9238", "#f6c462", "#b87028"],
-  rose: ["#f4a0bd", "#e588a8", "#fff3e4"],
-  vein: "rgba(60, 34, 16, 0.38)"
-}
-const LIGHT: Palette = {
-  gold: ["#d68f2c", "#eab048", "#c48236"],
-  rose: ["#df7696", "#f0a3bc", "#e88aa6"],
-  vein: "rgba(92, 52, 18, 0.32)"
-}
+const SETTLE_TIME = 0.18
+const BURST_MAX = 6
 
 const canvas = document.querySelector<HTMLCanvasElement>("canvas.article-petals")
 const ctx = canvas?.getContext("2d") ?? null
@@ -56,7 +55,8 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   let vw = 0
   let vh = 0
   let dpr = 1
-  let petals: Petal[] = []
+  let petals: Stitch[] = []
+  let bursts: Stitch[] = []
   let palette = readPalette()
   let raf = 0
   let last = 0
@@ -81,11 +81,31 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   let lastScroll = window.scrollY
   let scrollDrift = 0
 
-  const stats = { frames: 0, count: 0, running: false, reduced: reduced.matches }
+  const topWave = document.querySelector<HTMLElement>(".article-stage .article-wave .stitch-wave, .article-wave .stitch-wave--article")
+  const bottomWave = document.querySelector<HTMLElement>(".article-interlude .stitch-wave")
+  let topRect: DOMRect | null = null
+  let bottomRect: DOMRect | null = null
+  let lastTopImpulse = -1e9
+  let lastBottomImpulse = -1e9
+
+  const stats = {
+    frames: 0, count: 0, bursts: 0, running: false, reduced: reduced.matches,
+    shedEvents: 0, shedSpawned: 0, liftSpawned: 0, landings: 0, topImpulses: 0,
+    spawnedFromTop: 0, motif: "x"
+  }
   ;(window as unknown as { __articlePetals: typeof stats }).__articlePetals = stats
 
+  // Live theme palette straight from the weave tokens, so dark & light stay in sync.
   function readPalette(): Palette {
-    return document.documentElement.hasAttribute("data-night") ? DARK : LIGHT
+    const cs = getComputedStyle(document.documentElement)
+    const night = document.documentElement.hasAttribute("data-night")
+    const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
+    const gold = v("--weave-gold", "#df9238")
+    const bright = v("--weave-bright", "#f6c462")
+    const mid = v("--weave-mid", night ? "#a86420" : "#ce9248")
+    const pink = v("--weave-pink", night ? "#f4a0bd" : "#e27898")
+    const cream = v("--weave-cream", night ? "#fff8ec" : "#f4afc4")
+    return { gold: [gold, bright, mid], rose: [pink, cream, pink] }
   }
 
   const rand = (a: number, b: number) => a + Math.random() * (b - a)
@@ -96,7 +116,7 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   }
 
   function targetCount() {
-    return desktop.matches ? 16 : 7
+    return desktop.matches ? 17 : 8
   }
 
   function refreshBounds(now: number) {
@@ -125,20 +145,27 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
       l = railLeft
       rgt = railRight
     }
-    // Never let the "column" be narrower than a sensible reading width on wide screens.
     colLeft = l
     colRight = rgt
+  }
+
+  function refreshWaves() {
+    topRect = topWave ? topWave.getBoundingClientRect() : null
+    bottomRect = bottomWave ? bottomWave.getBoundingClientRect() : null
+  }
+
+  function inView(r: DOMRect | null, pad = 0) {
+    return !!r && r.height > 2 && r.bottom > -pad && r.top < vh + pad
   }
 
   // Horizontal opacity mask: gentle full strength in the outer margins,
   // whisper-quiet across the central reading column.
   function mask(x: number) {
     const outer = desktop.matches ? 1 : 0.72 // mobile: margins are narrow, keep softer overall
-    const marginAlpha = 0.7 * outer
-    const columnAlpha = 0.15 * (desktop.matches ? 1 : 0.9)
+    const marginAlpha = 0.72 * outer
+    const columnAlpha = 0.14 * (desktop.matches ? 1 : 0.9)
     if (x >= colLeft && x <= colRight) return columnAlpha
     const dist = x < colLeft ? colLeft - x : x - colRight
-    // Transition band spans from the column edge out to the rail and a little beyond.
     const band = Math.max(48, (x < colLeft ? colLeft - railLeft : railRight - colRight) + 24)
     return columnAlpha + (marginAlpha - columnAlpha) * smooth(dist / band)
   }
@@ -162,18 +189,22 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     return { x: rand(vw * 0.16, vw * 0.84), side: 0 }
   }
 
-  function makePetal(initial: boolean): Petal {
+  function sideOf(x: number): -1 | 0 | 1 {
+    if (x < colLeft) return -1
+    if (x > colRight) return 1
+    return 0
+  }
+
+  function makeStitch(initial: boolean): Stitch {
     const depth = rand(0.72, 1)
-    const roll = Math.random()
-    const kind: Kind = roll < 0.52 ? "petal" : roll < 0.82 ? "leaf" : "ginkgo"
+    const tone: Tone = Math.random() < 0.46 ? "rose" : "gold"
     const { x, side } = spawnX()
     const mobileScale = desktop.matches ? 1 : 0.8
-    const base = kind === "petal" ? rand(17, 24) : rand(20, 28)
-    return {
-      kind,
+    const p: Stitch = {
+      tone,
       x,
       y: initial ? rand(-20, vh + 20) : rand(-60, -20),
-      size: base * depth * mobileScale,
+      size: rand(15, 22) * depth * mobileScale,
       depth,
       vy: rand(16, 30) * (0.6 + 0.4 * depth),
       rot: rand(0, Math.PI * 2),
@@ -188,8 +219,26 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
       wy: 0,
       alpha: rand(0.86, 1) * (0.82 + 0.18 * depth),
       color: Math.floor(Math.random() * 3),
-      marginSide: side
+      marginSide: side,
+      appear: 1,
+      settle: -1,
+      lift: false,
+      transient: false,
+      touchedTop: false
     }
+    if (!initial) shedFromTop(p)
+    return p
+  }
+
+  // When the top cradle wave is in (or near) view, respawning stitches emerge
+  // from its band instead of popping in above the viewport.
+  function shedFromTop(p: Stitch) {
+    if (!inView(topRect, 80) || !topRect) return
+    const h = topRect.height
+    p.y = rand(topRect.top + h * 0.3, topRect.top + h * 0.72)
+    p.appear = 0
+    p.touchedTop = true
+    stats.spawnedFromTop++
   }
 
   function resize() {
@@ -202,110 +251,153 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     canvas.style.height = vh + "px"
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     boundsAt = -1e9
+    refreshWaves()
     const n = targetCount()
     if (petals.length > n) petals.length = n
-    while (petals.length < n) petals.push(makePetal(true))
+    while (petals.length < n) petals.push(makeStitch(true))
     stats.count = petals.length
     if (reduced.matches) ctx.clearRect(0, 0, vw, vh)
     else if (!running) draw()
   }
 
-  function drawPetalShape(p: Petal) {
-    const s = p.size
-    const colors = p.kind === "petal" ? palette.rose : palette.gold
-    ctx.fillStyle = colors[p.color % colors.length]
+  // Signature chunky × : two perpendicular square-capped strokes, like the weave.
+  function drawStitch(p: Stitch) {
+    const colors = p.tone === "rose" ? palette.rose : palette.gold
+    const arm = p.size * 0.36
+    ctx.strokeStyle = colors[p.color % colors.length]
+    ctx.lineWidth = Math.max(1.6, p.size * 0.2)
+    ctx.lineCap = "square"
+    ctx.lineJoin = "miter"
     ctx.beginPath()
-    if (p.kind === "petal") {
-      // Curved teardrop with a soft notch at the tip.
-      ctx.moveTo(0, s * 0.5)
-      ctx.bezierCurveTo(s * 0.62, s * 0.22, s * 0.5, -s * 0.42, s * 0.1, -s * 0.5)
-      ctx.quadraticCurveTo(0, -s * 0.36, -s * 0.1, -s * 0.5)
-      ctx.bezierCurveTo(-s * 0.5, -s * 0.42, -s * 0.62, s * 0.22, 0, s * 0.5)
-    } else if (p.kind === "leaf") {
-      // Tapered autumn leaf.
-      ctx.moveTo(0, -s * 0.55)
-      ctx.bezierCurveTo(s * 0.42, -s * 0.3, s * 0.4, s * 0.22, 0, s * 0.5)
-      ctx.bezierCurveTo(-s * 0.4, s * 0.22, -s * 0.42, -s * 0.3, 0, -s * 0.55)
-    } else {
-      // Ginkgo fan with a small central notch.
-      ctx.moveTo(0, s * 0.42)
-      ctx.bezierCurveTo(-s * 0.2, s * 0.1, -s * 0.62, -s * 0.05, -s * 0.5, -s * 0.36)
-      ctx.quadraticCurveTo(-s * 0.26, -s * 0.5, -s * 0.05, -s * 0.34)
-      ctx.quadraticCurveTo(0, -s * 0.26, s * 0.05, -s * 0.34)
-      ctx.quadraticCurveTo(s * 0.26, -s * 0.5, s * 0.5, -s * 0.36)
-      ctx.bezierCurveTo(s * 0.62, -s * 0.05, s * 0.2, s * 0.1, 0, s * 0.42)
-    }
-    ctx.closePath()
-    ctx.fill()
-    if (p.kind !== "petal" && s > 9) {
-      ctx.strokeStyle = palette.vein
-      ctx.lineWidth = Math.max(0.6, s * 0.045)
-      ctx.beginPath()
-      if (p.kind === "leaf") {
-        ctx.moveTo(0, -s * 0.46)
-        ctx.lineTo(0, s * 0.62)
-      } else {
-        ctx.moveTo(0, s * 0.62)
-        ctx.lineTo(0, s * 0.3)
-      }
-      ctx.stroke()
-    }
+    ctx.moveTo(-arm, -arm)
+    ctx.lineTo(arm, arm)
+    ctx.moveTo(arm, -arm)
+    ctx.lineTo(-arm, arm)
+    ctx.stroke()
+  }
+
+  function drawOne(p: Stitch) {
+    const x = p.x + Math.sin(p.swayPhase) * p.swayAmp
+    const y = p.y - scrollDrift * 0.6 * p.depth
+    // Fade in near the top and out near the bottom so recycling is invisible.
+    const topEdge = p.touchedTop || p.lift ? 1 : smooth((y + 30) / 90)
+    const bottomEdge = inView(bottomRect) ? 1 : smooth((vh + 30 - y) / 90)
+    let a = p.alpha * mask(x) * topEdge * bottomEdge * smooth(p.appear)
+    if (p.settle >= 0) a *= 1 - clamp(p.settle / SETTLE_TIME, 0, 1)
+    if (a <= 0.004) return
+    const foreshorten = Math.cos(p.flip)
+    ctx.save()
+    ctx.globalAlpha = a * (0.72 + 0.28 * Math.abs(foreshorten))
+    ctx.translate(x, y)
+    ctx.rotate(p.rot)
+    // Tumble: foreshorten one axis as the stitch turns over in the air.
+    ctx.scale(Math.sign(foreshorten || 1) * Math.max(0.3, Math.abs(foreshorten)), 1)
+    ctx.transform(1, 0, Math.sin(p.flip * 0.5) * 0.22, 1, 0, 0)
+    drawStitch(p)
+    ctx.restore()
   }
 
   function draw() {
     ctx.clearRect(0, 0, vw, vh)
     refreshBounds(performance.now())
-    for (const p of petals) {
-      const x = p.x + Math.sin(p.swayPhase) * p.swayAmp
-      const y = p.y - scrollDrift * 0.6 * p.depth
-      // Fade in near the top and out near the bottom so recycling is invisible.
-      const edge = smooth((y + 30) / 90) * smooth((vh + 30 - y) / 90)
-      const a = p.alpha * mask(x) * edge
-      if (a <= 0.004) continue
-      const foreshorten = Math.cos(p.flip)
-      ctx.save()
-      ctx.globalAlpha = a * (0.72 + 0.28 * Math.abs(foreshorten))
-      ctx.translate(x, y)
-      ctx.rotate(p.rot)
-      ctx.scale(Math.sign(foreshorten || 1) * Math.max(0.42, Math.abs(foreshorten)), 1)
-      // A gentle skew gives the tumble a 3D curl.
-      ctx.transform(1, 0, Math.sin(p.flip * 0.5) * 0.22, 1, 0, 0)
-      drawPetalShape(p)
-      ctx.restore()
+    for (const p of petals) drawOne(p)
+    for (const p of bursts) drawOne(p)
+  }
+
+  function impulse(x: number, y: number, strength: number) {
+    window.dispatchEvent(new CustomEvent("dusknotes:sandwave-impulse", {
+      detail: { clientX: x, clientY: y, vx: 0, vy: 0, strength }
+    }))
+  }
+
+  function recycle(p: Stitch) {
+    Object.assign(p, makeStitch(false))
+  }
+
+  function stepOne(p: Stitch, dt: number): boolean {
+    // Returns false when a transient stitch is finished.
+    if (p.appear < 1) p.appear = Math.min(1, p.appear + dt / 0.6)
+    p.swayPhase += p.swaySpeed * dt
+    p.flip += p.flipSpeed * dt
+    p.rot += p.vr * dt
+    p.wx *= Math.exp(-dt * 1.6)
+    p.wy *= Math.exp(-dt * 1.6)
+
+    if (p.settle >= 0) {
+      p.settle += dt
+      p.y += p.vy * 0.15 * dt
+      if (p.settle >= SETTLE_TIME) {
+        if (p.transient) return false
+        recycle(p)
+      }
+      return true
     }
+
+    let pull = 0
+    if (p.marginSide === -1 && p.x > railLeft + 40) pull = -6
+    if (p.marginSide === 1 && p.x < railRight - 40) pull = 6
+    if (p.marginSide !== 0 && (p.x < -30 || p.x > vw + 30)) pull = p.x < 0 ? 8 : -8
+    p.x += (p.drift + p.wx + pull + Math.cos(p.swayPhase) * 3) * dt
+
+    if (p.lift) {
+      // Lofted out of the bottom wave: rise, slow, then flutter back down.
+      p.vy += 95 * dt
+      if (p.vy > 24) p.lift = false
+    }
+    const prevY = p.y
+    p.y += (p.vy + p.wy) * dt
+    const x = p.x + Math.sin(p.swayPhase) * p.swayAmp
+
+    // Passing down through the visible top wave: whisper-light ripple, throttled.
+    if (topRect && inView(topRect) && p.vy > 0) {
+      const exit = topRect.top + topRect.height * 0.75
+      if (!p.touchedTop && prevY < exit && p.y >= exit) {
+        p.touchedTop = true
+        if (time - lastTopImpulse > 0.9) {
+          lastTopImpulse = time
+          impulse(x, p.y, 16)
+          stats.topImpulses++
+        }
+      }
+    }
+
+    // Reaching the upper ridge of the visible bottom wave: settle in and ripple it.
+    if (bottomRect && inView(bottomRect) && p.vy > 0 && !p.lift) {
+      const ridge = bottomRect.top + bottomRect.height * 0.3
+      if (prevY < ridge && p.y >= ridge && p.y <= bottomRect.bottom) {
+        p.settle = 0
+        stats.landings++
+        if (time - lastBottomImpulse > 0.22) {
+          lastBottomImpulse = time
+          impulse(x, ridge + bottomRect.height * 0.08, 34)
+        }
+        return true
+      }
+    }
+
+    if (p.y > vh + 40) {
+      if (p.transient) return false
+      recycle(p)
+    } else if (p.y < -80) {
+      if (p.transient) return false
+      p.y = vh + 30
+    }
+    if (p.marginSide === 0 && (p.x < -40 || p.x > vw + 40)) p.x = clamp(p.x, -40, vw + 40)
+    return true
   }
 
   function step(dt: number) {
     time += dt
-    // Scroll parallax: ease the accumulated drift back to zero.
+    refreshWaves()
     const sy = window.scrollY
     scrollDrift += (sy - lastScroll) * 0.12
     lastScroll = sy
     scrollDrift *= Math.exp(-dt * 2.2)
     scrollDrift = clamp(scrollDrift, -40, 40)
 
-    for (const p of petals) {
-      p.swayPhase += p.swaySpeed * dt
-      p.flip += p.flipSpeed * dt
-      p.rot += p.vr * dt
-      // Wind impulses decay smoothly.
-      p.wx *= Math.exp(-dt * 1.6)
-      p.wy *= Math.exp(-dt * 1.6)
-      // Margin particles are gently pulled back toward their margin so the
-      // field stays weighted to the sides over long sessions.
-      let pull = 0
-      if (p.marginSide === -1 && p.x > railLeft + 40) pull = -6
-      if (p.marginSide === 1 && p.x < railRight - 40) pull = 6
-      if (p.marginSide !== 0 && (p.x < -30 || p.x > vw + 30)) pull = p.x < 0 ? 8 : -8
-      p.x += (p.drift + p.wx + pull + Math.cos(p.swayPhase) * 3) * dt
-      p.y += (p.vy + p.wy) * dt
-      if (p.y > vh + 40) {
-        Object.assign(p, makePetal(false))
-      } else if (p.y < -80) {
-        p.y = vh + 30
-      }
-      if (p.marginSide === 0 && (p.x < -40 || p.x > vw + 40)) p.x = clamp(p.x, -40, vw + 40)
-    }
+    for (const p of petals) stepOne(p, dt)
+    if (bursts.length) bursts = bursts.filter(p => stepOne(p, dt))
+    stats.bursts = bursts.length
   }
 
   function frame(now: number) {
@@ -348,7 +440,6 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
           const d = Math.hypot(x - e.clientX, p.y - e.clientY)
           if (d > 150) continue
           const falloff = 1 - d / 150
-          // Bounded impulse: at most ~26 px/s sideways, ~14 px/s vertically.
           p.wx = clamp(p.wx + (dx / dt) * 0.012 * strength * falloff, -26, 26)
           p.wy = clamp(p.wy + (dy / dt) * 0.006 * strength * falloff, -14, 14)
         }
@@ -358,6 +449,43 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     lastPx = e.clientX
     lastPy = e.clientY
     lastPt = now
+  }
+
+  // Pointer swept across a weave band: shake loose (top) or lift (bottom) a few ×.
+  function onWeaveShed(ev: Event) {
+    if (reduced.matches || document.visibilityState === "hidden" || disposed) return
+    const d = (ev as CustomEvent).detail as { clientX: number; clientY: number; vx: number; vy: number; role: "top" | "bottom" } | undefined
+    if (!d) return
+    stats.shedEvents++
+    refreshWaves()
+    const room = BURST_MAX - bursts.length
+    if (room <= 0) return
+    const n = Math.min(room, Math.random() < 0.5 ? 1 : 2)
+    for (let k = 0; k < n; k++) {
+      const p = makeStitch(true)
+      p.transient = true
+      p.x = d.clientX + rand(-14, 14)
+      p.marginSide = sideOf(p.x)
+      p.appear = 0
+      if (d.role === "bottom") {
+        p.y = d.clientY + rand(-6, 4)
+        p.vy = -rand(55, 85)
+        p.lift = true
+        p.wx = clamp((d.vx || 0) * 0.02, -30, 30)
+        p.tone = Math.random() < 0.5 ? "rose" : "gold"
+        p.color = 1 // brightest highlight so the lifted stitch sparkles
+        stats.liftSpawned++
+      } else {
+        p.y = d.clientY + rand(-4, 8)
+        p.vy = rand(14, 26)
+        p.wx = clamp((d.vx || 0) * 0.025, -30, 30)
+        p.touchedTop = true
+        stats.shedSpawned++
+      }
+      bursts.push(p)
+    }
+    stats.bursts = bursts.length
+    start()
   }
 
   function onResize() {
@@ -375,10 +503,15 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     if (!running && !reduced.matches) draw()
   }
 
+  function onScroll() {
+    boundsAt = -1e9
+  }
+
   function onReducedChange() {
     stats.reduced = reduced.matches
     if (reduced.matches) {
       stop()
+      bursts = []
       ctx.clearRect(0, 0, vw, vh)
       canvas.hidden = true
       window.removeEventListener("pointermove", onPointerMove)
@@ -403,6 +536,8 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     window.removeEventListener("resize", onResize)
     document.removeEventListener("visibilitychange", onVisibility)
     window.removeEventListener("dusknotes:theme", onTheme)
+    window.removeEventListener("dusknotes:weave-shed", onWeaveShed)
+    window.removeEventListener("scroll", onScroll)
     window.removeEventListener("pagehide", teardown)
     window.removeEventListener("pointermove", onPointerMove)
     themeObserver.disconnect()
@@ -414,8 +549,10 @@ function init(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   function bind() {
     window.addEventListener("resize", onResize, { passive: true })
     window.addEventListener("pagehide", teardown)
+    window.addEventListener("scroll", onScroll, { passive: true })
     document.addEventListener("visibilitychange", onVisibility)
     window.addEventListener("dusknotes:theme", onTheme)
+    window.addEventListener("dusknotes:weave-shed", onWeaveShed)
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
     boundsObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] })
     reduced.addEventListener("change", onReducedChange)
