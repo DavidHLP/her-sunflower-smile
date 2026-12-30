@@ -2,7 +2,9 @@
 import { posts, site } from "../generated/content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Cover from "../components/Cover.astro"
+import CrossStitchWave from "../components/CrossStitchWave.astro"
 import PostEntry from "../components/PostEntry.astro"
+import { withBase } from "../lib/url"
 
 const groups: Array<{ year: string; items: typeof posts }> = []
 for (const post of posts) {
@@ -32,21 +34,67 @@ const searchPayload = {
   activeNav="articles"
   searchPayload={searchPayload}
 >
-  <main class="frame inner archive" data-od-id="archive">
-    <div class="column">
-      <Cover variant="strip" />
-      <h1 data-od-id="archive-title">
-        <span data-lang="zh">文章</span>
-        <span data-lang="en">Writing</span>
-      </h1>
-      {groups.map(group => (
-        <div>
-          <h2 class="year" data-od-id={`year-${group.year}`}>{group.year}</h2>
-          {group.items.map(post => (
-            <PostEntry post={post} />
+  <div class="landing-bleed">
+    <main class="frame rail-box inner archive page-archive" data-od-id="archive">
+      <div class="column">
+        <header class="subpage-hero subpage-hero--illustrated">
+          <div class="subpage-hero-copy">
+        <span class="eyebrow" aria-hidden="true">
+                <span class="eyebrow-dot">×</span>
+                <span data-lang="zh">写作归档 · {posts.length} 篇文章</span>
+                <span data-lang="en">WRITING ARCHIVE · {posts.length} POSTS</span>
+              </span>
+              <h1 data-od-id="archive-title">
+                <span data-lang="zh">文章。<span class="tone-2">代码、工具与光线的笔记。</span></span>
+                <span data-lang="en">Writing.<span class="tone-2">Notes on tools, agents &amp; light.</span></span>
+              </h1>
+              <div class="subpage-actions">
+                <a class="editorial-link hero-rss-link" href={withBase("feed.xml")} type="application/atom+xml">
+                  <span data-lang="zh">订阅 Atom / RSS</span>
+                  <span data-lang="en">Subscribe via RSS</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+                    <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+                  </svg>
+                </a>
+              </div>
+          </div>
+          <div class="subpage-hero-media">
+            <Cover variant="about" />
+          </div>
+        </header>
+
+        <div class="archive-frame">
+          <span class="pin pin--tl" aria-hidden="true">×</span>
+          <span class="pin pin--tr" aria-hidden="true">×</span>
+          <span class="pin pin--bl" aria-hidden="true">×</span>
+          <span class="pin pin--br" aria-hidden="true">×</span>
+          {groups.map(group => (
+            <section class="archive-year-group">
+              <div class="archive-year-head">
+                <h2 class="year" data-od-id={`year-${group.year}`}>
+                  <span class="year-pin" aria-hidden="true">×</span>
+                  <span>{group.year}</span>
+                </h2>
+                <span class="about-meta">
+                  <span data-lang="zh">{group.items.length} 篇</span>
+                  <span data-lang="en">{group.items.length} posts</span>
+                </span>
+              </div>
+              <div class="archive-list">
+                {group.items.map(post => (
+                  <PostEntry post={post} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
-      ))}
-    </div>
-  </main>
+      </div>
+
+      <!-- Tasteful Sunken Full-Bleed × Weave Interlude flowing into the sunken footer -->
+      <section class="tapestry-interlude archive-interlude" aria-hidden="true">
+        <CrossStitchWave variant="scattered" />
+      </section>
+    </main>
+  </div>
 </BaseLayout>

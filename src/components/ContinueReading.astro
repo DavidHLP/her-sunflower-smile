@@ -1,0 +1,49 @@
+---
+import type { PostData } from "../generated/content"
+import { withBase } from "../lib/url"
+
+interface Props {
+  next: PostData | null
+  class?: string
+}
+
+const { next, class: className } = Astro.props
+---
+<aside class:list={["bento-panel", "bento-panel--cream", "continue-reading", className]} aria-labelledby="continue-reading-title">
+  <div class="continue-reading-head">
+    <p class="floating-card-kicker" id="continue-reading-title">
+      <span data-lang="zh">延伸阅读</span>
+      <span data-lang="en">CONTINUE READING</span>
+    </p>
+    <span class="floating-card-mark" aria-hidden="true">×</span>
+  </div>
+  {next && (
+    <a class="continue-reading-next" href={withBase(next.url)}>
+      <span class="continue-reading-kicker">
+        <span data-lang="zh">下一篇</span>
+        <span data-lang="en">Next article</span>
+      </span>
+      <strong>
+        <span data-lang="zh">{next.title}</span>
+        <span data-lang="en">{next.titleEn}</span>
+      </strong>
+      <span class="continue-reading-desc">
+        <span data-lang="zh">{next.description}</span>
+        <span data-lang="en">{next.descriptionEn}</span>
+      </span>
+      <span class="continue-reading-go" aria-hidden="true">→</span>
+    </a>
+  )}
+  <div class="continue-reading-links">
+    <a href={withBase("articles/")}>
+      <span data-lang="zh">全部文章</span>
+      <span data-lang="en">All articles</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a href={withBase("feed.xml")} type="application/atom+xml">
+      <span data-lang="zh">订阅 RSS</span>
+      <span data-lang="en">RSS feed</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,320 @@
+---
+interface Props {
+  variant?: "hero" | "scattered" | "arch" | "strip" | "article"
+}
+
+const { variant = "hero" } = Astro.props
+
+type Tone = "ghost" | "deep" | "mid" | "gold" | "bright" | "pink" | "cream"
+
+function hash(col: number, row: number, seed: number): number {
+  const n = Math.sin(col * 127.1 + row * 311.7 + seed * 74.7) * 43758.5453123
+  return n - Math.floor(n)
+}
+
+const order: Tone[] = ["ghost", "deep", "mid", "gold", "bright", "pink", "cream"]
+
+function buildWeave(cols: number) {
+  const isMobile = cols <= 42
+  const rows =
+    variant === "hero"
+      ? (isMobile ? 24 : 30)
+      : variant === "scattered"
+        ? (isMobile ? 14 : 18)
+        : variant === "arch"
+          ? (isMobile ? 22 : 28)
+          : variant === "article"
+            ? (isMobile ? 12 : 16)
+            : 10
+  const step = 14
+  const padX = 10
+  const padY = 10
+  // Chunky tactile embroidery cross radius (paired with 3.25px square-cap stroke)
+  const r = 4.55
+
+  const width = (cols - 1) * step + padX * 2
+  const height = (rows - 1) * step + padY * 2
+
+  const buckets: Record<Tone, string> = {
+    ghost: "",
+    deep: "",
+    mid: "",
+    gold: "",
+    bright: "",
+    pink: "",
+    cream: ""
+  }
+
+  const cells = new Array<string>(cols * rows)
+
+  function addMark(col: number, row: number, tone: Tone) {
+    cells[row * cols + col] = String(order.indexOf(tone))
+    const x = padX + col * step
+    const y = padY + row * step
+    buckets[tone] +=
+      `M${(x - r).toFixed(1)} ${(y - r).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r).toFixed(1)}M${(x + r).toFixed(1)} ${(y - r).toFixed(1)}L${(x - r).toFixed(1)} ${(y + r).toFixed(1)}`
+  }
+
+  if (variant === "hero") {
+    // Tilemoor Image 1: Dramatic deeper U-shaped meadow wave — high flanks wrapping
+    // around the Sunflower Girl illustration and a deep, lush valley dipping below
+    const valley = isMobile ? 16.4 : 20.6
+    const climb = isMobile ? 13.0 : 17.2
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      const slope = Math.abs(t - 0.5) * 2
+      const rise = slope * slope * (3 - 2 * slope) * climb
+      const ripple =
+        Math.sin(t * Math.PI * 5.2 - 0.35) * 0.95 +
+        Math.cos(t * Math.PI * 10.6 + 0.6) * 0.48
+      const ridge = valley - rise + ripple
+
+      for (let row = 0; row < rows; row++) {
+        const dist = row - ridge
+        const rnd = hash(col, row, 17)
+        let tone: Tone = "ghost"
+        const depth = dist <= 0.7 ? dist : 0.7 + (dist - 0.7) * Math.min(1, 13.5 / Math.max(1, rows - ridge))
+
+        if (depth < -3.0) {
+          tone = "ghost"
+        } else if (depth < -1.2) {
+          if (rnd < 0.24) tone = rnd < 0.10 ? "cream" : "pink"
+          else tone = "ghost"
+        } else if (depth < 0.7) {
+          tone = rnd < 0.28 ? "cream" : rnd < 0.78 ? "pink" : "bright"
+        } else if (depth < 2.4) {
+          tone = rnd < 0.26 ? "pink" : rnd < 0.78 ? "bright" : "gold"
+        } else if (depth < 5.0) {
+          tone = rnd < 0.10 ? "pink" : rnd < 0.44 ? "bright" : rnd < 0.86 ? "gold" : "mid"
+        } else if (depth < 8.4) {
+          tone = rnd < 0.46 ? "gold" : rnd < 0.86 ? "mid" : "deep"
+        } else if (depth < 11.8) {
+          tone = rnd < 0.54 ? "mid" : rnd < 0.90 ? "deep" : "ghost"
+        } else {
+          tone = rnd < 0.68 ? "deep" : "ghost"
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  } else if (variant === "scattered") {
+    // Wind-blown autumn leaves & falling petals sweeping into layered golden sand waves
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      // Primary sweeping dune / wind-drift crest rising smoothly from left to right
+      const swell =
+        (isMobile ? 9.8 : 12.2) -
+        Math.pow(t, 1.15) * (isMobile ? 7.2 : 9.4) +
+        Math.sin(t * Math.PI * 2.8 - 0.55) * (isMobile ? 1.55 : 2.1) +
+        Math.cos(t * Math.PI * 5.2 + 0.4) * 0.65
+      // Secondary trailing wind ribbon of drifting petals/leaves
+      const ribbon =
+        (isMobile ? 4.2 : 5.2) +
+        Math.sin(t * Math.PI * 2.2 + 0.9) * (isMobile ? 1.8 : 2.5) +
+        t * (isMobile ? 1.4 : 1.8)
+      const density = Math.min(1, 0.14 + Math.pow(t, 1.25) * 0.92)
+
+      for (let row = 0; row < rows; row++) {
+        const dist = row - swell
+        const ribbonDist = Math.abs(row - ribbon)
+        const rnd = hash(col, row, 29)
+        const c = hash(col, row, 53)
+        let tone: Tone = "ghost"
+
+        if (dist < -3.2) {
+          // Sparse drifting petals & golden leaves carried on the wind above the wave
+          const driftProb = ribbonDist < 1.8 ? 0.16 * (1 - ribbonDist / 2.2) : 0.025
+          if (rnd < driftProb) {
+            tone = c < 0.46 ? "pink" : c < 0.72 ? "cream" : c < 0.90 ? "bright" : "gold"
+          }
+        } else if (dist < -1.0) {
+          // Soft feathered spray of petals lifting off the sand-wave crest
+          const sprayProb = (0.14 + 0.28 * density) * (1 - (-1.0 - dist) / 2.4)
+          if (rnd < sprayProb) {
+            tone = c < 0.34 ? "cream" : c < 0.80 ? "pink" : "bright"
+          }
+        } else if (dist < 0.9) {
+          // Luminous petal & sunlit crest ridge
+          if (rnd < 0.30 + 0.66 * density) {
+            tone = c < 0.28 ? "cream" : c < 0.72 ? "pink" : "bright"
+          }
+        } else if (dist < 3.0) {
+          // Sunlit golden sand / ginkgo leaf layer
+          if (rnd < 0.26 + 0.70 * density) {
+            tone = c < 0.18 ? "pink" : c < 0.72 ? "bright" : "gold"
+          }
+        } else if (dist < 5.8) {
+          // Warm autumn gold stratum
+          if (rnd < 0.22 + 0.72 * density) {
+            tone = c < 0.36 ? "bright" : c < 0.84 ? "gold" : "mid"
+          }
+        } else if (dist < 9.0) {
+          // Deep amber sand trough
+          if (rnd < 0.18 + 0.68 * density) {
+            tone = c < 0.46 ? "gold" : c < 0.86 ? "mid" : "deep"
+          }
+        } else {
+          // Soft settling sand shadow near the bottom edge
+          if (rnd < 0.12 + 0.48 * density) {
+            tone = c < 0.52 ? "mid" : "deep"
+          }
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  } else if (variant === "article") {
+    // Restrained article cradle: a shallow U of drifting petals and warm sand
+    // that rises at the flanks of the cover and settles quietly beneath it.
+    const valley = isMobile ? 6.2 : 8.2
+    const climb = isMobile ? 3.6 : 5.0
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      const slope = Math.abs(t - 0.5) * 2
+      const rise = slope * slope * (3 - 2 * slope) * climb
+      const ripple =
+        Math.sin(t * Math.PI * 3.6 - 0.4) * 0.55 +
+        Math.cos(t * Math.PI * 7.4 + 0.5) * 0.28
+      const ridge = valley - rise + ripple
+      // Keep the middle quieter so the headline below the cover stays calm.
+      const centerCalm = 1 - Math.max(0, 1 - (slope * slope) / 0.55) * 0.42
+
+      for (let row = 0; row < rows; row++) {
+        const dist = row - ridge
+        const rnd = hash(col, row, 41)
+        const c = hash(col, row, 67)
+        let tone: Tone = "ghost"
+
+        if (dist < -2.6) {
+          if (rnd < 0.035 * centerCalm) tone = c < 0.55 ? "pink" : "cream"
+        } else if (dist < -0.9) {
+          if (rnd < 0.20 * centerCalm) tone = c < 0.34 ? "cream" : c < 0.82 ? "pink" : "bright"
+        } else if (dist < 0.8) {
+          if (rnd < 0.78 * centerCalm) tone = c < 0.26 ? "cream" : c < 0.74 ? "pink" : "bright"
+        } else if (dist < 2.4) {
+          if (rnd < 0.72 * centerCalm) tone = c < 0.18 ? "pink" : c < 0.70 ? "bright" : "gold"
+        } else if (dist < 4.4) {
+          if (rnd < 0.62 * centerCalm) tone = c < 0.38 ? "bright" : c < 0.82 ? "gold" : "mid"
+        } else if (dist < 6.6) {
+          if (rnd < 0.48 * centerCalm) tone = c < 0.48 ? "gold" : c < 0.86 ? "mid" : "deep"
+        } else {
+          if (rnd < 0.30 * centerCalm) tone = c < 0.55 ? "mid" : "deep"
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  } else if (variant === "arch") {
+    // Sweeping sand-wave & wind-drifted petal canopy arch with calm inner sanctuary
+    const apex = isMobile ? 2.6 : 3.0
+    const drop = isMobile ? 11.0 : 14.4
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      const dx = (t - 0.5) * 2
+      const archCurve = apex + dx * dx * drop
+      // Smooth flowing dune ripple instead of jagged noise
+      const ripple = Math.sin(t * Math.PI * 4.2 - 0.3) * 0.72 + Math.cos(t * Math.PI * 8.4 + 0.5) * 0.28
+      const ridge = archCurve + ripple
+      const hollow = Math.max(0, 1 - (dx * dx) / 0.44)
+      const innerFloor = ridge + (isMobile ? 9.4 : 11.2) - hollow * (isMobile ? 4.4 : 5.6)
+
+      for (let row = 0; row < rows; row++) {
+        const dist = row - ridge
+        const rnd = hash(col, row, 61)
+        const c = hash(col, row, 97)
+        let tone: Tone = "ghost"
+
+        if (row > innerFloor + 2.4) {
+          tone = "ghost"
+        } else if (row > innerFloor) {
+          const fade = (row - innerFloor) / 2.4
+          tone = rnd < (1 - fade) * 0.42 ? "deep" : "ghost"
+        } else if (dist < -3.0) {
+          // Occasional solitary petal drifting above the arch
+          if (rnd < 0.022 && Math.abs(dx) < 0.78) {
+            tone = c < 0.55 ? "pink" : "cream"
+          }
+        } else if (dist < -1.0) {
+          const lift = 1 - (-1.0 - dist) / 2.0
+          if (rnd < 0.24 * lift) tone = c < 0.36 ? "cream" : c < 0.84 ? "pink" : "bright"
+        } else if (dist < 0.9) {
+          tone = c < 0.26 ? "cream" : c < 0.76 ? "pink" : "bright"
+        } else if (dist < 2.8) {
+          tone = c < 0.20 ? "pink" : c < 0.74 ? "bright" : "gold"
+        } else if (dist < 5.4) {
+          tone = c < 0.34 ? "bright" : c < 0.82 ? "gold" : "mid"
+        } else if (dist < 8.4) {
+          tone = c < 0.40 ? "gold" : c < 0.82 ? "mid" : "deep"
+        } else {
+          tone = c < 0.48 ? "mid" : "deep"
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  } else {
+    // Primary Dark Bento Feature Panel backdrop: lush dark ×-weave with glowing gold/pink crest
+    for (let col = 0; col < cols; col++) {
+      const t = col / (cols - 1)
+      const ridge = 2.2 + Math.sin(t * Math.PI * 2.8 - 0.4) * 1.1 + Math.cos(t * Math.PI * 5.6) * 0.45
+      for (let row = 0; row < rows; row++) {
+        const dist = row - ridge
+        const rnd = hash(col, row, 83)
+        let tone: Tone = "ghost"
+
+        if (dist < -1.3) {
+          if (rnd < 0.28) tone = rnd < 0.12 ? "cream" : "pink"
+        } else if (dist < 0.5) {
+          tone = rnd < 0.30 ? "cream" : rnd < 0.78 ? "pink" : "bright"
+        } else if (dist < 2.0) {
+          tone = rnd < 0.22 ? "pink" : rnd < 0.74 ? "bright" : "gold"
+        } else if (dist < 3.8) {
+          tone = rnd < 0.62 ? "gold" : "mid"
+        } else if (dist < 6.0) {
+          tone = rnd < 0.52 ? "mid" : "deep"
+        } else {
+          tone = rnd < 0.58 ? "deep" : "ghost"
+        }
+
+        addMark(col, row, tone)
+      }
+    }
+  }
+
+  return { width, height, buckets, cells: cells.join(""), cols, rows, step, padX, padY, r }
+}
+
+const isStrip = variant === "strip"
+const desktop = buildWeave(isStrip ? 34 : 82)
+const mobile = isStrip ? null : buildWeave(34)
+
+---
+<div class={`stitch-wave stitch-wave--${variant}`} aria-hidden="true">
+  {[desktop, ...(mobile ? [mobile] : [])].map((weave, i) => (
+    <svg
+      class={isStrip ? undefined : i === 0 ? "weave-desktop" : "weave-mobile"}
+      viewBox={`0 0 ${weave.width} ${weave.height}`}
+      width={weave.width}
+      height={weave.height}
+      preserveAspectRatio="xMidYMid meet"
+      role="presentation"
+      data-weave-cols={isStrip ? undefined : weave.cols}
+      data-weave-rows={isStrip ? undefined : weave.rows}
+      data-weave-step={isStrip ? undefined : weave.step}
+      data-weave-padx={isStrip ? undefined : weave.padX}
+      data-weave-pady={isStrip ? undefined : weave.padY}
+      data-weave-r={isStrip ? undefined : weave.r}
+      data-weave-cells={isStrip ? undefined : weave.cells}
+    >
+      {order.map(tone => weave.buckets[tone] && (
+        <path class={`weave-mark weave-mark--${tone}`} d={weave.buckets[tone]} />
+      ))}
+    </svg>
+  ))}
+</div>
+
+{!isStrip && (
+  <script>
+    import "../scripts/sandwave"
+  </script>
+)}

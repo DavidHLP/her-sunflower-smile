@@ -1,28 +1,85 @@
-/* design-systems/elegant/tokens.css
- * Structured token bindings for Elegant.
- * Matches dusknotes/src/_includes/base.njk exactly.
- */
+/* Her Sunflower Smile — Tilemoor Botanical Cross-Stitch Editorial × Dusk Sunflower Gold */
 
 :root {
-  --bg: #fbf6ee;
+  /* Light mode (Warm Cream Linen + Espresso Ink + Sunflower Gold + Rose Pink) */
+  --bg: #f7f2e7;
+  --bg-deep: #efe7d7;
+  --bg-sunken: #efe7d7;
+  --bg-lift: #fffdf8;
   --surface: #fffdf8;
-  --surface-warm: #f1e3cf;
-  --fg: #201914;
-  --fg-2: #4c4037;
-  --muted: #7a6d63;
-  --meta: #9b5b32;
-  --border: #ded2c3;
-  --border-soft: #eee4d7;
-  --accent: #9b5b32;
-  --accent-on: #ffffff;
-  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
-  --accent-active: color-mix(in oklab, var(--accent), black 14%);
-  --success: #4f8a4f;
-  --warn: #c9822f;
-  --danger: #b33a3a;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: Inter, system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --surface-warm: #efe4cc;
+  --fg: #261c17;
+  --fg-2: #4a3b32;
+  --muted: #847266;
+  --tone-2: #786456;
+  --meta: #965d0d;
+  --border: #dfd3c3;
+  --border-soft: #e9dfd1;
+  --rail: rgba(38, 28, 23, 0.16);
+  --reg-mark: #d45d7e;
+
+  /* Paper card surface */
+  --card-bg: #fffdf8;
+  --card-bg-hover: #fffaf0;
+  --card-border: #d7cebc;
+  --card-ink: #261c17;
+  --card-ink-2: #4a3b32;
+  --card-muted: #847266;
+  --card-accent: #965d0d;
+
+  /* Primary accent: Dusk Sunflower Gold */
+  --accent: #965d0d;
+  --accent-bright: #df9d3d;
+  --accent-on: #261c17;
+  --accent-hover: #784706;
+  --accent-active: #623904;
+  --accent-soft: rgba(232, 185, 73, 0.18);
+
+  /* Rose-pink contrast */
+  --accent-pink: #d45d7e;
+  --accent-pink-soft: #e58ca5;
+  --accent-pink-dim: rgba(212, 93, 126, 0.22);
+
+  /* Jacquard cross-stitch weave ladder (Light: Warm Cream × Gold × Dusty Rose) */
+  --stitch-deep: #d5c4b1;
+  --stitch-forest: #b9a18c;
+  --stitch-sage: #d45d7e;
+  --stitch-lime: #e58ca5;
+  --stitch-gold: #c8862b;
+  --stitch-gold-bright: #df9d3d;
+  --weave-ghost: rgba(120, 88, 58, 0.065);
+  --weave-deep: #e2ceb2;
+  --weave-mid: #ce9248;
+  --weave-gold: #dc9732;
+  --weave-bright: #efb64c;
+  --weave-pink: #e27898;
+  --weave-cream: #f4afc4;
+
+  /* Bento contrast panel tokens (Light mode: bright ivory #fffdf8 panels on #f7f2e7 canvas) */
+  --bento-panel-bg: #fffdf8;
+  --bento-panel-border: #dfd3c3;
+  --bento-panel-ink: #261c17;
+  --bento-panel-ink-2: #4a3b32;
+  --bento-panel-muted: #7c695c;
+  --bento-panel-rail: rgba(38, 28, 23, 0.14);
+  --bento-weave-ghost: rgba(38, 28, 23, 0.085);
+  --bento-weave-deep: #d6c2a8;
+  --bento-weave-mid: #b3742d;
+  --bento-weave-gold: #c88022;
+  --bento-weave-bright: #df9830;
+  --bento-weave-pink: #d4557a;
+  --bento-weave-cream: #5c2236;
+
+  /* Semantic */
+  --success: #a96c1e;
+  --warn: #c8862b;
+  --danger: #b5453a;
+
+  /* Typography */
+  --font-display: "Instrument Serif", "Newsreader", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: Inter, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 17px;
@@ -31,9 +88,11 @@
   --text-2xl: 42px;
   --text-3xl: 64px;
   --text-4xl: 88px;
-  --leading-body: 1.62;
-  --leading-tight: 1;
+
+  --leading-body: 1.68;
+  --leading-tight: 1.06;
   --tracking-display: -0.025em;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -42,31 +101,120 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
-  --section-y-desktop: 112px;
-  --section-y-tablet: 80px;
-  --section-y-phone: 56px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+
+  --section-y-desktop: 96px;
+  --section-y-tablet: 72px;
+  --section-y-phone: 48px;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 9999px;
+
   --elev-flat: none;
   --elev-ring: 0 0 0 1px var(--border);
-  --elev-raised: 0 20px 52px rgba(32, 25, 20, 0.12);
-  --focus-ring: 0 0 0 4px rgba(155, 91, 50, 0.24);
+  --elev-raised: 0 18px 44px rgba(38, 28, 23, 0.16);
+  --focus-ring: 0 0 0 3px rgba(232, 185, 73, 0.42);
+
   --motion-fast: 150ms;
   --motion-base: 240ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --container-max: 1180px;
+
+  --container-max: 1120px;
   --container-gutter-desktop: 36px;
   --container-gutter-tablet: 24px;
   --container-gutter-phone: 16px;
+
+  /* Code surface */
+  --code-bg: #fffdf8;
+  --code-bar: #f3ecdc;
+  --code-fg: #261c17;
+  --code-inline-bg: #ede5d4;
 }
 
-/* Landing arrival animation from dusknotes/src/_includes/base.njk */
+/* Dark mode: Original Velvet Dusk palette (#201914 espresso dusk + #fbf6ee warm parchment + sunset amber-gold) */
+html[data-night] {
+  --bg: #201914;
+  --bg-deep: #16110d;
+  --bg-sunken: #16110d;
+  --bg-lift: #2b221c;
+  --surface: #2b221c;
+  --surface-warm: #f1e3cf;
+  --fg: #fbf6ee;
+  --fg-2: #ded2c3;
+  --muted: #9d8f80;
+  --tone-2: #9d8f80;
+  --meta: #e09c5a;
+  --border: #4c4037;
+  --border-soft: rgba(222, 210, 195, 0.10);
+  --rail: rgba(222, 210, 195, 0.16);
+  --reg-mark: #f4a0bd;
+
+  /* Elevated Velvet Dusk editorial cards on #201914 canvas */
+  --card-bg: #29211b;
+  --card-bg-hover: #322820;
+  --card-border: #4c4037;
+  --card-ink: #fbf6ee;
+  --card-ink-2: #ded2c3;
+  --card-muted: #9d8f80;
+  --card-accent: #f1c48b;
+
+  /* Sunset Amber / Dusk Sunflower Gold */
+  --accent: #e09c5a;
+  --accent-bright: #f1c48b;
+  --accent-on: #201914;
+  --accent-hover: #f5d4a6;
+  --accent-active: #c9822f;
+  --accent-soft: rgba(224, 156, 90, 0.16);
+
+  /* Rose-pink contrast */
+  --accent-pink: #f4a0bd;
+  --accent-pink-soft: #d97696;
+  --accent-pink-dim: rgba(235, 141, 166, 0.28);
+
+  /* Jacquard cross-stitch weave ladder (Dark: Velvet Dusk × Gold × Blush Rose) */
+  --stitch-deep: #4c4037;
+  --stitch-forest: #6e5949;
+  --stitch-sage: #d97696;
+  --stitch-lime: #f29cb8;
+  --stitch-gold: #e09c5a;
+  --stitch-gold-bright: #f1c48b;
+  --weave-ghost: rgba(251, 246, 238, 0.058);
+  --weave-deep: #5a3619;
+  --weave-mid: #a86420;
+  --weave-gold: #df9238;
+  --weave-bright: #f6c462;
+  --weave-pink: #f4a0bd;
+  --weave-cream: #fff8ec;
+
+  /* Bento contrast panel tokens (Dark mode: crisp Warm Cream #f7f2e7 panels on #201914 canvas) */
+  --bento-panel-bg: #f7f2e7;
+  --bento-panel-border: rgba(247, 242, 231, 0.16);
+  --bento-panel-ink: #261c17;
+  --bento-panel-ink-2: #4a3b32;
+  --bento-panel-muted: #766457;
+  --bento-panel-rail: rgba(38, 28, 23, 0.15);
+  --bento-weave-ghost: rgba(38, 28, 23, 0.085);
+  --bento-weave-deep: #d6c2a8;
+  --bento-weave-mid: #b3742d;
+  --bento-weave-gold: #c88022;
+  --bento-weave-bright: #df9830;
+  --bento-weave-pink: #d4557a;
+  --bento-weave-cream: #5c2236;
+
+  /* Code surface */
+  --code-bg: #261e19;
+  --code-bar: #2f2620;
+  --code-fg: #eee4d7;
+  --code-inline-bg: #362c24;
+}
+
+/* Landing arrival animation */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes field-light {
     from {
-      opacity: 0.65;
+      opacity: 0.72;
     }
   }
   @keyframes arrive {
@@ -85,7 +233,7 @@
     animation: arrive 420ms var(--ease-standard) 70ms backwards;
   }
   .landing .column > section + section {
-    animation-delay: 150ms;
+    animation-delay: 140ms;
   }
   .landing .column > section:focus-within {
     opacity: 1 !important;
@@ -93,14 +241,13 @@
   }
 }
 
-/* React-managed button/label parity when site.css targets #language, #topics, .codebar */
 .contents a[aria-current="location"] {
-  color: light-dark(var(--accent), var(--surface-warm));
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 .contents a:hover {
-  color: light-dark(var(--fg), var(--surface));
+  color: var(--fg);
 }
 .field-window.botanical canvas {
   aspect-ratio: 3.05;

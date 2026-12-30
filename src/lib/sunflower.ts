@@ -37,8 +37,9 @@ function traceSmooth(c: CanvasRenderingContext2D, pts: Array<[number, number]>) 
 }
 
 /**
- * Minimal pressed-flower / bookplate mark combining the wallpaper's sunset
- * palette (#ca7a55, #ffe127, #e5bd5d) with golden-angle phyllotaxis geometry.
+ * Botanical pressed-flower / cross-stitch bookplate mark combining
+ * espresso ink (#261C17), rose pink (#D45D7E), and dusk sunflower gold (#E8B949 / #F4CF6A)
+ * with golden-angle phyllotaxis geometry.
  */
 export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   const c = canvas.getContext("2d")
@@ -54,7 +55,7 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   c.setTransform(2, 0, 0, 2, 800, 800)
   c.clearRect(-400, -400, 800, 800)
 
-  // 1. Soft off-center dusk halo dissolving smoothly into the page.
+  // 1. Soft off-center dusk sunflower halo dissolving smoothly into the canvas.
   const halo = c.createRadialGradient(54, -40, 28, 0, 0, 360)
   if (dark) {
     halo.addColorStop(0, "rgba(255, 225, 39, 0.16)")
@@ -62,18 +63,18 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
     halo.addColorStop(0.74, "rgba(202, 122, 85, 0.06)")
     halo.addColorStop(1, "rgba(32, 25, 20, 0)")
   } else {
-    halo.addColorStop(0, "rgba(255, 225, 39, 0.22)")
-    halo.addColorStop(0.44, "rgba(229, 189, 93, 0.13)")
-    halo.addColorStop(0.76, "rgba(202, 122, 85, 0.08)")
-    halo.addColorStop(1, "rgba(251, 246, 238, 0)")
+    halo.addColorStop(0, "rgba(244, 207, 106, 0.24)")
+    halo.addColorStop(0.45, "rgba(232, 185, 73, 0.13)")
+    halo.addColorStop(0.75, "rgba(212, 93, 126, 0.07)")
+    halo.addColorStop(1, "rgba(247, 242, 231, 0)")
   }
   ellipse(c, 0, 0, 360, 360, 0, halo)
 
-  // 2. Quiet outer ring and split horizon line echoing the sampling row (y = 474).
+  // 2. Quiet outer ring and split registration horizon line.
   const ringGrad = c.createLinearGradient(-312, 0, 312, 0)
-  ringGrad.addColorStop(0, dark ? "rgba(202, 122, 85, 0.42)" : "rgba(155, 91, 50, 0.34)")
-  ringGrad.addColorStop(0.5, dark ? "rgba(255, 225, 39, 0.34)" : "rgba(201, 130, 47, 0.30)")
-  ringGrad.addColorStop(1, dark ? "rgba(229, 189, 93, 0.38)" : "rgba(155, 91, 50, 0.28)")
+  ringGrad.addColorStop(0, dark ? "rgba(202, 122, 85, 0.42)" : "rgba(212, 93, 126, 0.34)")
+  ringGrad.addColorStop(0.5, dark ? "rgba(255, 225, 39, 0.34)" : "rgba(200, 134, 43, 0.38)")
+  ringGrad.addColorStop(1, dark ? "rgba(229, 189, 93, 0.38)" : "rgba(212, 93, 126, 0.30)")
 
   c.lineWidth = 0.95
   c.strokeStyle = ringGrad
@@ -82,25 +83,21 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   c.stroke()
 
   c.lineWidth = 0.65
-  c.strokeStyle = dark ? "rgba(241, 227, 207, 0.2)" : "rgba(155, 91, 50, 0.2)"
+  c.strokeStyle = dark ? "rgba(245, 240, 227, 0.2)" : "rgba(38, 28, 23, 0.18)"
   c.beginPath()
   c.arc(0, 0, 294, 0, TAU)
   c.stroke()
 
-  // Split horizon line echoing the sampling row (y = 474).
   c.lineWidth = 0.95
-  c.strokeStyle = dark ? "rgba(202, 122, 85, 0.55)" : "rgba(155, 91, 50, 0.45)"
+  c.strokeStyle = dark ? "rgba(232, 185, 73, 0.55)" : "rgba(200, 134, 43, 0.45)"
   c.beginPath()
   c.moveTo(-360, 0)
   c.lineTo(-294, 0)
-  c.stroke()
-  c.strokeStyle = dark ? "rgba(229, 189, 93, 0.55)" : "rgba(155, 91, 50, 0.42)"
-  c.beginPath()
   c.moveTo(294, 0)
   c.lineTo(360, 0)
   c.stroke()
 
-  // 3. Soft two-tier translucent Fibonacci petals (21 back + 21 front) blooming like pressed watercolor.
+  // 3. Two-tier translucent Fibonacci petals (21 back + 21 front) in Dusk Sunflower Gold.
   const petalCount = 21
   const drawPetalRing = (offsetAngle: number, isBack: boolean) => {
     for (let i = 0; i < petalCount; i++) {
@@ -116,23 +113,23 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
       const pGrad = c.createLinearGradient(0, 0, len, 0)
       if (dark) {
         if (isBack) {
-          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0, "rgba(235, 141, 166, 0.28)")
           pGrad.addColorStop(0.58, "rgba(229, 189, 93, 0.16)")
           pGrad.addColorStop(1, "rgba(255, 225, 39, 0.08)")
         } else {
-          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.22)")
+          pGrad.addColorStop(0, "rgba(235, 141, 166, 0.28)")
           pGrad.addColorStop(0.52, "rgba(229, 189, 93, 0.28)")
           pGrad.addColorStop(1, "rgba(255, 225, 39, 0.20)")
         }
       } else {
         if (isBack) {
-          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.24)")
-          pGrad.addColorStop(0.58, "rgba(229, 189, 93, 0.20)")
-          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.12)")
+          pGrad.addColorStop(0, "rgba(212, 93, 126, 0.18)")
+          pGrad.addColorStop(0.58, "rgba(217, 155, 38, 0.22)")
+          pGrad.addColorStop(1, "rgba(244, 207, 106, 0.16)")
         } else {
-          pGrad.addColorStop(0, "rgba(202, 122, 85, 0.24)")
-          pGrad.addColorStop(0.52, "rgba(229, 189, 93, 0.34)")
-          pGrad.addColorStop(1, "rgba(255, 225, 39, 0.24)")
+          pGrad.addColorStop(0, "rgba(200, 134, 43, 0.24)")
+          pGrad.addColorStop(0.54, "rgba(232, 185, 73, 0.36)")
+          pGrad.addColorStop(1, "rgba(244, 207, 106, 0.28)")
         }
       }
 
@@ -147,11 +144,11 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
       c.lineWidth = isBack ? 0.55 : 0.75
       c.strokeStyle = dark
         ? isBack
-          ? "rgba(202, 122, 85, 0.24)"
-          : "rgba(241, 227, 207, 0.34)"
+          ? "rgba(201, 106, 134, 0.28)"
+          : "rgba(244, 207, 106, 0.42)"
         : isBack
-          ? "rgba(155, 91, 50, 0.20)"
-          : "rgba(155, 91, 50, 0.30)"
+          ? "rgba(212, 93, 126, 0.20)"
+          : "rgba(200, 134, 43, 0.34)"
       c.stroke()
       c.restore()
     }
@@ -159,20 +156,20 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
   drawPetalRing(TAU / (petalCount * 2), true)
   drawPetalRing(0, false)
 
-  // 4. Warm dusk ground for the seed disc (crisp velvety edge).
+  // 4. Deep rose ground for the seed disc.
   const discGrad = c.createRadialGradient(-20, -20, 8, 0, 0, 122)
   if (dark) {
     discGrad.addColorStop(0, "#241b15")
     discGrad.addColorStop(0.92, "#19120e")
     discGrad.addColorStop(1, "rgba(25, 18, 14, 0)")
   } else {
-    discGrad.addColorStop(0, "#38281e")
-    discGrad.addColorStop(0.92, "#241b15")
-    discGrad.addColorStop(1, "rgba(36, 27, 21, 0)")
+    discGrad.addColorStop(0, "#70404b")
+    discGrad.addColorStop(0.92, "#30201e")
+    discGrad.addColorStop(1, "rgba(48, 32, 30, 0)")
   }
   ellipse(c, 0, 0, 122, 122, 0, discGrad)
 
-  // 5. Delicate parastichy spiral arcs (mod 21 and mod 34) revealing the hidden order.
+  // 5. Parastichy spiral arcs (mod 21 and mod 34).
   const seedCount = 377
   const scale = 5.82
 
@@ -191,14 +188,14 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
     }
   }
 
-  drawParastichies(21, dark ? "rgba(202, 122, 85, 0.44)" : "rgba(202, 122, 85, 0.46)", 0.85)
-  drawParastichies(34, dark ? "rgba(241, 227, 207, 0.30)" : "rgba(229, 189, 93, 0.40)", 0.65)
+  drawParastichies(21, dark ? "rgba(235, 141, 166, 0.48)" : "rgba(212, 93, 126, 0.46)", 0.85)
+  drawParastichies(34, dark ? "rgba(241, 227, 207, 0.30)" : "rgba(232, 185, 73, 0.42)", 0.65)
 
-  // 6. 377 golden-angle seeds painted with the exact wallpaper sunset gradient.
+  // 6. 377 golden-angle seeds painted with Dusk Sunflower Gold + rose pink gradient.
   const seedGrad = c.createLinearGradient(-116, 0, 116, 0)
-  seedGrad.addColorStop(0, "#ca7a55")
-  seedGrad.addColorStop(0.5, "#ffe127")
-  seedGrad.addColorStop(1, "#e5bd5d")
+  seedGrad.addColorStop(0, dark ? "#eb8da6" : "#d45d7e")
+  seedGrad.addColorStop(0.5, dark ? "#ffe127" : "#f4cf6a")
+  seedGrad.addColorStop(1, dark ? "#e5bd5d" : "#d99b26")
 
   for (let n = 0; n < seedCount; n++) {
     const [x, y] = point(n, GOLDEN_ANGLE, scale)
@@ -207,8 +204,7 @@ export function drawSunflower(canvas: HTMLCanvasElement, dark: boolean): void {
     ellipse(c, x, y, r, r, 0, seedGrad)
   }
 
-  // Quiet hairline framing the seed disc.
-  c.strokeStyle = dark ? "rgba(241, 227, 207, 0.22)" : "rgba(155, 91, 50, 0.22)"
+  c.strokeStyle = dark ? "rgba(245, 240, 227, 0.24)" : "rgba(200, 134, 43, 0.26)"
   c.lineWidth = 0.7
   c.beginPath()
   c.arc(0, 0, 120, 0, TAU)

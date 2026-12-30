@@ -2,6 +2,8 @@
 import { posts, site } from "../generated/content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Cover from "../components/Cover.astro"
+import CrossStitchWave from "../components/CrossStitchWave.astro"
+import GitHubBento from "../components/GitHubBento.astro"
 import PostEntry from "../components/PostEntry.astro"
 import { withBase } from "../lib/url"
 
@@ -24,28 +26,37 @@ const searchPayload = {
   descEn="David’s notes on programming, developer tools, and open source."
   searchPayload={searchPayload}
 >
-  <main class="frame landing" data-od-id="home">
-    <Cover variant="home" />
+  <div class="landing-bleed">
+  <main class="frame rail-box landing" data-od-id="home">
     <div class="column">
-      <section class="profile" data-od-id="profile">
-        <div>
+      <section class="profile editorial-hero" data-od-id="profile">
+        <div class="hero-copy">
+          <span class="eyebrow" aria-hidden="true">
+            <span class="eyebrow-dot">×</span>
+            <span data-lang="zh">开发工具 · AI 编程 · 计算机图形</span>
+            <span data-lang="en">DEV TOOLS · CODING AGENTS · GRAPHICS</span>
+          </span>
           <h1 data-od-id="hello">
-            <span data-lang="zh">你好，我是 <i lang="en">David</i>。</span>
-            <span data-lang="en">Hi, I’m <i>David</i>.</span>
+            <span data-lang="zh">
+              你好，我是 <i lang="en">David</i>。<span class="tone-2">捧葵含笑。</span>
+            </span>
+            <span data-lang="en">
+              Hi, I’m <i>David</i>.<span class="tone-2">Her Sunflower Smile.</span>
+            </span>
           </h1>
           <p>
             <span data-lang="zh">我写代码，也写些关于开发工具、AI 编程和计算机图形的笔记。</span>
             <span data-lang="en">I write about developer tools, coding agents, and computer graphics.</span>
           </p>
         </div>
-        <div class="links">
-          <a href="https://github.com/DavidHLP" data-od-id="github">
-            <span>GitHub</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M5 19 19 5M5 5h14v14" />
-            </svg>
+        <div class="links hero-actions">
+          <a class="cta-split cta-split--tilemoor" href="https://github.com/DavidHLP" data-od-id="github" target="_blank" rel="noopener noreferrer">
+            <span class="cta-label">GitHub</span>
+            <span class="cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg>
+            </span>
           </a>
-          <a href={withBase("feed.xml")} data-od-id="subscribe" type="application/atom+xml">
+          <a class="editorial-link hero-rss-link" href={withBase("feed.xml")} data-od-id="subscribe" type="application/atom+xml">
             <span data-lang="zh">订阅 RSS</span>
             <span data-lang="en">RSS feed</span>
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -55,24 +66,64 @@ const searchPayload = {
           </a>
         </div>
       </section>
-      <section data-od-id="latest">
+    </div>
+
+    <Cover variant="home" />
+    <CrossStitchWave variant="hero" />
+
+    <GitHubBento />
+
+    <div class="column">
+      <section class="latest-section" data-od-id="latest">
         <div class="list-head">
           <h2 data-od-id="recent-title">
             <span data-lang="zh">最新文章</span>
             <span data-lang="en">Recent posts</span>
           </h2>
-          <a class="more" data-od-id="view-archive" href={withBase("articles/")}>
-            <span data-lang="zh">全部文章</span>
-            <span data-lang="en">All posts</span>
+          <a class="editorial-link more" data-od-id="view-archive" href={withBase("articles/")}>
+            <span data-lang="zh">全部文章 →</span>
+            <span data-lang="en">All posts →</span>
+          </a>
+        </div>
+        <div class="editorial-list">
+          {posts.slice(0, 5).map(post => (
+            <PostEntry post={post} home />
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <!-- Monumental Arched Cross-Stitch Closing Canopy -->
+    <section class="closing-cta" aria-labelledby="closing-cta-title">
+      <CrossStitchWave variant="arch" />
+      <div class="closing-cta-inner">
+        <span class="eyebrow" aria-hidden="true">
+          <span class="eyebrow-dot">×</span>
+          <span data-lang="zh">保持联系</span>
+          <span data-lang="en">STAY IN THE LOOP</span>
+        </span>
+        <h2 id="closing-cta-title">
+          <span data-lang="zh">代码留在 GitHub，文字留给 RSS。</span>
+          <span data-lang="en">Code on GitHub, writing via RSS.</span>
+        </h2>
+        <div class="closing-cta-actions">
+          <a class="cta-split cta-split--tilemoor" href="https://github.com/DavidHLP" target="_blank" rel="noopener noreferrer">
+            <span class="cta-label">GitHub</span>
+            <span class="cta-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg>
+            </span>
+          </a>
+          <a class="editorial-link hero-rss-link" href={withBase("feed.xml")} type="application/atom+xml">
+            <span data-lang="zh">订阅 RSS</span>
+            <span data-lang="en">RSS feed</span>
             <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 12h18m-7-7 7 7-7 7" />
+              <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
             </svg>
           </a>
         </div>
-        {posts.slice(0, 5).map(post => (
-          <PostEntry post={post} home />
-        ))}
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
+  </div>
 </BaseLayout>

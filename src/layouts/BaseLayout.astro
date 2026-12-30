@@ -3,6 +3,7 @@ import "../styles/tokens.css"
 import "../styles/site.css"
 import { site } from "../generated/content"
 import SearchDialog from "../components/SearchDialog.astro"
+import FooterWordmark from "../components/FooterWordmark.astro"
 import { withBase } from "../lib/url"
 
 interface SearchPostItem {
@@ -39,7 +40,7 @@ interface Props {
   titleEn: string
   descZh: string
   descEn: string
-  activeNav?: "articles" | "projects" | "about"
+  activeNav?: "articles" | "about"
   searchPayload: SearchPayload
 }
 
@@ -106,8 +107,9 @@ const statusItems = [
     data-desc-en={descEn}
   >
     <header class="mast" data-od-id="masthead">
-      <div class="frame row">
+      <div class="frame row rail-box">
         <a class="logo row" href={withBase("/")} data-od-id="wordmark" lang="en">
+          <span class="logo-mark" aria-hidden="true">×</span>
           <span>{site.name}</span>
           <i>{site.shortName}</i>
         </a>
@@ -126,14 +128,6 @@ const statusItems = [
           >
             <span data-lang="zh">文章</span>
             <span data-lang="en">Writing</span>
-          </a>
-          <a
-            href={withBase("projects/")}
-            aria-current={activeNav === "projects" ? "page" : undefined}
-            data-od-id="nav-projects"
-          >
-            <span data-lang="zh">项目</span>
-            <span data-lang="en">Projects</span>
           </a>
           <a
             href={withBase("about/")}
@@ -201,37 +195,40 @@ const statusItems = [
     <slot />
 
     <footer class="foot small" data-od-id="footer">
-      <div class="row frame">
-        <span>
-          © {site.year} <span lang="en">{site.name}</span>
-        </span>
-        <div
-          class="foot-status"
-          data-od-id="ai-status"
-          aria-label="AI 服务实时状态"
-          data-label-zh="AI 服务实时状态"
-          data-label-en="Live AI service status"
-        >
-          {statusItems.map(item => (
-            <a
-              class="foot-status-item"
-              data-status-key={item.key}
-              data-tone="loading"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={item.tipZh}
-              aria-label={item.tipZh}
-            >
-              <span class="status-dot" aria-hidden="true" />
-              <span lang="en">{item.label}</span>
-            </a>
-          ))}
+      <div class="frame rail-box foot-shell">
+        <div class="row foot-bar">
+          <span>
+            © {site.year} <span lang="en">{site.name}</span>
+          </span>
+          <div
+            class="foot-status"
+            data-od-id="ai-status"
+            aria-label="AI 服务实时状态"
+            data-label-zh="AI 服务实时状态"
+            data-label-en="Live AI service status"
+          >
+            {statusItems.map(item => (
+              <a
+                class="foot-status-item"
+                data-status-key={item.key}
+                data-tone="loading"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={item.tipZh}
+                aria-label={item.tipZh}
+              >
+                <span class="status-dot" aria-hidden="true" />
+                <span lang="en">{item.label}</span>
+              </a>
+            ))}
+          </div>
+          <a href="#top" data-od-id="back-top">
+            <span data-lang="zh">回到顶部 ↑</span>
+            <span data-lang="en">Back to top ↑</span>
+          </a>
         </div>
-        <a href="#top" data-od-id="back-top">
-          <span data-lang="zh">回到顶部 ↑</span>
-          <span data-lang="en">Back to top ↑</span>
-        </a>
+        <FooterWordmark />
       </div>
     </footer>
 

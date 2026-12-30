@@ -302,7 +302,7 @@ const posts = []
 
 for (const file of mdFiles) {
   const slug = file.slice(0, -3)
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || ["index", "about", "articles", "projects"].includes(slug)) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || ["index", "about", "articles"].includes(slug)) {
     throw new Error(`${file} 的文章文件名无效或与站点页面重名`)
   }
   const source = readFileSync(join(postsDir, file), "utf8")
