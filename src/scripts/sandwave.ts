@@ -147,7 +147,32 @@ function resize(band: Band) {
 }
 
 
+interface RasterEntry {
+  w: number
+  h: number
+  version: number
+  canvas: HTMLCanvasElement | null
+}
+const rasterCache = new WeakMap<SVGSVGElement, RasterEntry>()
+let rasterVersion = 0
+
+function imageToCanvas(img: HTMLImageElement, w: number, h: number): HTMLCanvasElement | null {
+  const out = document.createElement("canvas")
+  out.width = w
+  out.height = h
+  const octx = out.getContext("2d")
+  if (!octx) return null
+  octx.drawImage(img, 0, 0, w, h)
+  return out
+}
+
 function rasterize(svg: SVGSVGElement, w: number, h: number): HTMLCanvasElement | null {
+  const cached = rasterCache.get(svg)
+  if (cached && cached.w === w && cached.h === h && cached.version === rasterVersion) {
+    return cached.canvas
+  }
+  const entry: RasterEntry = { w, h, version: rasterVersion, canvas: null }
+  rasterCache.set(svg, entry)
   try {
     const clone = svg.cloneNode(true) as SVGSVGElement
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg")
@@ -167,22 +192,21 @@ function rasterize(svg: SVGSVGElement, w: number, h: number): HTMLCanvasElement 
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)
     if (!img.complete || !img.naturalWidth) {
       img.decode().then(() => {
+        if (rasterCache.get(svg) !== entry || entry.version !== rasterVersion) return
+        entry.canvas = imageToCanvas(img, w, h)
         for (const band of bands) {
-          if (band.active?.svg === svg) {
-            band.rest = null
+          if (band.active?.svg === svg && band.canvas.width === w && band.canvas.height === h) {
+            const night = document.documentElement.hasAttribute("data-night")
+            band.rest = entry.canvas
+            band.restKey = [w, h, night ? 1 : 0].join(":")
             if (!band.running) draw(band)
           }
         }
       }).catch(() => {})
       return null
     }
-    const out = document.createElement("canvas")
-    out.width = w
-    out.height = h
-    const octx = out.getContext("2d")
-    if (!octx) return null
-    octx.drawImage(img, 0, 0, w, h)
-    return out
+    entry.canvas = imageToCanvas(img, w, h)
+    return entry.canvas
   } catch {
     return null
   }
@@ -535,6 +559,7 @@ function init() {
 
   const redrawAll = () => {
     readPalette()
+    rasterVersion++
     for (const band of bands) {
       band.rest = null
       draw(band)
