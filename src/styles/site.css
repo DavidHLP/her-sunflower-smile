@@ -2034,7 +2034,15 @@ html[data-night] .page-archive .tapestry-interlude{
   gap:var(--space-6);
   padding-block:var(--space-2) var(--space-8);
 }
-.subpage-hero-copy{min-width:0}
+.subpage-hero-copy{
+  min-width:0;
+  display:grid;
+  justify-items:center;
+  text-align:center;
+}
+.subpage-hero--illustrated .eyebrow{
+  justify-content:center;
+}
 .inner .subpage-hero--illustrated h1{
   font-size:clamp(2.2rem,3.6vw,3.15rem);
   line-height:1.16;
@@ -2044,16 +2052,35 @@ html[data-night] .page-archive .tapestry-interlude{
   margin-top:8px;
   text-wrap:balance;
 }
-.subpage-hero--illustrated .subpage-actions{gap:12px 20px}
+.subpage-hero--illustrated .subpage-actions{
+  justify-content:center;
+  gap:12px 20px;
+}
 .subpage-hero-media{min-width:0;position:relative;width:100%}
 .subpage-hero-media .wallpaper{margin:0}
 .subpage-hero-media .field-window{
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  outline:1px solid var(--border-soft);
-  outline-offset:4px;
+  border:0;
+  outline:none;
+  border-radius:0;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  mask-composite:intersect;
 }
-.subpage-hero-media .field-window::before{content:none}
+.subpage-hero-media .field-window::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 52%, transparent), transparent 14%, transparent 86%, color-mix(in srgb, var(--bg) 52%, transparent)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 38%, transparent), transparent 16%, transparent 80%, color-mix(in srgb, var(--bg) 56%, transparent));
+}
 .subpage-hero-media :is(img,canvas){
   display:block;
   width:100%;
