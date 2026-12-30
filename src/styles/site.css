@@ -2383,3 +2383,15 @@ html[data-night] .article-interlude{
 .article-interlude .stitch-wave--scattered::before,
 .article-interlude .stitch-wave--scattered::after{display:none}
 .article-page .read{padding-block-end:var(--space-8)}
+
+/* Article pages: falling petals & autumn leaves overlay (decorative, never interactive) */
+.article-petals{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:3;
+}
+.article-petals[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.article-petals{display:none}}
