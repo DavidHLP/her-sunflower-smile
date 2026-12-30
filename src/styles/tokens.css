@@ -47,13 +47,13 @@
   --stitch-lime: #e58ca5;
   --stitch-gold: #c8862b;
   --stitch-gold-bright: #df9d3d;
-  --weave-ghost: rgba(38, 28, 23, 0.068);
-  --weave-deep: #d6c2a8;
-  --weave-mid: #b87c38;
-  --weave-gold: #c88022;
-  --weave-bright: #df9830;
-  --weave-pink: #d4557a;
-  --weave-cream: #5c2236;
+  --weave-ghost: rgba(120, 88, 58, 0.065);
+  --weave-deep: #e2ceb2;
+  --weave-mid: #ce9248;
+  --weave-gold: #dc9732;
+  --weave-bright: #efb64c;
+  --weave-pink: #e27898;
+  --weave-cream: #f4afc4;
 
   /* Bento contrast panel tokens (Light mode: bright ivory #fffdf8 panels on #f7f2e7 canvas) */
   --bento-panel-bg: #fffdf8;
