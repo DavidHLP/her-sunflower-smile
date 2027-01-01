@@ -2,9 +2,9 @@
 title: "专业词汇"
 date: "2026-12-31"
 topics: [ai-tools]
-description: "34 个 Vibe Coding 常用词，从视觉对齐和渐进式披露开始，每个词都附一句可以直接交给 AI 的提示词。"
+description: "55 个 Vibe Coding 常用词，涵盖界面设计、交互、工程实践和 3D 渲染，每个词都附一句可以直接交给 AI 的提示词。"
 titleEn: "A practical glossary for Vibe Coding"
-descriptionEn: "34 useful Vibe Coding terms, starting with optical alignment and progressive disclosure, each with a short prompt you can give to an AI."
+descriptionEn: "55 useful Vibe Coding terms covering interface design, interaction, engineering practices, and 3D rendering, each with a short prompt you can give to an AI."
 deck: "从视觉对齐和渐进式披露说起：记住几个准确的词，下次就能把想要的效果说清楚。"
 deckEn: "Starting with optical alignment and progressive disclosure: a few precise words can tell an AI exactly what you have in mind."
 feedId: "urn:uuid:6a8e4c31-9d27-4f05-b6a2-31c8e7d50294"
@@ -14,9 +14,13 @@ toc:
   interaction: ["交互状态与动效","Interaction & Motion"]
   architecture: ["工程架构与数据边界","Architecture & Boundaries"]
   workflow: ["协作与验收","Vibe Coding Workflow & Verification"]
+  3d-materials: ["3D 材质","Materials & Surfaces"]
+  3d-lighting: ["3D 光照","Lighting & Shading"]
+  3d-geometry: ["3D 几何体","Geometry & Detailing"]
+  3d-camera: ["3D 相机与后期","Camera & Post-Processing"]
 ---
 
-和 AI 一起写界面时，说一句“再好看一点”，往往要来回改好几轮。这里收了 34 个常用词，每个词附一句解释，以及一段可直接复制、按项目改写的提示词。
+和 AI 一起写界面或 3D 场景时，说一句“再好看一点”，往往要来回改好几轮。这里收了 55 个常用词，最后四节讲 3D 渲染，每个词附一句解释，以及一段可直接复制、按项目改写的提示词。
 
 ## 界面与视觉设计（UI & Visual Craft） {#visual}
 
@@ -101,9 +105,63 @@ toc:
 - **复述对齐（In-Your-Own-Words / Alignment Check）**：动手前让 AI 用自己的话复述任务目标、边界和验收标准，以便及时发现理解偏差。<br>
   **对 AI 怎么说：** 开始修改前，请用你自己的话复述这次任务的目标、会影响的范围和验收标准，并列出不确定的地方，等我确认后再动手。
 
+## 3D 材质（Materials & Surfaces） {#3d-materials}
+
+- **PBR 材质（Physically Based Rendering Materials）**：根据基础色、金属度和粗糙度等参数，模拟材质在不同光照下反射光线的方式。<br>
+  **对 AI 怎么说：** 在 Three.js 中用 `MeshStandardMaterial` 制作这只黄铜壶：金属度设为 1，粗糙度设为 0.35，并提供基础色和粗糙度贴图。
+- **表面瑕疵（Surface Imperfections）**：用细小划痕、指纹或污渍打破过于均匀的表面，让物体不像刚出厂的塑料。<br>
+  **对 AI 怎么说：** 给这把金属椅子加上轻微的表面瑕疵：扶手上留几道细划痕，座面边缘有淡淡的指纹，主要通过粗糙度变化来表现。
+- **法线贴图（Normal Mapping）**：用贴图改变表面的光照方向，在不增加几何面数的情况下表现凹凸细节。<br>
+  **对 AI 怎么说：** 把这张皮革法线贴图连接到 R3F 的 `meshStandardMaterial`，设为非颜色数据，法线强度调到 0.6，并匹配模型的 UV。
+- **风化效果（Weathering）**：表现物体长期受日晒、雨水和氧化影响后留下的褪色、锈迹或积尘。<br>
+  **对 AI 怎么说：** 给这座户外铁栏杆添加风化效果：朝上的表面略微褪色，底部积累灰尘，接缝处让锈迹顺着水流方向向下延伸。
+- **边缘磨损（Edge Wear）**：在经常被触碰或摩擦的棱角上表现涂层脱落，露出下面的材料。<br>
+  **对 AI 怎么说：** 在 Blender 中用曲率遮罩给这个漆面工具箱做边缘磨损，只让凸起的边角露出少量底层金属，保持分布不规则。
+- **贴花（Decals）**：把标签、涂鸦或裂纹等局部图案投影到物体表面，无须为此重建整个模型。<br>
+  **对 AI 怎么说：** 在 Three.js 中用 `DecalGeometry` 把编号标签贴到箱子侧面，沿表面法线轻微偏移以避免闪烁，并让贴花边缘透明。
+
+## 3D 光照（Lighting & Shading） {#3d-lighting}
+
+- **HDRI 光照（HDRI Lighting）**：使用高动态范围的全景图为整个场景提供环境照明和真实的环境反射。<br>
+  **对 AI 怎么说：** 在 R3F 中加载这张黄昏 HDRI 作为环境光照，旋转到暖光从左后方进入的位置，并单独控制它是否显示为背景。
+- **接触阴影（Contact Shadows）**：在物体与支撑面接触或非常接近的地方形成的细小、较深的阴影，让物体看起来稳稳落地。<br>
+  **对 AI 怎么说：** 在 R3F 场景的茶杯下方添加 `ContactShadows`，让阴影只在杯底附近较深，向外快速变淡，不要覆盖整张桌子。
+- **环境光遮蔽（Ambient Occlusion）**：减弱缝隙、角落和物体交界处接收到的环境光，增强这些位置的层次感。<br>
+  **对 AI 怎么说：** 给这个 Three.js 室内场景添加 SSAO，只加深墙角、家具接缝和物体交界处，避免大面积画面变脏或出现黑边。
+- **反弹光（Bounce Light）**：光线打到物体表面后再次反射，照亮附近区域，并可能带上原表面的颜色。<br>
+  **对 AI 怎么说：** 生成一幅室内插画：午后阳光照在红色地毯上，让柔和的反弹光把附近白色墙面的下半部分染上一层淡红色。
+- **轮廓光（Rim Lighting）**：从物体侧后方打光，沿边缘形成亮线，把主体与背景分开。<br>
+  **对 AI 怎么说：** 给这个角色添加轮廓光：在右后方放一盏柔和的暖色灯，只勾亮头发和肩膀的边缘，不要照亮整个正面。
+- **次表面散射（Subsurface Scattering）**：光线进入半透明物体内部，经过散射后从附近位置射出，常用于皮肤、蜡和玉石。<br>
+  **对 AI 怎么说：** 在 Blender 的 Principled BSDF 中给这根蜡烛启用次表面散射，让蜡质边缘透出柔和的暖光，散射半径保持较小。
+- **体积光（Volumetric Lighting）**：光线穿过雾、烟或灰尘时形成可见光束，表现空气中的介质。<br>
+  **对 AI 怎么说：** 生成一幅森林画面：清晨的阳光穿过树冠，在薄雾中形成几道柔和的体积光，光束之间保留自然的暗部。
+
+## 3D 几何体（Geometry & Detailing） {#3d-geometry}
+
+- **微小倒角（Micro-bevels）**：把极锋利的几何边缘修成很窄的斜面或圆角，让边缘能接住细长的高光。<br>
+  **对 AI 怎么说：** 在 Blender 中给这个金属外壳添加微小倒角，宽度设为 0.5 毫米、分 2 段，并开启硬化法线，保留整体轮廓。
+- **面板接缝（Panel Seams）**：用细缝表示几个面板拼接的位置，交代物体由哪些部件组成。<br>
+  **对 AI 怎么说：** 给这台机器人的躯干添加面板接缝，沿合理的装配位置划分面板，接缝保持细窄且深浅一致，不要随机切割表面。
+- **剪影细节（Silhouette Details）**：调整物体的外部轮廓，让观众即使只看到纯色剪影也能辨认主体。<br>
+  **对 AI 怎么说：** 增强这个角色的剪影细节：加大帽檐的倾斜角度，把水壶挂在背包外侧，并检查从正面和侧面看时轮廓是否容易辨认。
+- **程序化杂物（Procedural Clutter）**：按照规则和随机范围批量生成小物件，让场景显得有人使用过。<br>
+  **对 AI 怎么说：** 在 Blender 中用几何节点沿工作台边缘散布螺丝、垫片和木屑，使用固定随机种子，并避开中央正在维修的区域。
+
+## 3D 相机与后期（Camera & Post-Processing） {#3d-camera}
+
+- **ACES 色调映射（ACES Tone Mapping）**：把高动态范围的渲染结果转换到显示器可显示的范围，并压缩过亮区域的高光。<br>
+  **对 AI 怎么说：** 将 Three.js 渲染器的色调映射设为 `ACESFilmicToneMapping`，曝光从 1 开始调整，既保留窗户外的高光细节，也不要让暗部完全变黑。
+- **景深雾效（Depth Fog）**：让远处物体逐渐融入接近背景的雾色并降低对比度，从而表现空间的远近。<br>
+  **对 AI 怎么说：** 在这个 Three.js 山谷场景中使用 `Fog`，从 20 米处开始逐渐出现薄雾，到 150 米处与背景颜色融合，保持前景清晰。
+- **微妙的辉光（Subtle Bloom）**：让明亮区域周围产生轻微的光晕，增强发光感，同时保留画面细节。<br>
+  **对 AI 怎么说：** 给夜景中的霓虹灯添加微妙的辉光：提高泛光阈值，只让灯牌和亮部产生低强度光晕，不要让整个画面发白。
+- **景深（Depth of Field）**：通过控制相机的对焦范围，让主体保持清晰，并使焦点前后的物体逐渐模糊。<br>
+  **对 AI 怎么说：** 在 Blender 中启用景深，把焦点放在前景的花朵上，使用 85 毫米镜头和 f/2.8 光圈，让背景柔和虚化但花朵保持清晰。
+
 <!-- English -->
 
-When building an interface with AI, saying “make it look a little better” can lead to several rounds of revisions. Here are 34 useful terms for those conversations, each with a definition and a short prompt you can copy and adapt to your project.
+When building an interface or a 3D scene with AI, saying “make it look a little better” can lead to several rounds of revisions. Here are 55 useful terms for those conversations. The last four sections cover 3D rendering, and each term has a definition and a short prompt you can copy and adapt to your project.
 
 ## UI & Visual Craft {#visual}
 
@@ -187,3 +245,57 @@ When building an interface with AI, saying “make it look a little better” ca
   **What to tell the AI:** Run an ablation eval on this prompt: remove only one rule at a time, repeat the same set of test tasks, record the success rates, and report which rules actually help.
 - **In-Your-Own-Words / Alignment Check（复述对齐）**: Before starting, have the AI restate the task's goal, boundaries, and acceptance criteria in its own words so misunderstandings can be caught early.<br>
   **What to tell the AI:** Before making changes, restate this task's goal, affected scope, and acceptance criteria in your own words, list anything you're unsure about, and wait for my confirmation before starting.
+
+## Materials & Surfaces {#3d-materials}
+
+- **Physically Based Rendering Materials（PBR 材质）**: Materials that use parameters such as base color, metalness, and roughness to simulate how surfaces reflect light under different lighting.<br>
+  **What to tell the AI:** In Three.js, make this brass teapot with `MeshStandardMaterial`: set metalness to 1 and roughness to 0.35, and use base color and roughness maps.
+- **Surface Imperfections（表面瑕疵）**: Small scratches, fingerprints, or smudges that break up an overly uniform surface and make an object feel less factory-new.<br>
+  **What to tell the AI:** Add subtle surface imperfections to this metal chair: a few fine scratches on the armrests and faint fingerprints near the edge of the seat, expressed mainly through variations in roughness.
+- **Normal Mapping（法线贴图）**: A texture that changes the directions used for lighting, creating the appearance of bumps and grooves without adding geometry.<br>
+  **What to tell the AI:** Connect this leather normal map to the R3F `meshStandardMaterial`, treat it as non-color data, set the normal strength to 0.6, and match it to the model's UVs.
+- **Weathering（风化效果）**: Fading, rust, or accumulated dust caused by prolonged exposure to sunlight, rain, and oxidation.<br>
+  **What to tell the AI:** Add weathering to this outdoor iron railing: slightly fade the upward-facing surfaces, accumulate dust at the bottom, and let rust streaks run downward from the joints.
+- **Edge Wear（边缘磨损）**: Loss of a surface coating on corners and edges that are frequently touched or rubbed, revealing the material underneath.<br>
+  **What to tell the AI:** In Blender, use a curvature mask to add edge wear to this painted toolbox, exposing small amounts of underlying metal only on convex corners and keeping the distribution irregular.
+- **Decals（贴花）**: A local detail such as a label, graffiti, or a crack projected onto a surface without rebuilding the entire model.<br>
+  **What to tell the AI:** In Three.js, use `DecalGeometry` to place the numbered label on the side of the crate, offset it slightly along the surface normal to prevent flickering, and make the decal edges transparent.
+
+## Lighting & Shading {#3d-lighting}
+
+- **HDRI Lighting（HDRI 光照）**: Use a high-dynamic-range panoramic image to provide environment lighting and realistic reflections throughout a scene.<br>
+  **What to tell the AI:** In R3F, load this dusk HDRI as environment lighting, rotate it so the warm light comes from the back left, and provide a separate control for whether it appears as the background.
+- **Contact Shadows（接触阴影）**: Small, darker shadows where an object touches or nearly touches a supporting surface, making it look grounded.<br>
+  **What to tell the AI:** Add R3F `ContactShadows` beneath the teacup so the shadow is darkest near the base and fades quickly outward, without covering the entire table.
+- **Ambient Occlusion（环境光遮蔽）**: Reduce ambient light in crevices, corners, and junctions between objects to give those areas more depth.<br>
+  **What to tell the AI:** Add SSAO to this Three.js interior scene, darkening only wall corners, furniture seams, and object intersections, and avoid making large areas look dirty or creating black halos.
+- **Bounce Light（反弹光）**: Light that reflects off one surface and illuminates nearby areas, sometimes picking up the color of that surface.<br>
+  **What to tell the AI:** Generate an interior illustration: afternoon sunlight falls on a red carpet, and soft bounce light gives the lower part of the nearby white wall a faint red tint.
+- **Rim Lighting（轮廓光）**: Light coming from the side or behind an object to create bright edges that separate the subject from the background.<br>
+  **What to tell the AI:** Add rim lighting to this character: place a soft warm light behind and to the right, highlighting only the edges of the hair and shoulders without lighting the whole front.
+- **Subsurface Scattering（次表面散射）**: Light that enters a translucent material, scatters inside it, and exits nearby, commonly used for skin, wax, and jade.<br>
+  **What to tell the AI:** Enable subsurface scattering in Blender's Principled BSDF for this candle so the waxy edges glow with soft warm light, and keep the scattering radius small.
+- **Volumetric Lighting（体积光）**: Visible beams formed when light passes through fog, smoke, or dust, revealing the medium in the air.<br>
+  **What to tell the AI:** Generate a forest scene: early morning sunlight passes through the canopy to form several soft volumetric light beams in thin mist, retaining natural shadows between the beams.
+
+## Geometry & Detailing {#3d-geometry}
+
+- **Micro-bevels（微小倒角）**: Replace perfectly sharp geometric edges with very narrow chamfers or rounded edges that catch thin highlights.<br>
+  **What to tell the AI:** In Blender, add micro-bevels to this metal casing with a width of 0.5 mm and 2 segments, and enable hardened normals while preserving the overall shape.
+- **Panel Seams（面板接缝）**: Fine gaps that show where panels meet and explain how an object's components fit together.<br>
+  **What to tell the AI:** Add panel seams to this robot's torso, dividing panels along plausible assembly lines and keeping the gaps thin and consistent in depth rather than cutting the surface randomly.
+- **Silhouette Details（剪影细节）**: Shape an object's outer contour so the subject remains recognizable even as a solid silhouette.<br>
+  **What to tell the AI:** Strengthen this character's silhouette details: increase the tilt of the hat brim, hang the water bottle on the outside of the backpack, and check that the contour is recognizable from the front and side.
+- **Procedural Clutter（程序化杂物）**: Generate many small objects according to rules and controlled randomness to make a scene feel lived in.<br>
+  **What to tell the AI:** In Blender, use Geometry Nodes to scatter screws, washers, and wood shavings along the edges of the workbench with a fixed random seed, keeping the central repair area clear.
+
+## Camera & Post-Processing {#3d-camera}
+
+- **ACES Tone Mapping（ACES 色调映射）**: Convert a high-dynamic-range render into the range a display can show, compressing overly bright highlights.<br>
+  **What to tell the AI:** Set the Three.js renderer's tone mapping to `ACESFilmicToneMapping` and start adjusting exposure from 1, preserving highlight detail outside the window without making dark areas completely black.
+- **Depth Fog（景深雾效）**: Gradually blend distant objects into a fog color close to the background and reduce their contrast to convey depth.<br>
+  **What to tell the AI:** Use `Fog` in this Three.js valley scene, starting a thin haze at 20 meters that blends into the background color by 150 meters, while keeping the foreground clear.
+- **Subtle Bloom（微妙的辉光）**: A faint halo around bright areas that enhances the sense of emitted light while preserving detail.<br>
+  **What to tell the AI:** Add subtle bloom to the neon lights in this night scene: raise the bloom threshold so only the signs and bright areas produce a low-intensity halo, without washing out the whole image.
+- **Depth of Field（景深）**: Control the camera's range of focus to keep the subject sharp while gradually blurring objects in front of and behind the focal plane.<br>
+  **What to tell the AI:** Enable depth of field in Blender, focus on the flower in the foreground, and use an 85 mm lens at f/2.8 so the background is softly blurred while the flower remains sharp.
