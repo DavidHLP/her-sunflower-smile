@@ -464,10 +464,11 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
               <span data-lang="zh">本文目录</span>
               <span data-lang="en">Contents</span>
             </h3>
-            <div id="sections">
+            <div id="sections" class:list={{ "sections--nested": post.sections.some(s => s.level === 3) }}>
               {post.sections.map((s, idx) => (
                 <a
                   href={`#${s.id}`}
+                  data-toc-level={s.level}
                   data-od-id={`toc-${s.id}`}
                   aria-current={idx === 0 ? "location" : undefined}
                 >
@@ -479,6 +480,24 @@ const renderHtmlTag = (tag: string, className: string | undefined, id: string | 
           </aside>
           <div class="prose" data-od-id="body">
             {post.blocks.map(block => {
+              if (block.type === "heading" && block.level === 3) {
+                return (
+                  <h3 id={block.id} data-od-id={`chapter-${block.id}`}>
+                    <button
+                      type="button"
+                      class="permalink"
+                      data-od-id={`copy-${block.id}`}
+                      data-section-id={block.id}
+                      title="复制章节链接"
+                      data-title-zh="复制章节链接"
+                      data-title-en="Copy section link"
+                    >
+                      <span data-lang="zh" set:html={block.htmlZh} />
+                      <span data-lang="en" set:html={block.htmlEn} />
+                    </button>
+                  </h3>
+                )
+              }
               if (block.type === "heading") {
                 return (
                   <h2 id={block.id} data-od-id={`chapter-${block.id}`}>

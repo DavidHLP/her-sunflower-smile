@@ -111,7 +111,7 @@ function normalizeArticle(markdown, toc = {}, slug) {
 
   function processElement(doc, el) {
     const node = doc(el)
-    if (el.tagName === "h2") {
+    if (el.tagName === "h2" || el.tagName === "h3") {
       const html = node.html() || ""
       const m = html.match(/\s*\{#([a-z0-9-]+)\}$/)
       if (m) node.attr("id", m[1]).html(html.slice(0, m.index))
@@ -158,19 +158,20 @@ function normalizeArticle(markdown, toc = {}, slug) {
 
   let h2Count = 0
   const headingIds = new Map()
-  for (const el of zhContentBlocks) {
-    if (el.tagName !== "h2") continue
+  for (const [contentIndex, el] of zhContentBlocks.entries()) {
+    const isSubsection = el.tagName === "h3" && Boolean($(el).attr("id"))
+    if (el.tagName !== "h2" && !isSubsection) continue
     const h = $(el)
     const id = h.attr("id") || `section-${h2Count + 1}`
     if (sections.some(s => s.id === id)) throw new Error(`${slug}.md 重复的章节锚点 ${id}`)
     h.attr("id", id)
     const enHeadingText = enContentBlocks
-      ? $en(enContentBlocks.filter(n => n.tagName === "h2")[h2Count]).text()
+      ? $en(isSubsection ? enContentBlocks[contentIndex] : enContentBlocks.filter(n => n.tagName === "h2")[h2Count]).text()
       : h.text()
     const [title, titleEn] = toc[id] || [h.text(), enHeadingText || h.text()]
-    sections.push({ id, title, titleEn })
+    sections.push({ id, title, titleEn, ...(isSubsection ? { level: 3 } : {}) })
     headingIds.set(el, id)
-    h2Count++
+    if (!isSubsection) h2Count++
   }
 
   const langLabel = {
@@ -209,11 +210,12 @@ function normalizeArticle(markdown, toc = {}, slug) {
     const isStartNode = contentIdx === 0 && !firstIsH2
     contentIdx++
 
-    if (el.tagName === "h2") {
+    if (el.tagName === "h2" || (el.tagName === "h3" && headingIds.has(el))) {
       const id = headingIds.get(el)
       activeSectionId = id
       blocks.push({
         type: "heading",
+        ...(el.tagName === "h3" ? { level: 3 } : {}),
         id,
         sectionId: id,
         htmlZh: zhNode.html() || "",
@@ -272,13 +274,14 @@ function normalizeArticle(markdown, toc = {}, slug) {
       continue
     }
 
+    if (el.tagName === "h3" && headingIds.has(el)) activeSectionId = headingIds.get(el)
     const textZh = zhNode.text().trim()
     const textEn = enNode ? enNode.text().trim() : textZh
     blocks.push({
       type: "html",
       tag: el.tagName,
       className: zhNode.attr("class") || undefined,
-      id: isStartNode ? "start" : undefined,
+      id: isStartNode ? "start" : (el.tagName === "h3" ? headingIds.get(el) : undefined),
       sectionId: activeSectionId,
       htmlZh: zhNode.html() || "",
       htmlEn: enNode ? enNode.html() || "" : zhNode.html() || ""
@@ -351,9 +354,9 @@ writeFileSync(
   join(generatedDir, "content.ts"),
   `// Auto-generated from ./content by scripts/sync-content.mjs\n` +
     `export type TopicKey = ${Object.keys(siteMeta.topics).map(k => JSON.stringify(k)).join(" | ") || "string"}\n` +
-    `export interface SectionMeta { id: string; title: string; titleEn: string; textZh: string; textEn: string }\n` +
+    `export interface SectionMeta { level?: 3; id: string; title: string; titleEn: string; textZh: string; textEn: string }\n` +
     `export type ArticleBlock =\n` +
-    `  | { type: "heading"; id: string; sectionId: string; htmlZh: string; htmlEn: string; textZh: string; textEn: string }\n` +
+    `  | { type: "heading"; level?: 3; id: string; sectionId: string; htmlZh: string; htmlEn: string; textZh: string; textEn: string }\n` +
     `  | { type: "code"; index: number; sectionId: string; lang: string; labelZh: string; labelEn: string; htmlZh: string; htmlEn: string; rawZh: string; rawEn: string }\n` +
     `  | { type: "table"; index: number; sectionId: string; htmlZh: string; htmlEn: string }\n` +
     `  | { type: "hr"; sectionId: string }\n` +

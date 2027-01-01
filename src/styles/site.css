@@ -2396,3 +2396,11 @@ html[data-night] .article-interlude{
 }
 .article-petals[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.article-petals{display:none}}
+
+/* Hierarchical article navigation, used by articles with anchored subsections. */
+#sections.sections--nested a{min-height:32px;padding-block:3px;line-height:1.4}
+.contents #sections.sections--nested a:not([data-toc-level]){color:var(--fg);font-weight:600;margin-block-start:var(--space-2)}
+.contents #sections.sections--nested a:first-child{margin-block-start:0}
+#sections a[data-toc-level="3"]{margin-inline-start:var(--space-1);padding-inline-start:var(--space-3);border-inline-start:1px dashed var(--rail)}
+.contents #sections.sections--nested a[aria-current="location"]{color:var(--accent-pink)}
+.prose h3[id]{scroll-margin-top:var(--space-8);margin-block:var(--space-8) var(--space-3)}
