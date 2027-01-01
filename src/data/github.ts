@@ -90,8 +90,8 @@ export const githubSnapshot = {
     },
     {
       kind: "PR",
-      badgeZh: "已合并 9 个 PR",
-      badgeEn: "9 PRs merged",
+      badgeZh: "已合并 11 个 PR",
+      badgeEn: "11 PRs merged",
       title: "DeusData/codebase-memory-mcp",
       detailZh: "修复 TS/TSX 词法绑定、Java 嵌套接口解析、Swift 声明识别及跨平台 CI。",
       detailEn: "Fixed TS/TSX bindings, Java nested interfaces, Swift declarations, and cross-platform CI.",
