@@ -2,9 +2,9 @@
 title: "专业词汇"
 date: "2026-12-31"
 topics: [ai-tools]
-description: "28 个 Vibe Coding 常用词，从视觉对齐和渐进式披露开始，每个词都附一句可以直接交给 AI 的提示词。"
+description: "34 个 Vibe Coding 常用词，从视觉对齐和渐进式披露开始，每个词都附一句可以直接交给 AI 的提示词。"
 titleEn: "A practical glossary for Vibe Coding"
-descriptionEn: "28 useful Vibe Coding terms, starting with optical alignment and progressive disclosure, each with a short prompt you can give to an AI."
+descriptionEn: "34 useful Vibe Coding terms, starting with optical alignment and progressive disclosure, each with a short prompt you can give to an AI."
 deck: "从视觉对齐和渐进式披露说起：记住几个准确的词，下次就能把想要的效果说清楚。"
 deckEn: "Starting with optical alignment and progressive disclosure: a few precise words can tell an AI exactly what you have in mind."
 feedId: "urn:uuid:6a8e4c31-9d27-4f05-b6a2-31c8e7d50294"
@@ -16,7 +16,7 @@ toc:
   workflow: ["协作与验收","Vibe Coding Workflow & Verification"]
 ---
 
-和 AI 一起写界面时，说一句“再好看一点”，往往要来回改好几轮。这里收了 28 个常用词，每个词附一句解释，以及一段可直接复制、按项目改写的提示词。
+和 AI 一起写界面时，说一句“再好看一点”，往往要来回改好几轮。这里收了 34 个常用词，每个词附一句解释，以及一段可直接复制、按项目改写的提示词。
 
 ## 界面与视觉设计（UI & Visual Craft） {#visual}
 
@@ -75,6 +75,12 @@ toc:
   **对 AI 怎么说：** 为图片加载失败做优雅降级：显示备用图片和替代文本，不影响文章正文阅读。
 - **边界校验与类型契约（Schema & Contract-first）**：先约定数据结构和接口，再在外部数据进入系统时进行运行时校验。<br>
   **对 AI 怎么说：** 先定义这个接口的请求和响应 Schema，前端和后端共用契约，并在接收外部数据时校验字段，拒绝不符合的输入。
+- **不变量（Invariants）**：系统在任何合法操作前后都必须始终成立的条件。<br>
+  **对 AI 怎么说：** 列出这个转账功能的不变量：转账前后两个账户的余额总和不变，且每个余额都不能为负，并在写入数据前检查这些条件。
+- **左移（Shift Left）**：把检查和反馈提前到开发流程的早期，尽早发现并修正问题。<br>
+  **对 AI 怎么说：** 把这个接口的检查左移：先写好契约测试，再实现接口，并在本地提交前运行类型检查和相关测试，不要等到部署后才发现问题。
+- **属性测试（Property-based Testing）**：自动生成大量输入，检验程序是否始终满足一组通用性质，失败时尽量给出更小的反例。<br>
+  **对 AI 怎么说：** 给编码和解码函数写属性测试：生成各种字符串，验证解码结果与原始字符串相同，并在失败时输出缩小后的反例和随机种子。
 
 ## Vibe Coding 协作与验收（Workflow & Verification） {#workflow}
 
@@ -88,10 +94,16 @@ toc:
   **对 AI 怎么说：** 本次只完成文章搜索，不添加筛选和历史记录；如果你发现其他值得做的改进，单独列出来等我决定。
 - **视觉回归与端到端验收（Visual Verification）**：用截图检查界面是否意外变化，再用真实操作验证整条用户流程。<br>
   **对 AI 怎么说：** 验收时对比桌面端和移动端、亮色和暗色模式的截图，并实际跑一遍登录、搜索和退出流程，报告通过项和未验证项。
+- **实证验证（Empirical Verification）**：用实际运行得到的数据或观察结果来判断结论，而不是只凭推测或阅读代码。<br>
+  **对 AI 怎么说：** 对你提出的性能优化做实证验证：在相同环境下分别多次测量修改前后的耗时，报告测量结果和波动，再判断是否真的变快了。
+- **消融评测（Ablation Eval）**：逐一移除系统中的某个组件，在相同条件下比较效果，判断各组件的贡献。<br>
+  **对 AI 怎么说：** 对这套提示词做消融评测：每次只删除一段规则，用同一组测试任务重复运行，记录成功率并报告哪些规则确实有用。
+- **复述对齐（In-Your-Own-Words / Alignment Check）**：动手前让 AI 用自己的话复述任务目标、边界和验收标准，以便及时发现理解偏差。<br>
+  **对 AI 怎么说：** 开始修改前，请用你自己的话复述这次任务的目标、会影响的范围和验收标准，并列出不确定的地方，等我确认后再动手。
 
 <!-- English -->
 
-When building an interface with AI, saying “make it look a little better” can lead to several rounds of revisions. Here are 28 useful terms for those conversations, each with a definition and a short prompt you can copy and adapt to your project.
+When building an interface with AI, saying “make it look a little better” can lead to several rounds of revisions. Here are 34 useful terms for those conversations, each with a definition and a short prompt you can copy and adapt to your project.
 
 ## UI & Visual Craft {#visual}
 
@@ -150,6 +162,12 @@ When building an interface with AI, saying “make it look a little better” ca
   **What to tell the AI:** Add graceful degradation for failed images: show a fallback image with alternative text, and keep the article itself readable.
 - **Schema & Contract-first（边界校验与类型契约）**: Agree on data structures and interfaces first, then validate external data at runtime when it enters the system.<br>
   **What to tell the AI:** Define the request and response schemas for this endpoint first, share the contract between frontend and backend, and validate external data on receipt, rejecting invalid input.
+- **Invariants（不变量）**: A condition that must remain true before and after every valid operation in a system.<br>
+  **What to tell the AI:** List the invariants for this transfer feature: the combined balance of the two accounts stays the same and neither balance becomes negative, and check these conditions before writing data.
+- **Shift Left（左移）**: Move checks and feedback earlier in the development process so problems are found and fixed sooner.<br>
+  **What to tell the AI:** Shift left on checking this API: write the contract tests before implementing it, and run type checks and related tests locally before committing instead of waiting until after deployment.
+- **Property-based Testing（属性测试）**: Automatically generate many inputs to check whether a program always satisfies general properties, and try to reduce any failure to a smaller counterexample.<br>
+  **What to tell the AI:** Write property-based tests for the encoding and decoding functions: generate a variety of strings, verify that decoding restores the original string, and report a minimized counterexample and the random seed on failure.
 
 ## Vibe Coding Workflow & Verification {#workflow}
 
@@ -163,3 +181,9 @@ When building an interface with AI, saying “make it look a little better” ca
   **What to tell the AI:** This task covers article search only; don't add filters or search history, and list any other useful improvements separately for me to decide.
 - **Visual Verification（视觉回归与端到端验收）**: Use screenshots to catch unintended visual changes, and perform real user actions to verify an entire flow.<br>
   **What to tell the AI:** For acceptance, compare screenshots on desktop and mobile in light and dark mode, run through login, search, and logout, and report what passed and what remains unverified.
+- **Empirical Verification（实证验证）**: Judge a claim using data or observations from actually running something, rather than relying only on assumptions or reading code.<br>
+  **What to tell the AI:** Empirically verify your proposed performance optimization: measure the execution time several times before and after the change in the same environment, and report the results and their variation before deciding whether it is actually faster.
+- **Ablation Eval（消融评测）**: Remove one component of a system at a time and compare results under the same conditions to measure that component's contribution.<br>
+  **What to tell the AI:** Run an ablation eval on this prompt: remove only one rule at a time, repeat the same set of test tasks, record the success rates, and report which rules actually help.
+- **In-Your-Own-Words / Alignment Check（复述对齐）**: Before starting, have the AI restate the task's goal, boundaries, and acceptance criteria in its own words so misunderstandings can be caught early.<br>
+  **What to tell the AI:** Before making changes, restate this task's goal, affected scope, and acceptance criteria in your own words, list anything you're unsure about, and wait for my confirmation before starting.
