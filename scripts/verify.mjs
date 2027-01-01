@@ -4,6 +4,7 @@ import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { load } from "cheerio/slim"
 import { posts, site } from "../src/generated/content.ts"
+import { assertFontCoverage } from "./font-coverage.mjs"
 
 const distDir = resolve(dirname(fileURLToPath(import.meta.url)), "../dist")
 const readDist = path => readFileSync(resolve(distDir, path), "utf8")
@@ -72,3 +73,6 @@ if (site.wallpaper) {
 console.log(
   `验证通过：${posts.length} 篇文章、页面产物、Atom 订阅与站点地图`
 )
+
+const fontRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+assertFontCoverage(distDir, readFileSync(resolve(fontRoot, "src/styles/dusk-serif.woff2")))
