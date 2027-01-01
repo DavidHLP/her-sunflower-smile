@@ -9,7 +9,7 @@ David 的个人技术博客，基于 **React + Vite + TypeScript** 构建。写�
 | 路径 | 说明 |
 | --- | --- |
 | `content/site.config.mjs` | 站点元数据、标签定义与 Giscus 评论配置 |
-| `content/posts/*.md` | 博客文章（支持 `<!-- English -->` 双语对照与校验） |
+| `content/posts/*.md` | 博客文章（支持 `<!-- English -->` 双语对照与校验；`##` 和带 `{#id}` 的 `###` 会显示在目录中） |
 | `scripts/sync-content.mjs` | 构建前解析 Markdown、语法高亮并生成 `src/generated/content.ts` |
 | `scripts/generate-feeds.mjs` | 构建后生成 `dist/feed.xml` 与 `dist/sitemap.xml` |
 | `scripts/verify.mjs` | 页面、文章锚点与渲染内容、Atom 订阅链接和站点地图校验 |
