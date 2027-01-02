@@ -1,336 +1,208 @@
 ---
-title: "给 AI 专用的 Linux 机器，该照搬 T3 OS 还是按真机拆解？"
+title: "给 AI 用的电脑，不该照着别人的系统抄"
 date: "2027-01-01"
 topics: [ai-tools, testing]
-description: "拿两台旧笔记本和一个公开仓库验证 T3 OS 的做法：哪些调优能直接搬，哪些一抄就卡死，以及为什么测试全绿时仓库里还藏着 3 个 P0。"
-titleEn: "Should you copy T3 OS for an AI-dedicated Linux box, or audit your own hardware first?"
-descriptionEn: "Testing T3 OS claims on two laptops and a public repo: what transfers cleanly, what breaks on contact, and why 3 P0 bugs survived a green test suite."
-deck: "从两台插着电却锁在 power-saver 的旧笔记本，到公开仓库 DOS 的两轮代码审查：哪些建议能直接抄，哪些一抄就卡死。"
-deckEn: "From two plugged-in laptops locked in power-saver to two code review rounds on DOS: what translates cleanly, and what breaks on contact."
+description: "看完 Theo 的 T3 OS，我拿两台旧笔记本试着照搬。从这次折腾里，我更想聊的是：为 Agent 设计的环境和为人设计的环境为什么几乎相反，以及借别人的方案时，到底该借什么。"
+titleEn: "A computer built for agents isn't one you should copy"
+descriptionEn: "After watching Theo's T3 OS video, I tried borrowing it for two old laptops. What stayed with me is why an environment built for agents is almost the opposite of one built for people, and what is actually worth borrowing from someone else's setup."
+deck: "两台旧笔记本，一套为 Agent 打造的系统，和一个测试全绿却藏着严重问题的仓库。我想从这里聊到更普遍的事。"
+deckEn: "Two old laptops, an operating system built for agents, and a repo whose tests all passed while serious bugs sat inside. I want to use them to talk about something broader."
 feedId: "urn:uuid:9b4e2f7c-3a18-4d6e-8c51-2f9a7d3e6b14"
 toc:
-  start: ["开篇抉择","The choice"]
-  power-and-luks: ["照抄高性能与自动重启，哪两步先翻车？","Copy performance + auto-reboot: what breaks first?"]
-  what-transferred: ["不重装系统，哪些调优立刻见效？","Without wiping, what paid off immediately?"]
-  green-tests-wrong-code: ["测试全绿时，为什么还藏着 3 个 P0？","Why did 3 P0 bugs survive green tests?"]
-  scope-and-honesty: ["上线前为什么删掉整层网络并重写 README？","Why cut a network layer and rewrite the README?"]
-  ten-minute-decision: ["没有实验预算，十分钟怎么判断？","No experiment budget: a ten-minute guide"]
-  review-takeaway: ["下次评审 Agent 基础设施，我会贴什么？","What I would paste into the next review"]
-  appendix: ["技术附录：可复算记录与最小复现","Technical appendix: figures and reproductions"]
+  start: ["两台旧笔记本", "Two old laptops"]
+  opposite: ["为 Agent 设计的环境，为什么和给人用的几乎相反", "Why an environment for agents is almost the opposite of one for people"]
+  copying: ["照搬别人的默认值，会在哪里失效", "Where copying someone else's defaults breaks"]
+  green: ["测试全绿，为什么不等于做对了", "Why green tests don't mean the work is right"]
+  deletion: ["Agent 擅长加东西，删东西要靠人", "Agents add things well. Deleting takes a person"]
+  borrowing: ["在 Agent 时代，借别人的方案该借什么", "What to borrow from someone else's setup in the agent era"]
 ---
 
-两台插着电源的旧笔记本，跑着 Omarchy 4.6.3 和 Linux `7.3.10-6-omarchy`。体检结果摆在屏幕上：两台都锁在 `power-saver`，`/boot` 分别占了 `83%` 和 `78%`，`/tmp` 挂在吃内存的 `tmpfs` 上（`12 GiB` 和 `7.6 GiB`）。其中那台 Ryzen 7 4800H 笔记本运行 `nvidia-smi` 报 `No devices were found`，可它的 RTX 2060 Mobile 独显却卡在 `D0 active`，机身待机温度 `54°C`。
+两台旧笔记本一直插着电，电源策略却都停在省电模式。启动分区一块用了 83%，另一块用了 78%。其中一台跑 `nvidia-smi`，说找不到显卡，可它那块 RTX 2060 一直醒着，待机温度 54°C。
 
-同一天，我刚读完 Theo 关于 T3 OS 的视频文字稿和 [pingdotgg/t3os](https://github.com/pingdotgg/t3os)（Alpha `0.0.9`）的 [README](https://raw.githubusercontent.com/pingdotgg/t3os/refs/heads/main/README.md)。那套方案很诱人：插一根 U 盘清空旧电脑，关掉磁盘加密，开启全免密 `sudo`、`kernel.panic=10` 和硬件看门狗，把 CPU 从省电拉到高性能，直接变成一台无人值守的 Agent 专用机。
+同一天，我看完了 Theo 讲 [T3 OS](https://github.com/pingdotgg/t3os) 的视频。他做了一套给 Claude 和 Codex 用的系统，开头却说，这里面几乎没有一样是他愿意装在自己日常电脑上的。它不是给他用的，也不是给你用的，是给 Agent 用的。
 
-如果你手里也有一两台闲置机器想交给 AI 长期跑任务，你会立刻撞上一个二选一：**直接按这套专用机模板推倒重装，还是保留现有系统、只挑能扛住你这台硬件约束的改动？**
+这套方案很诱人。拿一个 U 盘，把闲置电脑清空重装，关掉磁盘加密，放开权限，崩溃了自动重启，把 CPU 从省电拉到高性能，一台没人看着也能一直干活的 Agent 专用机就出来了。
 
-## 直接照抄「高性能 + 自动重启」，哪两步会先翻车？ {#power-and-luks}
+如果你手里也有一两台闲置机器，想交给 AI 长期跑任务，很容易冒出一个念头：照着这套现成的方案装一遍。我也这么想过。后来真正留下来的东西，和我一开始想抄的那些，几乎不是同一批。
 
-先把别人的说法和我的检验场分开。视频在 `18:42` 提出一个待验证的主张：默认省电策略会把 CPU 性能吃掉一半，专用机应该切到高性能。`pingdotgg/t3os` 的 README（`v0.0.9`，第 76 至 80 行、第 112 行、第 182 至 193 行）同时写明了另一组前提：整盘无加密（`No disk encryption`）、无回滚（`No rollback`）、开启崩溃自动重启与硬件看门狗，并且明确标注 `Not tested: laptops, older PCs, Intel Macs`。
+## 为 Agent 设计的环境，为什么和给人用的几乎相反 {#opposite}
 
-这两条建议放进我的两台旧笔记本里，第一步就失效了。两台机器都是散热很差的笔记本，我直接否决了把 `power-saver` 改成 `performance` 的方案。强行拉满功耗，换来的不是稳定吞吐，而是持续降频和风扇噪音。
+Theo 在视频里讲了一个很有意思的观察。他自己更喜欢 zsh，但 Agent 在 zsh 下经常按 bash 的习惯写命令，报错里有相当一部分是这么来的。Omarchy 作为一台你自己天天用的 Linux 笔记本，体验很好；可如果这台机器只是塞在柜子里给 Agent 用，它就不是最好的选择。
 
-真正让第二台机器（以下称开发节点）发热的元凶，根本不是 CPU 电源策略。翻内核日志才发现，`nvidia-open`（`620.85.02`）在热重启后初始化 `TU106M`（RTX 2060 Mobile）时触发了 Turing GSP 固件报错：`NVRM: GPU0 _kgspBootGspRm: unexpected WPR2 already up, cannot proceed with booting GSP`（`ret=-5`）。驱动中途失败后，独显既不能用，又进不了省电态，只能卡在 `D0 active` 白白发热。
+换句话说，一个环境对人好不好，和对 Agent 好不好，是两件事。
 
-我保留了 `power-saver` 未动，只把全部 NVIDIA 内核模块卸载、移除 PCI 功能 `0000:01:00.{0,1,2,3}`，并写入四层持久化配置（`modprobe` 黑名单、`mkinitcpio` 末段过滤、Limine 启动参数、`udev` 断电规则）。PCIe 根端口 `0000:00:01.1` 立刻落入 `D3cold`（`runtime_status=suspended`）。一分钟内 `amdgpu` 从 `54°C` 降到 `49°C`，`k10temp` 从 `54°C` 降到 `51°C`；当天晚些时候巡检时，整机传感器读数降到了 `30°C`（`acpitz=30C / amdgpu=30C / k10temp=30C`）。
+人用电脑，在乎的是顺手、好看、安全、出了事能退回去。Agent 用电脑，在乎的是别卡住：别睡着，别弹出一个要人输入的密码，别因为权限拦一下就停下来问，别让几个并行任务抢同一个屏幕。
 
-第二步翻车的是自动重启。两台笔记本的根分区都开了 `crypto_LUKS` 全盘加密，而且没有配置 TPM2 或远程自动解锁。**在开了 LUKS2 且无自动解锁的机器上照抄 `kernel.panic=10` 或硬件看门狗，只会把一次小故障变成永久卡死在密码界面。** 所以我只屏蔽了四个休眠 target 和合盖休眠，把 `kernel.panic` 死死留在 `0`。
+所以 T3 OS 里那些看起来激进的决定，放回它的前提里都能理解。它假设机器是便宜的迷你主机，放在没人碰的地方，磁盘上主要是代码，不需要加密，出了问题最好自己重启，而不是等人来救。
 
-这一节的历史改造记录证明了一件事：面向无加密迷你主机的两条核心默认值，在散热受限且带全盘加密的笔记本上会直接失效。它没有证明 `performance` 模式或硬件看门狗在无加密台式机上有问题。哪怕是我自己落地的独显 `D3cold` 方案也有明确失效条件：只要这台节点日后需要本地 CUDA 或视频硬编，或者系统更新绕过了末段 `mkinitcpio` 过滤重新塞回驱动，这套禁用链路就必须撤销或重写。
+这也是为什么 Theo 自己劝人别装。他在视频最后给的建议不是照着搭一套，而是把仓库指给你的 Agent，让它看看这个系统做了什么，和你现在的配置有什么不同，再根据你自己的使用记录，挑出能改善的地方。
 
-## 不重装系统，哪些调优在两台旧笔记本上立刻见效？ {#what-transferred}
+我一开始记住的是前面那些具体做法，后来才意识到，真正值得带走的是最后这段话。
 
-回到开头的二选一：如果先不推倒重装，只对照 T3 OS 的思路给现有 Omarchy 节点查漏补缺，实际收益有多少？以下是两台真机在 2027 年 1 月 1 日历史体检与原地改造前后的对照。
+## 照搬别人的默认值，会在哪里失效 {#copying}
 
-| 检查项 | 服务节点（i5-1155G7 · 23 GiB RAM） | 开发节点（R7 4800H · 15 GiB RAM） | 落地方式与状态 |
-| --- | --- | --- | --- |
-| 电源策略 | 保持 `power-saver` | 保持 `power-saver` | 按散热约束未改 |
-| `/tmp` 挂载 | `tmpfs 12 GiB` → 独立 Btrfs 子卷 `@tmp` | `tmpfs 7.6 GiB` → 独立 Btrfs 子卷 `@tmp` | 写入 `/etc/fstab` + 7 天清理；下次重启生效 |
-| `t3code.service` 内存上限 | 无上限 → `High=10G / Max=12G / Swap=4G` | 无上限 → `High=11G / Max=13G / Swap=8G` | systemd drop-in 热生效，未中断服务 |
-| `/boot` 占用 | `83%` → `58%`（剩 `864M`） | `78%` → `64%`（剩 `744M`） | Snapper 上限收紧至 3 |
-| 用户缓存 `~/.cache` | `19G` → `11G` | `49G` → `3.9G` | 清理 `mise` 缓存并补装 `pnpm@12.31.0` |
-| 并发虚拟桌面 | 新增按需 `Xvnc + OpenBox`（`:100..:139`） | 同左 + 验证 `playwright-cli 0.1.27` | 实测启停回收，不常驻不发热 |
+我的两台笔记本，刚好落在 T3 OS 自己写明没测过的那一类里。它们散热一般，根分区开了全盘加密，也没有配置自动解锁。
 
-这些改动里，收益最直接的不是什么黑科技，而是把 `t3code.service` 关进内存围栏。服务节点上常驻着记忆服务与搜索引擎（`hindsight` 与 `meilisearch`），原先 `t3code.service` 的 `MemoryMax=infinity` 意味着任何一次失控的并发构建都能把核心服务一起拖死。热更新 cgroup 上限后，两台机器全程不断线。
+先说高性能模式。在 Theo 的迷你主机上，默认的省电策略让 CPU 只发挥出一半性能，切到高性能是对的。在散热一般的笔记本上，把功耗拉满，换来的往往不是稳定的速度，而是降频和风扇噪音。
 
-更值回票价的是按 `t3os-doctor` 思路写出的巡检脚本 `bin/dos-doctor`。`pingdotgg/t3os` README 第 298 行提醒过一个容易忘的坑：Tailscale 节点默认 180 天密钥过期。脚本第一次扫过两台真机，立刻同时抓出两台节点的 `[WARN] tailscale KeyExpiry`——**两台机器的密钥都会在 `2027-06-17` 到期**。如果不跑巡检，这件事要等到半年后机器突然失联才会暴露。
+更有意思的是，其中一台发热的真正原因，根本不在电源策略。那块独显的驱动初始化失败了，它既干不了活，也进不了省电状态，只能一直醒着发热。我没有动电源策略，只把这块用不上的独显关掉，温度就降了下来。
 
-这一节证明了：在现有 Omarchy 节点上做增量改造，不需要重装就能拿到资源隔离、磁盘清理、虚拟桌面和健康巡检的大部分收益。它没有证明 `@tmp` 子卷在重启后的高并发编译下已经零问题——体检当天 `@tmp` 只是通过了 `systemd-fstab-generator` 校验，尚未经历真机重启压测。原地改造也有它的失效条件：两台机器仍然保留着人工 LUKS 解锁的尾巴，而且每台机器的历史脏状态各不相同。
+如果当时只是照着「专用机要开高性能」去改，我会在一个不是原因的地方使劲，真正的原因还留在那里。
 
-## 测试全绿的时候，为什么仓库里还藏着 3 个 P0 和 12 个 P1？ {#green-tests-wrong-code}
+再说自动重启。对一台没人看着、也没有加密的机器来说，崩溃后自己重启是优点。对我这两台加密笔记本来说，重启之后会停在输入密码的界面。一次小故障，会变成一台没人在旁边就永远起不来的机器。所以我关掉了休眠和合盖睡眠，但没有打开崩溃自动重启。
 
-正因为原地修补留着尾巴，我把这套配置沉淀成了独立仓库 [DavidHLP/DOS](https://github.com/DavidHLP/DOS)，并决定在 `v0.2.0`（提交 `af95e15`，改动 68 个文件、`+3135 / -187` 行）一次性做彻底：补齐裸机无人值守刷机 U 盘、每会话独立虚拟屏幕守护进程 `dos-space`、纯标准库 Computer-Use MCP 服务、防火墙和自愈看门狗。
+这两件事让我想到一个更普遍的规律：**别人的默认值，是他在自己的约束下做出的正确答案。约束一换，同一个答案可能就变成故障。**
 
-提交 `af95e15` 推上去的时候，本地 6 阶段测试脚本 `tests/run-tests.sh` 全绿，16 项 Python 单元测试全过。按常见习惯，到这里就可以宣布完工。但我请另一个独立模型（Codex `gpt-6.3-astra`）对仓库做了一轮只读深度审查，结果当场打脸：**测试全绿的仓库里，查出了 3 个 P0 阻断缺陷、12 个 P1 高危缺陷和 8 个 P2 问题**。修完推成 `v0.2.1`（`e6bab0f`）并补齐 `v0.2.2`（`55013cc`）后，第二轮复审又挖出 2 个 P0、7 个 P1 和 4 个 P2 边缘回归（修复于 `5d39720`）。
+这不只发生在操作系统上。别人分享的一套提示词、一个目录结构、一种工作流，背后都藏着他的机器、他的团队、他踩过的坑。我们看到的是结论，看不到那些前提。Agent 又很擅长执行一条写得很明确的配置，却不太会主动问：这条配置当初是为谁、在什么条件下成立的。
 
-下面四个真实案例，全是「测试全过、代码却错了」的典型，我都在 2027 年 1 月 1 日用独立临时目录做了最小复现。
+不重装，我也从 T3 OS 里拿走了几样东西，只是拿走的是思路，不是设置。
 
-第一个是语法检查漏检（`tests/run-tests.sh`，`af95e15..e6bab0f`）。最初的测试脚本把 25 个 Shell 文件一次性传给一条 `bash -n` 命令。**Bash 的 `bash -n` 只检查第一个参数文件，会静默忽略后面全部 24 个脚本。** 在 2027 年 1 月 1 日的最小复现中，我构造了一个正常脚本和一个少写 `fi` 的坏脚本：`bash -n good.sh broken.sh` 返回退出码 `0`，而单独执行 `bash -n broken.sh` 才报语法错误并返回 `2`。
+临时目录如果放在内存里，Agent 并行一多，就会把内存吃掉。把它放到磁盘上，是在给并行留余地。
 
-第二个是 `if` 屏蔽 `set -e` 误删密钥（`stick/root/usr/local/sbin/dos-firstboot`，`55013cc..5d39720`）。脚本开头明明写了 `set -euo pipefail`，但 `step_optional` 用 `if "$@"; then` 调用了步骤函数。在 Bash 里，`if` 条件中的整个调用栈都会关闭 `errexit`：
+一台机器上如果同时跑着常驻服务和一堆并行任务，不给 Agent 的服务设内存上限，一次失控的构建就可能把旁边的服务一起拖死。
 
-```bash
-# 修复前：在 if "$@" 内部，tailscale up 失败不会中止，下一行直接删掉 authkey
-tailscale up --authkey="$authkey" --ssh=false --operator="$DOS_USER"
-rm -f /etc/dos/secrets/tailscale.authkey
+还有一件更容易被忽略的事。我照着 T3 OS 的体检思路写了一个巡检脚本，第一次跑，就发现两台机器的 Tailscale 密钥都会在 2027 年 6 月 17 日过期。这种问题今天不会报错，它会在半年后机器突然连不上的时候出现。
 
-# 修复后（5d39720）：显式短路返回，失败绝不删密钥
-tailscale up --authkey="$authkey" --ssh=false --operator="$DOS_USER" || return 1
-rm -f /etc/dos/secrets/tailscale.authkey
-```
+这几件事的共同点是，它们回答的是 Agent 真正会制造的麻烦，而且不依赖「这台机器必须没有加密」这样的前提。
 
-在 2027 年 1 月 1 日的最小复现里，同样一段逻辑放在 `if` 下执行，前置命令返回失败后，模拟的 `authkey` 文件依然被删除且函数返回 `0`；改成 `|| return 1` 后，返回码为 `1` 且密钥文件完整保留。
+## 测试全绿，为什么不等于做对了 {#green}
 
-第三个是悬空符号链接误删活跃浏览器（`stick/root/usr/local/sbin/dos-janitor`，`55013cc..5d39720`）。定时清理脚本原本用 `[ -e "$d/SingletonLock" ] && continue` 跳过活跃的临时 Chrome 目录。问题在于 Chromium 的 `SingletonLock` 是指向 `<host>-<pid>` 的悬空符号链接，`[ -e ]` 会解引用并返回假。在 2027 年 1 月 1 日的复现中，`[ -e ]` 返回 `1`，改成 `[ -L "$d/SingletonLock" ] || [ -e "$d/SingletonLock" ]` 后返回 `0`。
+后来我把这套配置整理成了公开仓库 [DOS](https://github.com/DavidHLP/DOS)。有一版提交推上去的时候，测试全部通过。按平时的习惯，到这里就可以说做完了。
 
-第四个是未走到的容错分支（`stick/root/usr/local/lib/dos/clock.py`，`af95e15..e6bab0f`）。当裸机主板电池耗尽、时钟倒退几年导致 TLS 证书校验失败时，代码本应走兜底分支读取 HTTP `Date` 头。但原代码把 `ctx.check_hostname = True` 放在 `ctx.verify_mode = ssl.CERT_NONE` 之前，Python 会直接抛 `ValueError: Cannot set verify_mode to CERT_NONE when check_hostname is enabled.`。在时钟正常的开发机上，这个 `except` 分支从未运行，测试自然一片绿灯。
+我又请另一个模型做了一轮只读审查。结果是，这个测试全绿的仓库里，还有 3 个阻断级问题和 12 个高优先级问题。修完之后再审一轮，又找出了新的问题。
 
-连 CI 自己也暴露了环境差异。`v0.2.2`（`55013cc`）和 `v0.2.3`（`5d39720`）推上 GitHub Actions 后，连续两次失败（运行 `53153699208` 与 `53154317001`），原因是在无特权 Arch 容器里 `nft -c -f` 缺少 `CAP_NET_ADMIN`。提交 `3e91c9e` 改为先探测权限并在 `ubuntu-verify` 里强制跑真实 `sudo nft -c -f`，之后的运行 [53154413918](https://github.com/DavidHLP/DOS/actions/runs/53154413918)、[53156642936](https://github.com/DavidHLP/DOS/actions/runs/53156642936) 和 [53157128167](https://github.com/DavidHLP/DOS/actions/runs/53157128167) 才全部转绿。
+具体是哪个脚本、哪一行出了错，对读者来说不重要。重要的是这些问题的共同点。
 
-在 2027 年 1 月 1 日写作前，我用独立归档副本对最新提交 `2ca3676` 重跑了一遍 `./tests/run-tests.sh`：7 个阶段（25 个 Shell 脚本逐一语法检查、3 个 Python 模块校验、密钥扫描、`sudoers` 与 `nftables` 检查、24/24 项 Python 单元测试、dry-run 矩阵、`--share` 脱敏）全部通过。**这次复跑只证明静态守卫和已知回归用例在 `2ca3676` 上通过，绝不能证明裸机刷盘 U 盘已经在真机上跑通。** 只要测试套件还在模拟内核、磁盘和启动器，它就有固定的失效条件：真实 `mkarchiso` 的权限表、主板固件启动顺序和特定网卡驱动，都不会在单元测试里报错。
+检查程序只检查了它自己会走到的路。语法检查漏掉了后面的文件，却照样返回成功。脚本开头写了出错就停，可一旦这段逻辑被放进条件判断，出错也不会停，后面照样把密钥删掉。有一段兜底逻辑，只有在主板电池没电、时钟错乱时才会执行，开发机上从来没走到过，而它本身就是坏的。
 
-## 上线前，为什么删掉整层多路网络还重写了 README？ {#scope-and-honesty}
+**测试通过，说明的是「被测到的情况没出错」，不是「没被测到的情况也没问题」。** 这句话听起来像常识，但在 Agent 写代码的时候特别容易被忘掉。因为 Agent 写实现的同时，往往也在写测试，它很容易用自己理解的方式去验证自己的理解。两边一致，绿灯就亮了。
 
-再回到开头的二选一：决定把个人配置抽成通用方案之后，什么该留、什么该砍？在把 [DavidHLP/DOS](https://github.com/DavidHLP/DOS) 转为公开仓库前，我做了三次减法。
+Theo 在另一个视频里讲过一件形状很像的事。他想把 T3 Code 的本地数据库缩小，找了好几个模型，最好的方案也只能省下一部分，还带着一堆妥协。模型倾向于压缩、保留、再加一点优化，不太愿意承认有些数据根本不该留。直到他加上测量，用真实的读取记录说明那些旧数据几乎没人再看，删除才被接受。
 
-第一次是去掉「对标 t3os」的写法（提交 `d9b8918`），改成明确致谢 [pingdotgg/t3os](https://github.com/pingdotgg/t3os)、Omarchy 和 [the-shop/mitnc](https://github.com/the-shop/mitnc)。借了别人的思路，写成竞争姿态没有意义。
+两次经历指向同一个地方：Agent 给出的「完成」，需要一个来自它之外的参照。可能是另一轮独立审查，可能是一次真实的测量，也可能只是你自己去看一眼机器现在到底是什么状态。
 
-第二次是砍掉整个自定义多路网络层（提交 `8329fcc`，改动 24 个文件，`+24 / -226` 行）。早期为了照顾两台现有机器的环境，仓库里塞了 FRP、STCP 模板、无头代理模板和自定义 `ssh-route`。上线前我把 `profiles/net-cn/` 整体删除，只保留 Tailscale 一种远程接入方式。**每多留一层只服务你个人网络习惯的守护进程，`net-watchdog` 就多一条自愈路径，读者就多一处看不懂的故障面。**
+## Agent 擅长加东西，删东西要靠人 {#deletion}
 
-第三次是重写 `README.md`（提交 `2ca3676`，`+130 / -32` 行）。对比 `t3os` 的 README 才发现，我之前的文档写得太自信、太不负责。新版把破坏性行为摊在最前面（清空整盘、裸机无加密、免密 `sudo`、局域网与 Tailscale 互信），并且把「已实测」和「未实测」硬拆成两张清单。
+DOS 公开之前，我做了几次减法。
 
-这里也把截至 2027 年 1 月 1 日的真实缺口逐条摊明，不把本机成立写成普遍成立：
+一次是删掉了整层只服务于我自己网络习惯的代理和多路接入，只留一种远程方式。这些东西当初被加进来，是因为我自己的机器用得上。可对别人来说，每多一层，就多一处看不懂的故障。
 
-- 裸机刷盘全流程未实测：仓库里虽然有 `stick/build.sh` 和 `tests/vm-install.sh`，但尚未在装有 `archiso` + QEMU/KVM + OVMF 的主机上实际构建 1 GiB+ ISO 并跑通整盘清空安装。
-- 硬件样本极小：所有真机验证只覆盖了 2 台 x86_64 Omarchy 4.6.3 单盘笔记本，没有覆盖 ARM、多盘、迷你主机、Intel Mac 或云服务器实跑。
-- 重启后验收有缺口：两台笔记本的 `@tmp` Btrfs 子卷已通过 `systemd-fstab-generator` 验证，但尚未经历重启后的高并发读写压测。
-- 运维动作尚未落实：`dos-doctor` 抓出的两台机器 Tailscale 密钥过期时间（`2027-06-17`），仍需在 Tailscale 网页后台手动关闭过期策略。
+一次是重写了 README。对照 T3 OS 的文档，我才发现自己之前写得太自信。新版把会清空磁盘这类破坏性操作放在最前面，并把已经在真机上做过的事，和还没做过的事分开写。裸机 U 盘安装这条路，仓库里有脚本，但当时还没有完整跑通过。测试通过，不能写成安装已经验证。
 
-这一节的失效条件很直接：如果公开的自动化运维仓库不把「CI 通过」和「真机刷盘通过」分开写，第一个拿旧电脑插 U 盘的读者就会用自己的硬盘替你踩坑。
+还有一次，是把「对标 T3 OS」的说法改成了致谢。借了别人的思路，写成竞争的姿态没有意义。
 
-## 没有实验预算，十分钟内怎么决定照搬还是拆解？ {#ten-minute-decision}
+回头看，加东西几乎都是顺着 Agent 的惯性发生的：多一种网络方案，多一层兼容，多一段看起来周全的说明。删东西则需要有人站出来说，这个东西当初是为谁加的，现在还有谁需要它。
 
-回到开头那个问题。如果你现在不想花一整天折腾脚本、也没有多余的测试机，用下面这张表在十分钟内做决定。
+Theo 说，他过去十年在会议上也常做类似的事。他觉得一件事可以更简单，别人坚持说不行，他就去加一点数据收集，拿测量结果说话。这个办法对人有用，对 Agent 也有用。**在有测量之前，Agent 会很有把握地告诉你为什么不能删。**
 
-| 你手上的情况 | 我会怎么处理 |
-| --- | --- |
-| 一台闲置 x86_64 迷你主机，单盘插网线，物理环境可信且不需要磁盘加密 | 可以走无加密专用机路线，但先逐条对照 `t3os` README 的已知硬件坑（Wi-Fi 网卡、旧机型硬件看门狗、NVIDIA 内核模块版本），避开不兼容项再刷盘 |
-| 现役或二手笔记本，散热一般，根分区已经开了 LUKS2 加密 | 不要重装，也不要抄 `performance` 和 `kernel.panic=10`；先只读体检，再按顺序落 `t3code` 内存上限、`/tmp` 落盘、禁休眠、清理 `/boot` 和排查异常发热的独显 |
-| 同一台机器既跑常驻数据库或记忆服务，又跑并行编码 Agent | 第一件事就是给 Agent 主服务加 `systemd` `MemoryHigh` / `MemoryMax`；没套内存围栏之前，不要把重并发任务放上去 |
-| AI 刚帮你写完一套装机或运维脚本，而且本地测试全绿 | 把绿灯当起点；先让第二个独立模型只读找 P0/P1，重点盯防多文件 `bash -n`、`if` 里的 `set -e`、符号链接判断和从未执行过的异常分支 |
-| 想把自用配置仓库公开出去 | 先删掉只适配你个人网络拓扑的额外代理层，再在 README 顶部把破坏性操作和「未实测项」逐条写清，最后扫一遍全量 Git 历史防密钥泄漏 |
+## 在 Agent 时代，借别人的方案该借什么 {#borrowing}
 
-这张表也有失效条件：如果你要在一周内批量交付十台同型号、无加密的专用迷你主机，先花半天把一套无人值守 U 盘镜像在 QEMU 和一台真机上跑通，比逐台跑原地脚本更划算。
+每隔一段时间，就会有人公开一套很吸引人的配置：一个系统、一套提示词、一种让 Agent 更高效的工作流。看到的人第一反应往往是照着装。
 
-## 下一次评审 Agent 基础设施变更，我会贴什么？ {#review-takeaway}
+我现在会换一种顺序。
 
-如果下一次你的团队或 AI 提交了一份「把 Linux 机器改造成 Agent 专用节点」的 PR，下面这段意见可以直接贴进评审栏：
+先看自己手上的摩擦。我这边的摩擦是旧笔记本发热、加密盘不能随便重启、启动分区快满、临时目录占内存、服务没有内存上限。问题不是「我缺一个新系统」，而是这几件具体的事。
 
-> [!quote] 请在合并前补充四项核对：1. 目标机是否启用 LUKS2，如果启用且无自动解锁，禁止开启 `kernel.panic` 自动重启或硬件看门狗；2. 电源策略调整前先给出一分钟满载温度与 `lspci` 异常设备状态；3. 列出所有被 `if` 包裹的脚本步骤与未执行的容错分支，确认失败时不会误删凭据；4. 在 PR 说明里把「CI/单测通过」与「真机重启/刷盘实测」拆成两列。
+再把别人的方案当成一份对照清单，而不是一份施工图。可以像 Theo 建议的那样，把它交给 Agent，问它：这里的每一项，当初是在解决什么问题？我的环境里有这个问题吗？如果有，有没有一种不破坏我现有约束的做法？
 
-贴完这条意见之后，**我还会亲自跑一遍只读体检**：在允许任何 Agent 改写 `/etc/fstab`、`sysctl` 或引导配置之前，先自己看一遍 `lsblk -f`、`powerprofilesctl get`、传感器温度和 `tailscale status --json` 的 `KeyExpiry` 字段。这四行输出花不到两分钟，却能挡住今天踩过的大半个坑。
+最后把结果说老实。哪些在自己的机器上验证过，哪些只是写好了、测试过了，要分开讲。一份没在真机上跑过的安装流程，如果被写成已经可用，代价会由照着做的人来付。
 
-## 技术附录：可复算记录与最小复现 {#appendix}
+如果你明天要处理的不是 Linux 笔记本，这个顺序也用得上。能从别人那里迁移的，是原则：给失控的任务设边界，把临时数据从稀缺的资源里挪走，去检查那些平时不报警、以后会突然失效的状态，删掉只为某一个人存在的东西。不能直接迁移的，是默认值。
 
-以下记录全部来自 2027 年 1 月 1 日对 [DavidHLP/DOS](https://github.com/DavidHLP/DOS) 公开仓库归档副本的核对与最小复现实验。
-
-### 仓库关键提交与 CI 轨迹
-
-| 提交 | 变更规模 | 关键动作 | CI 状态 |
-| --- | --- | --- | --- |
-| `f54994b` | 17 文件，`+938` | 初始配置层、`dos-doctor`、`dos-apply`、`agent-display` | 本地 5/5 通过 |
-| `af95e15` | 68 文件，`+3135 / -187` | `v0.2.0` 裸机刷机、`dos-space`、`desktop_mcp`、防火墙 | 本地 6 阶段全绿（实含 3 P0 / 12 P1 / 8 P2） |
-| `d9b8918` | 2 文件，`+8 / -4` | 移除对标措辞，改为致谢 `t3os` | 本地全绿 |
-| `e6bab0f` | 21 文件，`+1221 / -411` | `v0.2.1` 修复第一轮审查全部缺陷，拆循环 `bash -n` | 本地 22/22 单测通过 |
-| `55013cc` | 2 文件，`+14 / -1` | `v0.2.2` `dos-space` 子进程回收零僵尸 | GitHub Actions `53153699208` 失败（无特权容器 `nft`） |
-| `5d39720` | 13 文件，`+222 / -102` | `v0.2.3` 修复第二轮复审 2 P0 / 7 P1 / 4 P2 | GitHub Actions `53154317001` 失败（同上） |
-| `3e91c9e` | 2 文件，`+7 / -3` | 探测 `CAP_NET_ADMIN` 并在 `ubuntu-verify` 实检 `nft` | GitHub Actions `53154413918` 转绿 |
-| `8329fcc` | 24 文件，`+24 / -226` | 移除 `profiles/net-cn/`，精简为纯 Tailscale | GitHub Actions `53156642936` 通过 |
-| `2ca3676` | 1 文件，`+130 / -32` | 重写 `README.md`，拆分已实测与未实测边界并公开仓库 | GitHub Actions `53157128167` 通过 |
-
-### 四项最小复现实验（2027-01-01）
-
-所有实验均在临时目录中执行，未修改任何原仓库文件。
-
-```bash
-# 1. bash -n 多文件参数只检查第一个文件
-bash -n good.sh broken.sh   # 实测返回 rc=0（静默漏检 broken.sh）
-bash -n broken.sh           # 实测返回 rc=2（syntax error: unexpected end of file）
-
-# 2. set -euo pipefail 在 if 调用栈内失效
-# if step_bad; then ...     -> 实测返回 rc=0，模拟 authkey 被删除
-# step_good || rc=$?        -> 配合 || return 1，实测返回 rc=1，authkey 保留
-
-# 3. Chromium SingletonLock 为悬空符号链接
-ln -s "dos-dev-4242" SingletonLock
-[ -e SingletonLock ]        # 实测返回 rc=1（误判为不存在）
-[ -L SingletonLock ]        # 实测返回 rc=0（正确识别）
-
-# 4. Python ssl 兜底顺序错误
-# ctx.check_hostname = True; ctx.verify_mode = ssl.CERT_NONE
-# 实测抛出 ValueError: Cannot set verify_mode to CERT_NONE when check_hostname is enabled.
-```
-
-### 归档副本全量测试复跑（2027-01-01，提交 `2ca3676`）
-
-在独立克隆的 `DavidHLP/DOS` 副本上执行 `./tests/run-tests.sh`，退出码 `0`：阶段 `[1/7]` 逐文件通过 25 个 Shell 脚本与 3 个 Python 模块语法检查；阶段 `[2/7]` 密钥与私网地址扫描通过；阶段 `[3/7]` `sudoers` 与 `nftables` 检查通过；阶段 `[4/7]` 24/24 项 Python 单元测试通过；阶段 `[5/7]` 到 `[7/7]` dry-run 矩阵、`--share` 脱敏与 CLI 检查全部通过。
+下次再看到一套「专为 Agent 打造」的配置，我会先问两句：它是为谁的机器做的，以及它建议我删掉什么。
 
 <!-- English -->
 
-Two laptops plugged into wall power, both running Omarchy 4.6.3 on Linux `7.3.10-6-omarchy`. The read-only audit came back with concrete numbers: both were locked in `power-saver`, `/boot` sat at `83%` and `78%`, and `/tmp` lived in RAM on `tmpfs` (`12 GiB` and `7.6 GiB`). On the Ryzen 7 4800H laptop, `nvidia-smi` printed `No devices were found`, yet its RTX 2060 Mobile stayed stuck in `D0 active` at `54°C` idle.
+Two old laptops sat plugged into the wall, yet both were stuck in power-saver mode. One boot partition was 83% full, the other 78%. On one of them, `nvidia-smi` said no devices were found, while its RTX 2060 stayed awake at 54°C idle.
 
-That same day, I read the transcript of Theo's T3 OS video alongside the [README](https://raw.githubusercontent.com/pingdotgg/t3os/refs/heads/main/README.md) of [pingdotgg/t3os](https://github.com/pingdotgg/t3os) (Alpha `0.0.9`). The pitch is clean: flash a USB stick, wipe an idle PC, drop disk encryption, turn on passwordless `sudo`, `kernel.panic=10`, a hardware watchdog, and `performance` mode, and turn the box into an unattended Agent host.
+That same day I finished Theo's video about [T3 OS](https://github.com/pingdotgg/t3os). He built a system for Claude and Codex, and opened by saying that almost nothing in it is something he would install on the computer he uses every day. It isn't for him, and it isn't for you. It's for the agents.
 
-If you have one or two spare Linux machines you want to hand to coding agents, you hit a binary choice immediately: **wipe and copy the turnkey template as-is, or keep your existing OS and cherry-pick only the changes that survive your hardware constraints?**
+The pitch is tempting. Put a USB stick into a spare machine, wipe it, turn off disk encryption, loosen permissions, reboot automatically after a crash, switch the CPU from power saving to performance, and you have an agent machine that keeps working with nobody watching.
 
-## Copy "performance mode + auto-reboot" verbatim: which two steps break first? {#power-and-luks}
+If you have one or two spare machines you want to hand to AI for long-running work, it's easy to think: just install that setup as it is. I thought so too. What I ended up keeping was almost nothing like what I first wanted to copy.
 
-Start by separating outside claims from the proving ground. The video makes a testable claim at `18:42`: default power-saving cuts CPU performance in half, so a dedicated machine should run in performance mode. The `pingdotgg/t3os` README (`v0.0.9`, lines 76–80, 112, and 182–193) adds its own assumptions: `No disk encryption`, `No rollback`, automatic reboot on crash plus a hardware watchdog, and an explicit note saying `Not tested: laptops, older PCs, Intel Macs`.
+## Why an environment for agents is almost the opposite of one for people {#opposite}
 
-On my two laptops, the first claim failed on contact. Both chassis have poor thermals, so I rejected switching from `power-saver` to `performance`. Pushing wattage higher on a cramped laptop does not buy steady throughput; it buys throttling and fan noise.
+Theo makes an interesting observation in the video. He personally prefers zsh, but agents on zsh often write commands as if they were in bash, and a good share of the errors come from that. Omarchy is a great out-of-the-box Linux laptop if you use it yourself every day. If the machine is just sitting in a closet for agents, it isn't the best choice.
 
-The real thermal culprit on the second machine (the dev node) was not the CPU governor at all. Kernel logs pinned it down: after a warm reboot, `nvidia-open` (`620.85.02`) failed to boot GSP firmware on `TU106M` (RTX 2060 Mobile) with `NVRM: GPU0 _kgspBootGspRm: unexpected WPR2 already up, cannot proceed with booting GSP` (`ret=-5`). Because the probe failed midway, the GPU could neither run workloads nor enter low-power sleep; it sat in `D0 active` burning heat.
+In other words, whether an environment is good for a person and whether it is good for an agent are two different questions.
 
-I kept `power-saver` untouched, unloaded all NVIDIA modules, removed PCI functions `0000:01:00.{0,1,2,3}`, and wrote four persistent guards (`modprobe` blacklist, late `mkinitcpio` filter, Limine kernel parameters, and a `udev` power-off rule). Root port `0000:00:01.1` dropped straight into `D3cold` (`runtime_status=suspended`). Within one minute `amdgpu` fell from `54°C` to `49°C` and `k10temp` from `54°C` to `51°C`; later that day all three sensors read `30°C` (`acpitz=30C / amdgpu=30C / k10temp=30C`).
+People care about comfort, looks, safety, and being able to roll back when something breaks. Agents care about not getting stuck: don't sleep, don't stop at a password prompt that needs a human, don't halt and ask because a permission got in the way, don't make parallel tasks fight over the same screen.
 
-The second failure was auto-reboot. Both laptops use `crypto_LUKS` full-disk encryption with no TPM2 or remote unlock configured. **Copying `kernel.panic=10` or a hardware watchdog onto an encrypted laptop turns a brief fault into a permanent hang at the LUKS passphrase prompt.** I masked the four sleep targets and lid suspend, and deliberately left `kernel.panic` at `0`.
+Seen from that angle, the aggressive choices in T3 OS make sense. It assumes a cheap mini PC in a place nobody touches, a disk that mostly holds code and doesn't need encryption, and a machine that should restart itself after a problem instead of waiting for someone to rescue it.
 
-This historical record proves one narrow thing: two flagship defaults from an unencrypted mini-PC template break immediately on encrypted, thermally limited laptops. It does not prove `performance` mode or hardware watchdogs are wrong on unencrypted desktop hardware. Even my `D3cold` persistence chain has a clear failure condition: if that node ever needs local CUDA or hardware encoding, or if a future system update bypasses the late `mkinitcpio` filter, the entire disable stack has to be undone or revised.
+That is also why Theo tells people not to install it. His advice at the end of the video isn't to build the same thing. It's to point your agent at the repository and ask it what this system does, how it differs from your current setup, and what could improve the way agents work on your machines, based on your own history.
 
-## Without wiping the disk, which changes paid off immediately on two laptops? {#what-transferred}
+At first I remembered the specific settings. Only later did I realize the part worth taking away was that last suggestion.
 
-Back to the opening choice: if you keep your existing Omarchy base and only adopt the T3 OS ideas that fit your hardware, what do you actually gain? Here is the before-and-after record from the two laptops audited and tuned on January 1, 2027.
+## Where copying someone else's defaults breaks {#copying}
 
-| Check | Service node (i5-1155G7 · 23 GiB RAM) | Dev node (R7 4800H · 15 GiB RAM) | Implementation & status |
-| --- | --- | --- | --- |
-| Power profile | Kept `power-saver` | Kept `power-saver` | Untouched due to thermals |
-| `/tmp` mount | `tmpfs 12 GiB` → dedicated Btrfs subvol `@tmp` | `tmpfs 7.6 GiB` → dedicated Btrfs subvol `@tmp` | Staged in `/etc/fstab` + 7-day cleanup; active next reboot |
-| `t3code.service` limits | Unbounded → `High=10G / Max=12G / Swap=4G` | Unbounded → `High=11G / Max=13G / Swap=8G` | Live systemd drop-in; zero downtime |
-| `/boot` usage | `83%` → `58%` (`864M` free) | `78%` → `64%` (`744M` free) | Snapper retention capped at 3 |
-| User cache `~/.cache` | `19G` → `11G` | `49G` → `3.9G` | Pruned `mise` cache; installed `pnpm@12.31.0` |
-| Concurrent virtual displays | Added on-demand `Xvnc + OpenBox` (`:100..:139`) | Same + verified `playwright-cli 0.1.27` | Live start/stop verified; no idle heat |
+My two laptops happened to fall into the category T3 OS says it hasn't tested. Their cooling is mediocre, their root partitions use full-disk encryption, and neither has automatic unlock configured.
 
-The highest-leverage change was not exotic: putting `t3code.service` inside a memory fence. The service node hosts persistent memory and search containers (`hindsight` and `meilisearch`), and `MemoryMax=infinity` meant one runaway parallel build could OOM-kill those core services. Reloading the cgroup limits live kept both nodes online without a drop.
+Start with performance mode. On Theo's mini PC, the default power settings gave him only half the CPU performance, so switching to performance was right. On a laptop with mediocre cooling, pushing power to the limit often buys throttling and fan noise rather than steady speed.
 
-The second payoff came from borrowing the `t3os-doctor` pattern to write `bin/dos-doctor`. Line 298 of the `pingdotgg/t3os` README warns that Tailscale node keys expire after 180 days. On its very first run across both laptops, `dos-doctor` flagged `[WARN] tailscale KeyExpiry` on both hosts—**both keys expire on `2027-06-17`**. Without an automated check, that cliff stays invisible until the nodes vanish six months later.
+The more interesting part is that the real cause of the heat on one machine had nothing to do with the power profile. Its discrete GPU driver failed to initialize, so the GPU could neither do work nor go to sleep, and it sat there awake, generating heat. I left the power profile alone, turned off the unused GPU, and the temperature came down.
 
-This section proves that in-place tuning on Omarchy captures most operational benefits without wiping the disk. It does not prove `@tmp` under heavy parallel builds post-reboot: at audit time, `@tmp` had passed `systemd-fstab-generator` validation but had not yet been stress-tested after a reboot. In-place tuning also has a clear failure condition: both machines still require manual LUKS unlock after a power cut, and each carries its own historical drift.
+If I had simply followed "a dedicated machine should run in performance mode," I would have pushed hard on something that wasn't the cause, and the real cause would still be there.
 
-## When every test passed, why were 3 P0 and 12 P1 bugs still in the repo? {#green-tests-wrong-code}
+Then automatic reboot. For an unattended machine without encryption, restarting itself after a crash is a feature. For my two encrypted laptops, a restart stops at the password prompt. A small fault turns into a machine that never comes back unless someone is standing next to it. So I disabled sleep and lid suspend, but I did not turn on reboot after a crash.
 
-Because in-place tuning left those loose ends, I turned the setup into a dedicated repository, [DavidHLP/DOS](https://github.com/DavidHLP/DOS), and went all-in on `v0.2.0` (commit `af95e15`, 68 files changed, `+3135 / -187` lines): an unattended bare-metal USB builder, the `dos-space` per-session virtual display daemon, a stdlib-only Computer-Use MCP server, nftables firewall, and watchdogs.
+These two cases point to a broader pattern: **someone else's default is the right answer under their constraints. Change the constraints, and the same answer can become a failure.**
 
-When `af95e15` was pushed, all 6 stages of `tests/run-tests.sh` and all 16 Python unit tests passed green. In most workflows, that is where people stop. Instead, I sent the repo to an independent model (Codex `gpt-6.3-astra`) for a read-only defect audit. It immediately broke my own confidence: **the green repo still held 3 P0 blockers, 12 P1 high-severity bugs, and 8 P2 defects** (fixed in `v0.2.1`, `e6bab0f`). After `v0.2.2` (`55013cc`), a second review round uncovered another 2 P0, 7 P1, and 4 P2 edge regressions (fixed in `5d39720`).
+This isn't limited to operating systems. A prompt, a folder layout, or a workflow someone shares carries their machines, their team, and the problems they ran into. We see the conclusion, not the assumptions behind it. And agents are very good at carrying out a clearly written setting, but not very good at asking who it was written for, and under what conditions it holds.
 
-Four real failures illustrate "all tests passed, code was still wrong." I reproduced all four on January 1, 2027 in isolated temporary directories.
+Without reinstalling, I still took a few things from T3 OS. I took the ideas, not the settings.
 
-First, silent syntax-check skipping (`tests/run-tests.sh`, `af95e15..e6bab0f`). The initial suite passed all 25 shell scripts to a single `bash -n` call. **In Bash, `bash -n` parses only the first filename argument and silently ignores the remaining 24 scripts.** In my January 1, 2027 minimal test with one valid script and one script missing `fi`, `bash -n good.sh broken.sh` exited `0`, while `bash -n broken.sh` failed with exit code `2`.
+If the temporary directory lives in memory, a crowd of parallel agents will eat that memory. Moving it onto disk leaves room for parallelism.
 
-Second, `if` disabling `set -e` and wiping credentials (`stick/root/usr/local/sbin/dos-firstboot`, `55013cc..5d39720`). Despite `set -euo pipefail` at the top, `step_optional` invoked step functions via `if "$@"; then`. In Bash, `if` disables `errexit` across the entire callee stack:
+If one machine runs long-lived services alongside many parallel tasks, and the agent service has no memory limit, one runaway build can take the neighboring services down with it.
 
-```bash
-# Before: inside if "$@", a failed tailscale up does not abort; the next line deletes authkey
-tailscale up --authkey="$authkey" --ssh=false --operator="$DOS_USER"
-rm -f /etc/dos/secrets/tailscale.authkey
+And one thing that is easy to overlook. I wrote a small health-check script modeled on the T3 OS approach, and on its first run it found that the Tailscale keys on both machines expire on June 17, 2027. That kind of problem doesn't raise an error today. It shows up six months later, when the machines suddenly can't be reached.
 
-# After (5d39720): explicit short-circuit preserves authkey on failure
-tailscale up --authkey="$authkey" --ssh=false --operator="$DOS_USER" || return 1
-rm -f /etc/dos/secrets/tailscale.authkey
-```
+What these have in common is that they answer problems agents actually create, and none of them depends on a premise like "this machine must be unencrypted."
 
-In my January 1, 2027 reproduction, the unguarded function under `if` deleted the dummy `authkey` and returned `0` even after the preceding command failed; with `|| return 1`, it returned `1` and kept the file intact.
+## Why green tests don't mean the work is right {#green}
 
-Third, the dangling symlink trap (`stick/root/usr/local/sbin/dos-janitor`, `55013cc..5d39720`). The janitor originally skipped active ephemeral Chrome profiles with `[ -e "$d/SingletonLock" ] && continue`. Chromium creates `SingletonLock` as a dangling symlink pointing to `<host>-<pid>`, so `[ -e ]` follows the link and returns false. In the January 1, 2027 check, `[ -e ]` returned `1`, while `[ -L "$d/SingletonLock" ] || [ -e "$d/SingletonLock" ]` returned `0`.
+Later I turned the setup into a public repository, [DOS](https://github.com/DavidHLP/DOS). When one version was pushed, every test passed. By the usual habit, that is where you call it done.
 
-Fourth, an unexecuted fallback branch (`stick/root/usr/local/lib/dos/clock.py`, `af95e15..e6bab0f`). When a dead CMOS battery leaves a bare-metal clock years behind and TLS verification fails, the script falls back to reading an HTTP `Date` header. The original code set `ctx.check_hostname = True` before `ctx.verify_mode = ssl.CERT_NONE`, which raises `ValueError: Cannot set verify_mode to CERT_NONE when check_hostname is enabled.`. Because dev machines have valid clocks, that `except` block never ran during normal testing.
+I asked another model to do a read-only review. It found 3 blocking problems and 12 high-priority problems in that all-green repository. After those were fixed, a second review found more.
 
-CI exposed its own environment gap. Pushing `v0.2.2` (`55013cc`) and `v0.2.3` (`5d39720`) failed twice on GitHub Actions (runs `53153699208` and `53154317001`) because unprivileged Arch containers lacked `CAP_NET_ADMIN` for `nft -c -f`. Commit `3e91c9e` probed capabilities and enforced real `sudo nft -c -f` inside `ubuntu-verify`, turning runs [53154413918](https://github.com/DavidHLP/DOS/actions/runs/53154413918), [53156642936](https://github.com/DavidHLP/DOS/actions/runs/53156642936), and [53157128167](https://github.com/DavidHLP/DOS/actions/runs/53157128167) green.
+Which script or which line failed doesn't matter much to a reader. What matters is what those problems had in common.
 
-Before writing this post on January 1, 2027, I reran `./tests/run-tests.sh` on an archive clone of `2ca3676`: all 7 stages (25 shell scripts checked individually, 3 Python modules, secret scan, `sudoers`/`nftables` checks, 24/24 Python unit tests, dry-run matrix, and `--share` redaction) passed. **That rerun proves only that static guards and known regression tests pass at `2ca3676`—it does not prove the bare-metal USB installer succeeds on real hardware.** Any suite that mocks the kernel, disk layout, and firmware boot path shares the same failure condition: real `mkarchiso` file permissions, firmware boot order, and NIC drivers will not fail inside unit tests.
+The checks only walked the paths they themselves would take. A syntax check skipped the later files and still reported success. A script said at the top that it should stop on error, but once that logic sat inside a conditional, a failure didn't stop it, and the next line still deleted the key. One fallback path only runs when the motherboard battery is dead and the clock is years off. It had never run on the development machine, and it was broken.
 
-## Why strip out multi-route networking and rewrite the README before going public? {#scope-and-honesty}
+**A passing test says "nothing went wrong in the cases that were tested," not "nothing is wrong in the cases that weren't."** That sounds obvious, but it is easy to forget when an agent writes the code. The agent often writes the tests along with the implementation, and it tends to verify its own understanding in its own terms. When the two agree, the light turns green.
 
-Returning to the opening fork: once you turn personal tuning into a public repo, what stays and what gets cut? Before making [DavidHLP/DOS](https://github.com/DavidHLP/DOS) public, I made three subtractive edits.
+In another video, Theo describes something with the same shape. He wanted to shrink the local database behind T3 Code and tried several models. The best proposal saved only part of the space, with a pile of compromises attached. The models leaned toward compression, keeping things, and adding small optimizations, and were reluctant to admit that some data didn't need to be kept at all. Only after he added measurement, and showed with real read logs that almost nobody looked at the old data again, was deletion accepted.
 
-First, I removed all "competing with t3os" phrasing (commit `d9b8918`) and added explicit acknowledgments to [pingdotgg/t3os](https://github.com/pingdotgg/t3os), Omarchy, and [the-shop/mitnc](https://github.com/the-shop/mitnc). Framing borrowed ideas as a rivalry adds nothing.
+Both experiences point to the same place. An agent's "done" needs a reference from outside the agent. That can be an independent review, a real measurement, or simply you looking at what state the machine is actually in.
 
-Second, I deleted the entire custom multi-route networking layer (commit `8329fcc`, 24 files changed, `+24 / -226` lines). Early commits carried FRP, STCP templates, headless proxy templates, and a custom `ssh-route` script from my own machines. Removing `profiles/net-cn/` left Tailscale as the single remote transport. **Every extra daemon kept for one owner's personal network adds another recovery path to `net-watchdog` and another opaque failure mode for everyone else.**
+## Agents add things well. Deleting takes a person {#deletion}
 
-Third, I rewrote `README.md` (commit `2ca3676`, `+130 / -32` lines). Comparing it side-by-side with the `t3os` README made it obvious that my earlier version sounded overconfident. The rewrite puts destructive behavior at the top (full disk wipe, no bare-metal encryption, passwordless `sudo`, LAN and Tailscale trust) and splits tested items from untested items.
+Before making DOS public, I made a few cuts.
 
-To avoid stretching local results into universal claims, here are the exact gaps that remain open as of January 1, 2027:
+One was removing a whole layer of proxies and multi-route networking that only served my own network habits, leaving a single remote access method. Those pieces were added because my own machines used them. For anyone else, every extra layer is one more failure nobody can read.
 
-- End-to-end bare-metal USB loop untested: `stick/build.sh` and `tests/vm-install.sh` exist, but no 1 GiB+ ISO build and full-disk wipe has been run on a host with `archiso` + QEMU/KVM + OVMF yet.
-- Tiny hardware sample: real-machine checks cover only 2 single-NVMe x86_64 Omarchy 4.6.3 laptops—no ARM, no multi-disk, no mini-PC, no Intel Mac, and no live VPS run.
-- Post-reboot storage check pending: `@tmp` passed `systemd-fstab-generator` on both laptops, but has not been stress-tested after a reboot under parallel builds.
-- Manual ops action pending: the `2027-06-17` Tailscale `KeyExpiry` warning flagged by `dos-doctor` still requires toggling key expiry off in the Tailscale admin console.
+Another was rewriting the README. Comparing it with the T3 OS documentation, I realized mine had been too confident. The new version puts destructive actions, such as wiping a disk, at the top, and separates what has been tried on real hardware from what hasn't. The bare-metal USB install path has scripts in the repo, but at that point it had not been run end to end. Passing tests can't be written up as a verified install.
 
-The failure condition here is blunt: if a public infrastructure repo blurs "CI passed" with "bare-metal USB wipe verified," the first reader who flashes a stick onto a spare PC will test your assumptions against their own disk.
+A smaller one was changing the "competing with T3 OS" wording into an acknowledgment. Borrowing someone's ideas and framing it as a rivalry adds nothing.
 
-## No experiment budget: how to decide in ten minutes? {#ten-minute-decision}
+Looking back, the additions mostly happened along the agent's momentum: one more network option, one more compatibility layer, one more paragraph that looked thorough. Deleting required someone to ask who a thing was added for, and who still needs it.
 
-Back to the decision you started with. If you have no spare test machine and want to choose in ten minutes, use this table.
+Theo says he spent ten years doing something similar in meetings. When he thought something could be simpler and others insisted it couldn't, he would add a bit of data collection and let the measurement speak. That works on people, and it works on agents. **Before there is a measurement, an agent will tell you with great confidence why something can't be deleted.**
 
-| What you have | What I would do |
-| --- | --- |
-| An idle x86_64 mini-PC, single disk, wired Ethernet, trusted physical space, no disk encryption needed | Use an unencrypted dedicated-host flow, but check the `t3os` README known-catches list first (Wi-Fi chips, broken hardware watchdogs, NVIDIA kernel module mismatches) before flashing |
-| A spare or older laptop with weak thermals and LUKS2 root encryption | Do not wipe it, and do not copy `performance` or `kernel.panic=10`; run a read-only audit first, then add `t3code` memory limits, disk `/tmp`, sleep masking, `/boot` cleanup, and check for a stuck discrete GPU |
-| One machine running both persistent DB/memory services and parallel coding agents | Put `systemd` `MemoryHigh` and `MemoryMax` on the agent service first; do not run heavy parallel builds there without a memory fence |
-| An AI-written provisioning or ops repo whose local tests are all green | Treat green tests as the starting line; run an independent model in read-only mode for P0/P1 bugs, targeting multi-file `bash -n`, `set -e` under `if`, symlink checks, and unexecuted error branches |
-| A personal config repo you plan to make public | Strip out custom proxy layers tied only to your network, split tested vs. untested claims at the top of the README, and scan full Git history for secrets |
+## What to borrow from someone else's setup in the agent era {#borrowing}
 
-This table has its own failure condition: if you need to provision ten identical unencrypted mini-PCs on a tight deadline, spending half a day verifying one unattended USB image in QEMU and on one real host beats running per-machine tuning scripts ten times.
+Every so often someone publishes a setup that looks great: a system, a set of prompts, a workflow that makes agents more efficient. The first reaction is often to install it as shown.
 
-## What would I paste into the next Agent infrastructure review? {#review-takeaway}
+I now go in a different order.
 
-The next time a teammate or an AI opens a PR to turn a Linux box into a dedicated Agent node, this comment can be pasted straight into the review:
+First, look at the friction you actually have. Mine was old laptops running hot, encrypted disks that can't casually reboot, a boot partition nearly full, a temporary directory eating memory, and services without memory limits. The problem wasn't "I need a new system." It was those specific things.
 
-> [!quote] Please verify four items before merge: 1. Is LUKS2 enabled on the target—if yes and no auto-unlock exists, do not enable `kernel.panic` auto-reboot or a hardware watchdog; 2. Before changing power profiles, attach 1-minute load thermals and `lspci` power states for any discrete GPU; 3. Audit every shell step wrapped in `if` and every unexecuted error branch to ensure failures never delete credentials; 4. Split "CI/unit tests passed" and "real hardware reboot/USB wipe verified" into separate sections in the PR description.
+Then treat someone else's setup as a checklist to compare against, not a blueprint to build from. As Theo suggests, you can hand it to an agent and ask: what problem was each piece solving? Does my environment have that problem? If it does, is there a way to fix it without breaking my existing constraints?
 
-After posting that comment, **I would still run one read-only check myself**: before letting any agent edit `/etc/fstab`, `sysctl`, or bootloader configs, inspect `lsblk -f`, `powerprofilesctl get`, thermal sensors, and the `KeyExpiry` field in `tailscale status --json`. Those four commands take under two minutes and catch most of the failures documented above.
+Finally, describe the result honestly. What you verified on your own machines, and what is only written and tested, should be stated separately. If an install flow that never ran on real hardware is presented as ready, the person who follows it pays the cost.
 
-## Technical appendix: reproducible figures and minimal checks {#appendix}
+If what you're dealing with tomorrow isn't a Linux laptop, the same order still applies. What transfers from someone else is the principle: put limits around runaway tasks, move temporary data off scarce resources, check states that stay quiet now and fail suddenly later, and remove things that exist for only one person. What doesn't transfer directly is the default.
 
-All figures below were verified on January 1, 2027 against an archive clone of [DavidHLP/DOS](https://github.com/DavidHLP/DOS) and isolated temporary reproduction runs.
-
-### Key commit and CI ledger
-
-| Commit | Diff size | Key change | CI status |
-| --- | --- | --- | --- |
-| `f54994b` | 17 files, `+938` | Initial config layer, `dos-doctor`, `dos-apply`, `agent-display` | Local 5/5 passed |
-| `af95e15` | 68 files, `+3135 / -187` | `v0.2.0` bare-metal stick, `dos-space`, `desktop_mcp`, firewall | Local 6 stages green (held 3 P0 / 12 P1 / 8 P2) |
-| `d9b8918` | 2 files, `+8 / -4` | Replaced comparison framing with `t3os` acknowledgment | Local green |
-| `e6bab0f` | 21 files, `+1221 / -411` | `v0.2.1` fixed all round-1 findings; per-file `bash -n` loop | Local 22/22 unit tests passed |
-| `55013cc` | 2 files, `+14 / -1` | `v0.2.2` clean child process reaping in `dos-space` | GitHub Actions `53153699208` failed (unprivileged `nft`) |
-| `5d39720` | 13 files, `+222 / -102` | `v0.2.3` fixed round-2 2 P0 / 7 P1 / 4 P2 findings | GitHub Actions `53154317001` failed (same) |
-| `3e91c9e` | 2 files, `+7 / -3` | Probed `CAP_NET_ADMIN` and enforced `sudo nft` in `ubuntu-verify` | GitHub Actions `53154413918` passed |
-| `8329fcc` | 24 files, `+24 / -226` | Removed `profiles/net-cn/`; Tailscale-only networking | GitHub Actions `53156642936` passed |
-| `2ca3676` | 1 file, `+130 / -32` | Rewrote `README.md` with honest test boundaries; made repo public | GitHub Actions `53157128167` passed |
-
-### Four minimal reproductions (2027-01-01)
-
-All checks ran in a temporary directory without modifying any repository files.
-
-```bash
-# 1. bash -n with multiple files checks only the first argument
-bash -n good.sh broken.sh   # observed rc=0 (silently skipped broken.sh)
-bash -n broken.sh           # observed rc=2 (syntax error: unexpected end of file)
-
-# 2. set -euo pipefail is disabled inside an if call stack
-# if step_bad; then ...     -> observed rc=0, dummy authkey deleted
-# step_good || rc=$?        -> with || return 1, observed rc=1, authkey preserved
-
-# 3. Chromium SingletonLock is a dangling symlink
-ln -s "dos-dev-4242" SingletonLock
-[ -e SingletonLock ]        # observed rc=1 (false negative)
-[ -L SingletonLock ]        # observed rc=0 (detected)
-
-# 4. Python ssl fallback ordering error
-# ctx.check_hostname = True; ctx.verify_mode = ssl.CERT_NONE
-# observed ValueError: Cannot set verify_mode to CERT_NONE when check_hostname is enabled.
-```
-
-### Archive clone full test rerun (2027-01-01, commit `2ca3676`)
-
-Running `./tests/run-tests.sh` on a clean clone of `DavidHLP/DOS` exited `0`: stage `[1/7]` passed per-file syntax checks on 25 shell scripts and 3 Python modules; `[2/7]` secret/PII scan passed; `[3/7]` `sudoers` and `nftables` checks passed; `[4/7]` 24/24 Python unit tests passed; and stages `[5/7]` through `[7/7]` dry-run matrices, `--share` redaction, and CLI checks all passed.
+The next time I see a setup "built for agents," I'll start with two questions: whose machine was it built for, and what does it suggest I delete?
